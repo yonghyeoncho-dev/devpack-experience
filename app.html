@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="ko" data-d="a" data-t="white">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>DevPack Mobile Showcase — 시안</title>
+<link rel="stylesheet" href="assets/base.css">
+<link rel="stylesheet" href="assets/theme-a.css">
+<link rel="stylesheet" href="assets/theme-b.css">
+<link rel="stylesheet" href="assets/v6.css">
+<link rel="stylesheet" href="assets/v7.css">
+<link rel="stylesheet" href="assets/v8.css">
+<script>
+  (function () { var p = new URLSearchParams(location.search); var h = document.documentElement;
+    var t = p.get('t'); if (!t) { try { t = localStorage.getItem('dp-theme'); } catch (e) {} }
+    h.dataset.d = p.get('d') === 'b' ? 'b' : 'a'; h.dataset.t = t === 'black' ? 'black' : 'white'; })();
+</script>
+</head>
+<body>
+<div class="app" id="app"></div>
+<div class="layer" id="layer"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="assets/icons-a.js"></script>
+<script src="assets/icons-b.js"></script>
+<script src="assets/data.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>
