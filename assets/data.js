@@ -33,14 +33,14 @@ window.DP = (() => {
   const menu = [
     { id: 'tpl', name: '템플릿', icon: 'template', src: 'p', groups: [
       { name: '예제 화면', items: [
-        M('템플릿01', 't01', '조회 + 상세 팝업', 'screen', { title: '화면 목록' }),
-        M('템플릿02', 't02', '검색 팝업 + 승인 · 반려', 'approval', { title: '사원 권한 승인' }),
-        M('템플릿03', 't03', '조회 + 입력 팝업', 'message', { title: '메시지 목록' }),
-        M('템플릿04', 't04', '기간 · 선택 조건 조회', 'doc', { title: '사용자 견적 현황' }),
-        M('템플릿05', 't05', '마스터-디테일 편집', 'code', { title: '공통코드 관리' }),
-        M('템플릿06', 't06', '마스터-디테일 조회', 'group', { title: '메뉴그룹 · 메뉴' }),
-        M('템플릿07', 't07', '조회 → 목록 → 상세 입력', 'product', { title: '상품 관리' }) ] },
-      { name: 'Quick Code', items: [M('메시지관리_QC', 'qc', 'Quick Code 생성 목록', 'code', { title: '메시지 관리' })] } ] },
+        M('화면 목록 조회', 't01', '조회 + 상세 팝업', 'screen', { title: '화면 목록' }),
+        M('사원 권한 승인', 't02', '검색 팝업 + 승인 · 반려', 'approval', { title: '사원 권한 승인' }),
+        M('메시지 목록', 't03', '조회 + 입력 팝업', 'message', { title: '메시지 목록' }),
+        M('견적 현황 조회', 't04', '기간 · 선택 조건 조회', 'doc', { title: '사용자 견적 현황' }),
+        M('공통코드 관리', 't05', '마스터-디테일 편집', 'code', { title: '공통코드 관리' }),
+        M('메뉴 그룹 조회', 't06', '마스터-디테일 조회', 'group', { title: '메뉴그룹 · 메뉴' }),
+        M('상품 관리', 't07', '조회 → 목록 → 상세 입력', 'product', { title: '상품 관리' }) ] },
+      { name: '빠른 조회', items: [M('메시지 빠른 조회', 'qc', '자동 생성 조회 목록', 'code', { title: '메시지 관리' })] } ] },
     { id: 'util', name: '유틸리티', icon: 'util', src: 'p', groups: [
       { name: '샘플', items: [
         M('캘린더', 'cal', '월 달력 · 일정', 'calendar'),
@@ -147,11 +147,11 @@ window.DP = (() => {
     { id: 'CM009', nm: '구 결재선 유형', use: '미사용', desc: '2025년 이전 결재', codes: [['OLD', '기존 결재선', 1]] },
   ].map((g) => ({ ...g, codes: g.codes.map(([id, nm, seq]) => ({ id, nm, seq, use: '사용', u1: '', u2: '' })) }));
   const menuGroups = [
-    ['DevMobile', '모바일', menu.flatMap((t) => t.groups.flatMap((g) => g.items.map((it) => [it.n, it.s ? `s=${it.s}` : '']))).slice(0, 12)],
-    ['DevTemplate', '템플릿', [['조회 템플릿', 'type=grid'], ['상세 템플릿', 'type=detail'], ['마스터-디테일', 'type=md']]],
-    ['DevSys', '시스템', [['사용자 관리', ''], ['메뉴 관리', ''], ['권한 관리', ''], ['공통코드 관리', '']]],
-    ['DevUtils', '유틸리티', [['엑셀 업로드', ''], ['파일 관리', '']]], ['DevGuide', '가이드', [['컴포넌트', ''], ['폼 가이드', '']]],
-    ['DevQuickCode', '퀵코드', [['메시지관리_QC', '']]], ['DevSDIGuide', 'SDI 가이드', [['SDI 컴포넌트', '']]], ['DevSDISample', 'SDI 샘플', [['SDI 업무 예제', '']]],
+    ['GRP-MOBILE', '모바일', menu.flatMap((t) => t.groups.flatMap((g) => g.items.map((it) => [it.n, it.s ? `s=${it.s}` : '']))).slice(0, 12)],
+    ['GRP-TEMPLATE', '템플릿', [['조회 템플릿', 'type=grid'], ['상세 템플릿', 'type=detail'], ['마스터-디테일', 'type=md']]],
+    ['GRP-SYSTEM', '시스템', [['사용자 관리', ''], ['메뉴 관리', ''], ['권한 관리', ''], ['공통코드 관리', '']]],
+    ['GRP-UTIL', '유틸리티', [['엑셀 업로드', ''], ['파일 관리', '']]], ['GRP-GUIDE', '가이드', [['컴포넌트', ''], ['폼 가이드', '']]],
+    ['GRP-QUICK', '빠른 조회', [['메시지 빠른 조회', '']]], ['GRP-SDI-GUIDE', 'SDI 가이드', [['SDI 컴포넌트', '']]], ['GRP-SDI-SAMPLE', 'SDI 샘플', [['SDI 업무 예제', '']]],
   ].map(([cd, nm, menus], i) => ({ cd, nm, use: '사용', seq: i + 1, menus: menus.map(([m, p]) => ({ nm: m, param: p })) }));
   const products = [
     ['P-0001', '원자재', '알루미늄 판재 A5052', 't2 × 1000 × 2000', 'EA', 84000, 320, '한빛금속', '2026-12-02'],

@@ -9,7 +9,7 @@
   const keySel = (a) => a.tagName.toLowerCase() + Object.entries(a.dataset).map(([k, v]) => `[data-${k.replace(/[A-Z]/g, (c) => '-' + c.toLowerCase())}="${v}"]`).join('');
   const later = (el, draw) => setTimeout(() => { const a = document.activeElement, sel = a && el.contains(a) && Object.keys(a.dataset).length ? keySel(a) : null; draw(); if (sel) { const n = $(sel, el); if (n) { n.focus(); if (n.select && n.tagName === 'INPUT') n.select(); } } }, 0);
   const keep = (el, sel) => { const i = $(sel, el); if (i) { i.focus(); const n = i.value.length; if (i.setSelectionRange) i.setSelectionRange(n, n); } };
-  const VD = { new: '신규', part: '부분 신규', ext: '기존 확장' };
+  const VD = { in: '혁신 제안', new: '신규', part: '부분 신규', ext: '기존 확장' };
 
   
   function modal(title, body, onOk, okLabel = '등록') {
@@ -104,6 +104,11 @@
       dev: ['하위 합계로 상위 상태 계산', '변경 표시 상위 전파'] },
   ];
   C.forEach((c, i) => { c.no = String(i + 1).padStart(2, '0'); });
+  const DVTY = { diff: [['PC'], ['업무 처리']], kanban: [['PC', 'Tablet'], ['프로세스']], approval: [['PC', 'Tablet'], ['프로세스']], drill: [['PC', 'Tablet'], ['데이터 분석']], recon: [['PC'], ['업무 처리']],
+    query: [['PC'], ['데이터 분석']], tree: [['PC'], ['업무 처리']], matrix: [['PC'], ['업무 처리']], bulk: [['PC'], ['업무 처리']], sched: [['PC', 'Tablet'], ['프로세스']], md3: [['PC'], ['업무 처리']] };
+  C.forEach((c) => { [c.dv, c.ty] = DVTY[c.k]; });
+  const X = window.DPLabIN || { C: [], RUN: {} };
+  C.unshift(...X.C);
   const BY = Object.fromEntries(C.map((c) => [c.k, c]));
   let CUR = null;
   const hd = () => `<div class="ttl">${CUR.no ? `<span class="no">${CUR.no}</span>` : ''}<h2>${esc(CUR.n)}</h2><span class="sub">${esc(CUR.ex)}</span></div>`;
@@ -112,23 +117,25 @@
   const lab = $('#lab'); lab.classList.add('lab');
   const wide = () => matchMedia('(min-width: 1440px)').matches;
   function bar() {
-    const th = T && T.st.th, st = S.st, on = root.classList.contains('dpc-on');
+    const st = S.st, on = root.classList.contains('dpc-on');
     const seg = (k, l, list, cur) => `<div class="sc-seg" role="group" aria-label="${l}">${list.map(([v, n]) => `<a href="#" data-sc="${k}" data-v="${v}" class="${v === cur ? 'on' : ''}" aria-pressed="${v === cur}">${n}</a>`).join('')}</div>`;
     $('#sc').classList.add('sc-roomy');
     $('#sc').innerHTML = `${window.DPGnb ? window.DPGnb.button('lab') : `<a class="sc-back" href="index.html" title="DevPack Experience 메인">${I('back')}<span>DevPack Experience</span></a>`}
       <a class="sc-info" href="about.html#p-lab" title="Template Lab 설명 · 범위" aria-label="Template Lab 설명 · 범위">${I('info')}</a>
       <span class="sc-badge">${L ? 'UX 연구 프로토타입 · 비교 자료 포함' : 'UX 연구 프로토타입'}</span>
-      ${seg('d', '디자인 스타일', [['a', 'A · KRDS'], ['b', 'B · Rounded']], st.d)}${seg('t', '쇼케이스 테마', [['white', 'White'], ['black', 'Black']], th ? '' : st.t)}
-      ${T ? `<button type="button" class="sc-btn sc-dpc" data-lab-dpc aria-pressed="${on}">디자인 설정${th ? `<span class="sc-dpc-n"> · DevPack ${T.NAME[th]}${T.st.cx ? ' · 보정' : ''}</span>` : ''}</button>` : ''}
+      ${seg('d', '디자인 스타일', [['a', 'A · KRDS'], ['b', 'B · Rounded']], st.d)}
+      ${T ? T.bar() : seg('t', '테마', [['white', 'White'], ['black', 'Black']], st.t)}
       <span class="sc-note">가상 데이터 · HTML 프로토타입 (Nexacro N 미구현)</span>`;
+    if (T) T.fold();
     const d = $('.lab-hd [data-desc]'); if (d) d.setAttribute('aria-pressed', String(!root.classList.contains('lab-desc-off') && !on));
   }
-  lab.innerHTML = `<header class="tp lab-hd"><div class="logo"><span class="mk">D</span><span>Template Lab</span></div><span class="lab-hd-sub">업무 템플릿 연구 · 인터랙티브 프로토타입</span>
+  const FLASK = window.DPGnb ? window.DPGnb.flask : '';
+  lab.innerHTML = `<header class="tp lab-hd"><div class="lab-ttl"><span class="lab-fl">${FLASK}</span><span><b>Template Lab</b><small>차세대 업무 템플릿 R&amp;D</small></span></div><span class="lab-hd-sub">업무 템플릿 UX 연구 · 인터랙티브 프로토타입</span>
       <select class="sel lab-pick" id="labPick" aria-label="템플릿 선택"><option value="home">개요</option>${C.map((c) => `<option value="${c.k}">${c.no} ${esc(c.n)}</option>`).join('')}</select>
       <div class="tp-r"><button type="button" class="lab-hd-btn" data-desc aria-controls="labDesc">${I('sidebar')}<span>설명</span></button></div></header>
     <div class="lab-bd"><nav class="lab-nav" id="labNav" aria-label="템플릿 목록"></nav><main class="lab-main" id="labMain" tabindex="-1"></main>
       <aside class="lab-desc" id="labDesc" aria-label="템플릿 설명"><div class="ld-rail"><button type="button" data-desc title="설명 열기" aria-label="설명 열기">${I('info')}<span>설명</span></button></div><div class="ld-in" id="labDescIn"></div></aside></div>`;
-  const grp = [['new', '신규'], ['part', '부분 신규'], ['ext', '기존 확장']];
+  const grp = [['in', '혁신 업무 템플릿 · 신규 제안'], ['new', '신규'], ['part', '부분 신규'], ['ext', '기존 확장']].filter(([v]) => C.some((c) => c.v === v));
   $('#labNav').innerHTML = `<a href="#home" data-k="home" class="ln-home"><span class="no">${I('list')}</span><span class="nm">${L ? '개요 · 기존 유형' : '개요'}</span></a>
     ${grp.map(([v, h]) => `<h4>${h}<span>${C.filter((c) => c.v === v).length}</span></h4>${C.filter((c) => c.v === v).map((c) => `<a href="#${c.k}" data-k="${c.k}"><span class="no">${c.no}</span><span class="nm">${esc(c.n)}</span></a>`).join('')}`).join('')}`;
 
@@ -143,12 +150,11 @@
     bar(); if (open && !wide()) { const b = $('#labDescIn [data-desc]'); if (b) b.focus(); }
   }
   if (T) {
-    T.mount(null, { d: () => S.st.d, t: () => S.st.t, prod: 'mdi', setD: (v) => S.choose('d', v), setT: (v) => S.choose('t', v, true), onClose: bar, dpcKey: 'lab-dpc', dpcDefault: false });
+    T.mount(null, { d: () => S.st.d, prod: 'lab', setD: (v) => S.choose('d', v), onClose: bar, onPick: () => { T.toggle(); bar(); }, dpcKey: 'lab-dpc', dpcDefault: false });
     T.on(bar);
   }
   document.addEventListener('click', (e) => {
     if (e.target.closest('[data-desc]')) { desc(); return; }
-    if (e.target.closest('[data-lab-dpc]')) { T.toggle(); bar(); }
   });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !wide() && !root.classList.contains('lab-desc-off') && !$('#layer').innerHTML) desc(false); });
   bar();
@@ -157,13 +163,15 @@
     const ul = (a) => `<ul>${a.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>`;
     return `<div class="ld-h"><b>템플릿 설명</b><button type="button" class="ib" data-desc aria-label="설명 접기" title="설명 접기">${I('right')}</button></div>
       <div class="ld-b">
-        <section><h5>템플릿 개요</h5><p>${esc(c.ov)}</p>
-          <dl><dt>구분</dt><dd>${VD[c.v]}</dd>${L ? `<dt>가까운 기존 유형</dt><dd>${esc(L.cl[c.k])}</dd>` : ''}</dl><p class="ld-sub">${esc(c.df)}</p></section>
+        ${c.ps ? `<section><h5>기존 업무 방식의 문제</h5><p>${esc(c.ps)}</p></section>` : ''}
+        <section><h5>${c.ps ? '새 업무 방식' : '템플릿 개요'}</h5><p>${esc(c.ov)}</p>
+          <dl><dt>구분</dt><dd>${VD[c.v]}</dd><dt>대상 기기</dt><dd>${c.dv.join(' · ')}</dd><dt>연구 유형</dt><dd>${c.ty.join(' · ')}</dd>${L && L.cl[c.k] ? `<dt>가까운 기존 유형</dt><dd>${esc(L.cl[c.k])}</dd>` : ''}</dl><p class="ld-sub">${esc(c.df)}</p></section>
         <section><h5>주요 화면 구성</h5>${ul(c.sc)}</section>
         <section><h5>주요 업무 기능</h5>${ul(c.fn)}</section>
         <section><h5>적용 업무 예시</h5>${ul(c.use)}</section>
-        <section><h5>Nexacro N 구현 구성 <small>설계안</small></h5><h6>기본 컴포넌트</h6>${ul(c.base)}<h6>별도 개발</h6>${ul(c.dev)}</section>
-        <p class="ld-note">신규 UX 연구 프로토타입(HTML) · 가상 데이터입니다. 실제 Nexacro N 구현이나 납품 실적이 아닙니다.<br>주소 template-lab.html#${c.k}</p>
+        <section><h5>${c.nx ? 'Nexacro 구현 구성' : 'Nexacro N 구현 구성'} <small>설계안</small></h5><h6>기본 컴포넌트</h6>${ul(c.base)}<h6>별도 개발</h6>${ul(c.dev)}</section>
+        ${c.nx && c.nx.length ? `<section><h5>Nexacro 구현 가능성 <small>A 기본 · B 공통 스크립트 · C 조건부 · D 근거 부족</small></h5><table class="ld-nx"><thead><tr><th>기능</th><th>등급</th><th>17</th><th>N</th></tr></thead><tbody>${c.nx.map(([f, g, a, b, m]) => `<tr><td>${esc(f)}${m ? `<small>${esc(m)}</small>` : ''}</td><td><b class="nx-${g}">${g}</b></td><td>${esc(a)}</td><td>${esc(b)}</td></tr>`).join('')}</tbody></table><p class="ld-sub">근거와 버전별 세부는 연구 문서(기술 구현 가능성 매트릭스)에 있습니다. 실제 Nexacro 실행 검증 여부는 각 항목에 따로 적습니다.</p></section>` : ''}
+        <p class="ld-note">신규 UX 연구 프로토타입(HTML) · 가상 데이터입니다. 실제 Nexacro 구현이나 납품 실적이 아닙니다.<br>주소 template-lab.html#${c.k}</p>
       </div>`;
   }
 
@@ -711,13 +719,20 @@
   }
 
   
-  const cnt = () => `템플릿 ${C.length}종 · 신규 ${C.filter((c) => c.v === 'new').length} · 부분 신규 ${C.filter((c) => c.v === 'part').length} · 기존 확장 ${C.filter((c) => c.v === 'ext').length}`;
+  const cnt = () => `템플릿 ${C.length}종 · 혁신 제안 ${C.filter((c) => c.v === 'in').length} · 신규 ${C.filter((c) => c.v === 'new').length} · 부분 신규 ${C.filter((c) => c.v === 'part').length} · 기존 확장 ${C.filter((c) => c.v === 'ext').length}`;
+  const HF = { dv: '', ty: '' }, HDV = ['PC', 'Tablet', 'Mobile', 'PDA', 'Kiosk'], HTY = ['업무 처리', '데이터 분석', '워크스페이스', '프로세스', '현장 업무'];
+  const NOTE_DV = { PDA: 'PDA 단말 전체 업무 흐름(입고 · 발주 · 재고 조사 · 가격 확인)은 PDA 체험 화면에 있습니다. 템플릿으로는 IN05 스마트 현장 업무가 PDA 터치 · 키패드 단말 보기를 함께 제공합니다.', Kiosk: 'Kiosk는 고객이 직접 쓰는 매장 화면이라 업무 템플릿 대상이 아닙니다. Kiosk 체험 화면을 보세요.' };
   function home(el) {
     CUR = { no: '', n: L ? '개요 · 기존 유형' : '개요', ex: cnt() };
+    const V = C.filter((c) => (!HF.dv || c.dv.includes(HF.dv)) && (!HF.ty || c.ty.includes(HF.ty)));
+    const fseg = (k, lab, list) => `<div class="cf"><span class="lb">${lab}</span><div class="seg" role="group" aria-label="${lab}">${['', ...list].map((v) => `<button type="button" data-hf="${k}" data-v="${v}" class="${HF[k] === v ? 'on' : ''}" aria-pressed="${HF[k] === v}">${v || '전체'}</button>`).join('')}</div></div>`;
     el.innerHTML = `<div class="ph lab-ph">${hd()}</div>
-      <p class="lab-note">DevPack 기반 차세대 업무 템플릿 R&amp;D 입니다. 실제 Nexacro N 구현이나 납품 실적이 아닌 <b>신규 UX 연구 프로토타입</b>이며, 모든 데이터는 가상입니다.</p>
-      <div class="pn"><div class="pn-h"><h3>템플릿 목록</h3><span class="cnt">Total <b>${C.length}</b> · 행을 누르면 열립니다</span></div><div class="gd-wrap"><table class="gd wr"><thead><tr><th class="rn">No</th><th style="width:170px">템플릿</th><th style="width:84px">구분</th><th style="width:150px">예시 화면</th><th>구조 특징</th><th class="num" style="width:84px">별도 개발</th></tr></thead>
-        <tbody>${C.map((c) => `<tr data-go="${c.k}"><td class="rn">${c.no}</td><td class="strong">${esc(c.n)}</td><td>${VD[c.v]}</td><td>${esc(c.ex)}</td><td>${esc(c.df)}</td><td class="num">${c.dev.length}항목</td></tr>`).join('')}</tbody></table></div></div>
+      <p class="lab-note">DevPack 기반 차세대 업무 템플릿 R&amp;D 입니다. 실제 Nexacro 구현이나 납품 실적이 아닌 <b>신규 UX 연구 프로토타입</b>이며, 모든 데이터는 가상입니다. <b>혁신 업무 템플릿</b>은 같은 가상 업무 데이터를 함께 써서 서로 이어집니다.</p>
+      <div class="pn"><div class="cnd lab-hf">${fseg('dv', '기기', HDV)}${fseg('ty', '연구 유형', HTY)}</div></div>
+      <div class="pn"><div class="pn-h"><h3>템플릿 목록</h3><span class="cnt">Total <b>${V.length}</b>${V.length !== C.length ? ` / ${C.length}` : ''} · 행을 누르면 열립니다</span></div>
+        ${HF.dv && NOTE_DV[HF.dv] ? `<p class="lab-hint lab-dvnote">${I('info')}${NOTE_DV[HF.dv]} <a href="${HF.dv === 'PDA' ? 'pda.html' : 'kiosk.html'}">${HF.dv} 체험 열기</a></p>` : ''}
+        <div class="gd-wrap"><table class="gd wr"><thead><tr><th class="rn">No</th><th style="width:170px">템플릿</th><th style="width:84px">구분</th><th style="width:132px">기기</th><th style="width:104px">연구 유형</th><th>구조 특징</th><th class="num" style="width:76px">별도 개발</th></tr></thead>
+        <tbody>${V.map((c) => `<tr data-go="${c.k}"${c.v === 'in' ? ' class="in"' : ''}><td class="rn">${c.no}</td><td class="strong">${esc(c.n)}</td><td>${c.v === 'in' ? `<span class="tag br">${VD[c.v]}</span>` : VD[c.v]}</td><td>${c.dv.join(' · ')}</td><td>${c.ty.join(' · ')}</td><td>${esc(c.df)}</td><td class="num">${c.dev.length}항목</td></tr>`).join('') || `<tr class="empty"><td colspan="7">이 조건의 템플릿이 없습니다</td></tr>`}</tbody></table></div></div>
       ${L ? `<div class="pn"><div class="pn-h"><h3>확인한 기존 유형</h3><span class="cnt">중복 제외 기준</span></div><div class="gd-wrap"><table class="gd wr"><thead><tr><th style="width:200px">출처</th><th>유형</th><th style="width:220px">비고</th></tr></thead>
         <tbody>${L.EX.map(([a, b, c]) => `<tr><td class="strong">${esc(a)}</td><td>${esc(b)}</td><td>${esc(c)}</td></tr>`).join('')}</tbody></table></div></div>
       <div class="pn"><div class="pn-h"><h3>중복 판정</h3></div><div class="gd-wrap"><table class="gd wr"><thead><tr><th style="width:190px">템플릿</th><th style="width:88px">구분</th><th style="width:200px">가까운 기존 유형</th><th>구조 차이</th></tr></thead>
@@ -728,24 +743,27 @@
       <section><h5>구분</h5><p>DevPack 기반 차세대 업무 템플릿 R&amp;D · 신규 UX 연구 프로토타입입니다. 실제 Nexacro N 구현이나 납품 실적, DevPack 정식 기능이 아닙니다.</p></section>
       <section><h5>목적</h5><p>조회 · 목록 · 상세 중심 템플릿으로 다루기 어려운 업무 화면 구조를 찾아, 직접 조작하며 채택 여부를 검토합니다.</p></section>
       <section><h5>구분 기준</h5><ul><li>신규: 기존 템플릿 · 샘플에 없는 구조</li><li>부분 신규: 비슷한 샘플 기능은 있으나 업무 템플릿으로 정리되지 않은 구조</li><li>기존 확장: 기존 구조를 늘린 것 (참고)</li><li>색 · 간격 · 모서리만 다른 변형은 제외</li></ul></section>
-      <section><h5>기술 기준</h5><p>Nexacro N 컴포넌트 기준으로 구현 구성을 적은 설계안입니다. 화면은 HTML 프로토타입이며 Nexacro N 으로 구현하지 않았습니다.</p></section>
+      <section><h5>기술 기준</h5><p>Nexacro 컴포넌트 기준으로 구현 구성을 적은 설계안입니다. 화면은 HTML 프로토타입이며 Nexacro 로 구현하지 않았습니다. 혁신 업무 템플릿은 기능마다 Nexacro 17 · N 구현 가능성(A–D)을 따로 적었습니다.</p></section>
       <section><h5>데이터</h5><ul><li>회사 · 사람 · 금액은 모두 가상 값</li><li>서버 · DB 와 연동하지 않음 · 저장은 화면 안에서만 흉내</li></ul></section>
       ${L ? `<section><h5>비교 자료</h5><ul>${L.note.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></section>` : ''}
     </div>`;
 
   
-  const RUN = { diff: sDiff, kanban: sKanban, approval: sApproval, drill: sDrill, recon: sRecon, query: sQuery, tree: sTree, matrix: sMatrix, bulk: sBulk, sched: sSched, md3: sMd3 };
+  const RUN = { diff: sDiff, kanban: sKanban, approval: sApproval, drill: sDrill, recon: sRecon, query: sQuery, tree: sTree, matrix: sMatrix, bulk: sBulk, sched: sSched, md3: sMd3, ...X.RUN };
+  const API = { toast, modal, hd: () => hd(), esc };   // 혁신 템플릿(lab-in.js)이 쓰는 공통 도구
   function route() {
     const k = location.hash.slice(1), c = BY[k], m = $('#labMain');
     $$('#labNav a').forEach((a) => { const on = a.dataset.k === (c ? k : 'home'); a.classList.toggle('on', on); if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
     $('#layer').innerHTML = ''; $('#labPick').value = c ? k : 'home';
     m.innerHTML = '<div id="scr"></div>'; const el = $('#scr', m);
     if (!c) { home(el); $('#labDescIn').innerHTML = homeDesc(); document.title = 'Template Lab — DevPack Experience'; }
-    else { CUR = c; RUN[k](el); $('#labDescIn').innerHTML = descHtml(c); document.title = `${c.no} ${c.n} — Template Lab`; }
+    else { CUR = c; RUN[k](el, API); $('#labDescIn').innerHTML = descHtml(c); document.title = `${c.no} ${c.n} — Template Lab`; }
     m.scrollTop = 0; $('#labDescIn').scrollTop = 0;
     const a = $('#labNav a.on'); if (a) a.scrollIntoView({ block: 'nearest' });
   }
-  $('#labMain').addEventListener('click', (e) => { const g = e.target.closest('tr[data-go]'); if (g) location.hash = g.dataset.go; });
+  $('#labMain').addEventListener('click', (e) => {
+    const f = e.target.closest('[data-hf]'); if (f) { HF[f.dataset.hf] = f.dataset.v; home($('#scr')); const b = $(`[data-hf="${f.dataset.hf}"][data-v="${f.dataset.v}"]`); if (b) b.focus(); return; }
+    const g = e.target.closest('tr[data-go]'); if (g) location.hash = g.dataset.go; });
   $('#labPick').addEventListener('change', (e) => { location.hash = e.target.value; });
   window.addEventListener('hashchange', route);
   route();

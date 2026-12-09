@@ -303,7 +303,7 @@
     SH.strip({ prod: 'kiosk', res: Object.entries(RES).map(([k, [, , l]]) => [k, l]), resCur: S.r,
       extra: `<label class="sc-sel"><span>업종</span><select data-sc="biz" aria-label="업종">${[['cafe', 'Cafe · 카페'], ['food', 'Restaurant · 버거'], ['retail', 'Retail · 편의점'], ['public', 'Public Service · 공공']].map(([k, l]) => `<option value="${k}"${k === BIZ ? ' selected' : ''}>${l}</option>`).join('')}</select></label>
         <label class="sc-sel"><span>브랜드 색</span><select data-sc="color" aria-label="브랜드 대표 색">${B.pr.map(([c, l], i) => `<option value="${c}"${c === pr ? ' selected' : ''}>${l}${i ? '' : ' (기본)'}</option>`).join('')}${pr === 'custom' ? `<option value="custom" selected>직접 선택 ${S.color}</option>` : ''}</select></label>
-        <input type="color" class="sc-color" value="${S.color}" aria-label="대표 색 직접 고르기" title="대표 색 직접 고르기">`,
+        <button type="button" class="sc-color dpk-sw" data-sc-pick style="--c:${S.color}" aria-haspopup="dialog" aria-expanded="${!!(window.DPPicker && DPPicker.isOpen('kiosk'))}" aria-label="대표 색 직접 고르기 — 컬러 피커" title="대표 색 직접 고르기"></button>`,
       badge: '신규 설계 · 가상 브랜드', note: '모의 결제 · 실제 결제 · POS · 프린터 연동 없음',
       on: (k, v) => { if (k === 'style') { paint(); render(); } if (k === 'res') { S.r = v; render(); } if (k === 'biz') go(v); if (k === 'color' && v !== 'custom') setColor(v); } });
   }
@@ -356,8 +356,15 @@
 
   kd.addEventListener('click', (e) => { const el = e.target.closest('[data-a]'); if (!el || el.disabled) return; S.idle = 0; if (H[el.dataset.a]) H[el.dataset.a](el.dataset.v, el); });
   kd.addEventListener('keydown', (e) => { if ((e.key === 'Enter' || e.key === ' ') && e.target.classList.contains('attract')) { e.preventDefault(); H.start(); } });
-  document.addEventListener('input', (e) => { if (e.target.classList && e.target.classList.contains('sc-color')) setColor(e.target.value, true); });
-  document.addEventListener('change', (e) => { if (e.target.classList && e.target.classList.contains('sc-color') && S.fixed) toast('글자가 잘 보이도록 대표 색의 밝기를 조금 보정했습니다'); });
+  const pickBtn = () => document.querySelector('#sc [data-sc-pick]');
+  document.addEventListener('click', (e) => {
+    if (!(e.target.closest && e.target.closest('#sc [data-sc-pick]'))) return;
+    const PK = window.DPPicker; if (!PK) return;
+    if (PK.isOpen('kiosk')) { PK.close(true); return; }
+    PK.open({ key: 'kiosk', anchor: pickBtn, title: '브랜드 대표 색 · 컬러 피커', value: S.color, resetLabel: '업종 기본 색 복원',
+      onInput: (c) => { S.color = c; paint(); const b = pickBtn(); if (b) b.style.setProperty('--c', c); },
+      onChange: (c) => setColor(c), onReset: () => { setColor(B.pr[0][0], true); return S.color; } });
+  });
   ['pointerdown', 'keydown'].forEach((t) => document.addEventListener(t, (e) => { if (e.target.closest && e.target.closest('#sc')) return; S.idle = 0; if (S.mod && S.mod.k === 'idle') { S.mod = null; render(); } }, true));
   setInterval(() => {
     if (root.classList.contains('no-sc')) return;   // 메인 미리보기에서는 멈춘 화면으로 둔다

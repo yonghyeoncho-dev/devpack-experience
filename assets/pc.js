@@ -36,28 +36,28 @@
   
   const TREE = [
     ['시스템', 'system', [
-      ['사용자 관리', ['사용자 관리', '사용자 접속정보 관리']],
-      ['시스템 관리', ['공통코드 관리', '메시지 관리', '단어 관리', '단어관리 QuickCode', '공지사항 관리', '도움말 관리', '배치 관리', '로고 이미지 관리', '로그 관리', '부서 관리', '업무화면 캡처로그 조회', '제품판매정보', '스마트가이드 파일관리']],
-      ['메뉴 관리', ['프로그램 관리', '메뉴 그룹 관리', '메뉴 엑셀업로드', '시스템 별 메뉴 관리']],
-      ['권한 관리', ['권한 관리', '사용자별 권한 관리', '권한별 사용자 관리']],
-      ['포틀릿 관리', ['포틀릿 캔버스 관리', '포틀릿 컨텐츠 관리', '포틀릿 구성 관리']],
-      ['커뮤니티', ['게시판', '댓글게시판', 'VOC 게시판']]]],
+      ['사용자 관리', ['사용자 관리', '접속 이력 조회']],
+      ['시스템 관리', ['공통코드 관리', '메시지 관리', '용어 관리', '용어 빠른 등록', '공지사항 관리', '도움말 관리', '배치 작업 관리', '로고 관리', '로그 조회', '부서 관리', '화면 사용 이력', '라이선스 현황', '사용자 가이드 관리']],
+      ['메뉴 관리', ['프로그램 관리', '메뉴 그룹 관리', '메뉴 일괄 등록', '시스템별 메뉴 관리']],
+      ['권한 관리', ['권한 관리', '사용자별 권한', '권한별 사용자']],
+      ['대시보드 관리', ['대시보드 화면 관리', '위젯 관리', '위젯 배치 관리']],
+      ['커뮤니티', ['게시판', '댓글 게시판', '의견 게시판']]]],
     ['유틸리티', 'util', [
-      ['공통 샘플', ['비 메뉴 호출', '공통버튼 제어', '피벗 데이터셋', '파일 업로드', '글로벌 함수 Test', '그리드 프로퍼티 제어', '그리드 체크박스 제어', '그리드 필터', '그리드 유틸리티', '글로벌 함수', '엑셀 Export', '엑셀 Import']],
-      ['화면 개발 샘플', ['에디터 샘플', '간트 차트 샘플', '이미지 업로드 샘플', '다국어 메시지 샘플', '목록 페이징 샘플', '팝업 호출 샘플', 'Transaction 샘플', '와이드 스크린 샘플', '표준 스크립트']],
-      ['컴포넌트 샘플', ['캘린더 샘플', '콤보박스 샘플', '멀티 콤보박스 샘플', '차트 샘플', '스플리터 샘플']],
-      ['기타 API', ['암호화 처리', '휴일 정보', '메일 발송', '비디오 플레이어', '주소 찾기']]]],
+      ['공통 기능', ['팝업 화면 호출', '공통 버튼 제어', '피벗 분석', '파일 첨부', '날짜 · 숫자 함수', '그리드 속성 제어', '그리드 선택 제어', '그리드 필터', '그리드 합계 · 정렬', '공통 함수', '엑셀 내려받기', '엑셀 올리기']],
+      ['화면 구성 예제', ['편집기', '일정 차트', '이미지 첨부', '다국어 메시지', '목록 페이지 나눔', '팝업 호출', '저장 처리 흐름', '넓은 화면 배치', '화면 작성 규칙']],
+      ['컴포넌트 예제', ['달력', '콤보박스', '다중 선택 콤보박스', '차트', '화면 분할']],
+      ['기타 연동', ['암호화', '휴일 정보', '메일 발송', '동영상 재생', '주소 검색']]]],
     ['템플릿', 'template', [
-      ['데이터처리(CRUD)', ['메시지-리스트', '메시지-디테일', '메시지-팝업']],
-      ['디자인', ['조건+리스트', '조건+리스트+상세리스트', '조건+상세+리스트', '조건+리스트+좌디테일', '조건+리스트+상세', '조건+리스트+탭']],
-      ['업무 템플릿', ['공통코드', '직원관리', '상품관리', '협력사 조회', '협력사 관리', '협력사 직원 관리']],
-      ['퀵코드 데이터처리(CRUD)', ['공통코드관리_QC', '메시지관리_QC']]]],
+      ['데이터 처리', ['메시지 목록', '메시지 상세', '메시지 팝업']],
+      ['화면 유형', ['조건 + 리스트', '조건 + 리스트 + 상세 리스트', '조건 + 상세 + 리스트', '조건 + 리스트 + 왼쪽 상세', '조건 + 리스트 + 상세', '조건 + 리스트 + 탭']],
+      ['업무 예제', ['공통코드', '직원관리', '상품관리', '협력사 조회', '협력사 관리', '협력사 담당자 관리']],
+      ['빠른 입력', ['공통코드 빠른 입력', '메시지 빠른 입력']]]],
     ['가이드', 'help', [
-      ['컴포넌트 디자인 가이드', ['스태틱', '버튼', '에디트/마스크 에디트 등', '체크박스/라디오 등', '파일 업/다운로드/그룹박스 등', '그리드', '탭', '그리드 키 스트링']],
-      ['화면 디자인 가이드', ['조회 영역', '상세 영역']],
-      ['기타 디자인 가이드', ['아이콘', '가이드 키드']]]],
+      ['컴포넌트 가이드', ['텍스트', '버튼', '입력 · 마스크 입력', '체크박스 · 라디오', '파일 · 그룹 박스', '그리드', '탭', '그리드 단축키']],
+      ['화면 가이드', ['조회 영역', '상세 영역']],
+      ['기타 가이드', ['아이콘', '가이드 모음']]]],
   ];
-  const IMPL = { '메시지-팝업': 'msg', '조건+리스트': 'quote', '조건+리스트+탭': 'prod', '공통코드': 'code', '직원관리': 'emp', '버튼': 'guide' };
+  const IMPL = { '메시지 팝업': 'msg', '조건 + 리스트': 'quote', '조건 + 리스트 + 탭': 'prod', '공통코드': 'code', '직원관리': 'emp', '버튼': 'guide' };
   const ITEMS = TREE.flatMap(([top, , groups]) => groups.flatMap(([g, items]) => items.map((n) => ({ top, g, n, key: IMPL[n] || `m:${n}` }))));
   const pathOf = (key) => ITEMS.find((it) => it.key === key);
   const keyOfName = (n) => IMPL[n] || `m:${n}`;
@@ -114,7 +114,7 @@
     const today = DP.events.filter((e) => e.d === 8);
     const sched = `<section class="pn"><div class="pn-h"><h3>오늘 일정</h3><span class="cnt">12월 8일</span></div><ul class="lst">${today.map((e) => `<li><span class="tm">${e.t}</span><div class="t"><b>${esc(e.title)}</b><span>${e.cat}</span></div></li>`).join('')}</ul></section>`;
     const notice = `<section class="pn"><div class="pn-h"><h3>공지사항</h3></div><ul class="lst">${DP.notices.map((n) => `<li><div class="t"><b>${esc(n.title)}</b><span>${n.cat} · ${n.date}</span></div>${n.isNew ? '<span class="chip br plain">새 글</span>' : ''}</li>`).join('')}</ul></section>`;
-    const team = `<section class="pn"><div class="pn-h"><h3>바로가기</h3></div><div class="pn-b" style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px">${[['emp', 'team', '직원관리'], ['code', 'code', '공통코드'], ['msg', 'message', '메시지-팝업'], ['quote', 'list', '조건+리스트']].map(([k2, ic, l]) => `<button class="btn" style="justify-content:flex-start;height:40px" data-a="go" data-v="${k2}">${I(ic)}${l}</button>`).join('')}</div></section>`;
+    const team = `<section class="pn"><div class="pn-h"><h3>바로가기</h3></div><div class="pn-b" style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px">${[['emp', 'team', '직원관리'], ['code', 'code', '공통코드'], ['msg', 'message', '메시지 팝업'], ['quote', 'list', '조건 + 리스트']].map(([k2, ic, l]) => `<button class="btn" style="justify-content:flex-start;height:40px" data-a="go" data-v="${k2}">${I(ic)}${l}</button>`).join('')}</div></section>`;
     return `<div class="dash">${kp}<div class="d2">${chart}${appr}</div><div class="d3">${sched}${notice}${team}</div></div>`;
   }
 
@@ -249,7 +249,7 @@
     return `<section class="pn"><div class="stub"><div class="ic-big">${I('screen')}</div><h3>${esc(it.n)}</h3>
       <p>실제 DevPack PC의 <b>${esc(it.top)} › ${esc(it.g)}</b> 메뉴에 있는 화면입니다. 이 쇼케이스는 메뉴 구성과 MDI · SDI 구조를 보여 주고, 업무 화면은 대표 템플릿 6개만 가상 데이터로 다시 만들었습니다.</p>
       <p class="muted">이 화면의 실제 기능은 재현하지 않았습니다.</p>
-      <div class="btns">${btn('직원관리', '', 'go', 'emp', 'team')}${btn('공통코드', '', 'go', 'code', 'code')}${btn('메시지-팝업', '', 'go', 'msg', 'message')}${btn('조건+리스트+탭', '', 'go', 'prod', 'list')}</div></div></section>`;
+      <div class="btns">${btn('직원관리', '', 'go', 'emp', 'team')}${btn('공통코드', '', 'go', 'code', 'code')}${btn('메시지 팝업', '', 'go', 'msg', 'message')}${btn('조건 + 리스트 + 탭', '', 'go', 'prod', 'list')}</div></div></section>`;
   }
 
   
@@ -258,9 +258,9 @@
     home: { t: '홈', r: home, init: () => ({}) },
     emp: { t: '직원관리', d: '조회 조건 + 목록 + 상세 입력 — 신규 · 저장 · 삭제 흐름을 가상 데이터로 시연합니다', fill: true, r: emp, acts: () => stdActs(), init: () => { const data = clone(DP.employees); return { f: { no: '', nm: '', dept: '', pos: '' }, ap: {}, data, selNo: data[0].no, form: { ...data[0] }, sort: null }; } },
     code: { t: '공통코드', d: '코드 그룹(마스터)과 코드(디테일) — 표 안에서 바로 고치고 행 추가 · 삭제 표시 후 저장합니다', fill: true, r: code, acts: () => stdActs({ nw: false, del: false }), init: () => ({ f: { use: '', nm: '' }, ap: {}, data: clone(DP.codeGroups), gid: 'CM002', ci: 0 }) },
-    msg: { t: '메시지-팝업', d: '목록에서 행을 누르면 입력 팝업이 열립니다 — 필수 항목 확인 · 저장', fill: true, r: msg, acts: () => stdActs({ del: false, save: false }), init: () => ({ f: { cd: '', gb: '', tx: '' }, ap: {}, data: clone(DP.messages), selCd: '' }) },
-    quote: { t: '조건+리스트', d: '기간 조회 · 열 정렬 · 페이지 · 합계가 있는 기본 조회 템플릿', fill: true, r: quote, acts: () => [btn('초기화', '', 'reset', '', 'reset'), btn('조회', 'btn-p', 'search', '', 'search')].join(''), init: () => ({ f: { user: '', no: '', fr: '2026-10-01', to: '2026-12-08', st: '' }, ap: { fr: '2026-10-01', to: '2026-12-08' }, data: clone(DP.quotes), sort: { k: 'dt', dir: -1 }, pg: 1, selNo: '' }) },
-    prod: { t: '조건+리스트+탭', d: '목록에서 고른 상품의 기본 정보 · 월별 입출고 · 입고 이력을 탭으로 봅니다', fill: true, r: prod, acts: () => stdActs({ nw: false, del: false, save: false }), init: () => ({ f: { div: '', nm: '' }, ap: {}, data: clone(DP.products), selCd: 'P-0002', tab: 'info' }) },
+    msg: { t: '메시지 팝업', d: '목록에서 행을 누르면 입력 팝업이 열립니다 — 필수 항목 확인 · 저장', fill: true, r: msg, acts: () => stdActs({ del: false, save: false }), init: () => ({ f: { cd: '', gb: '', tx: '' }, ap: {}, data: clone(DP.messages), selCd: '' }) },
+    quote: { t: '조건 + 리스트', d: '기간 조회 · 열 정렬 · 페이지 · 합계가 있는 기본 조회 템플릿', fill: true, r: quote, acts: () => [btn('초기화', '', 'reset', '', 'reset'), btn('조회', 'btn-p', 'search', '', 'search')].join(''), init: () => ({ f: { user: '', no: '', fr: '2026-10-01', to: '2026-12-08', st: '' }, ap: { fr: '2026-10-01', to: '2026-12-08' }, data: clone(DP.quotes), sort: { k: 'dt', dir: -1 }, pg: 1, selNo: '' }) },
+    prod: { t: '조건 + 리스트 + 탭', d: '목록에서 고른 상품의 기본 정보 · 월별 입출고 · 입고 이력을 탭으로 봅니다', fill: true, r: prod, acts: () => stdActs({ nw: false, del: false, save: false }), init: () => ({ f: { div: '', nm: '' }, ap: {}, data: clone(DP.products), selCd: 'P-0002', tab: 'info' }) },
     guide: { t: '버튼', d: '이 쇼케이스 PC 디자인의 색 · 글자 · 버튼 · 입력 · 상태 규칙과 MDI · SDI 차이', r: guide, init: () => ({}) },
     stub: { t: '', r: stub, init: () => ({}) },
   };
@@ -300,7 +300,8 @@
       : S.rail === 'recent'
         ? `<div class="tree-h"><h2>열린 화면 <small>${S.tabs.length}개</small></h2></div><div class="tree-l">${S.tabs.map((t) => `<button class="ti${t.key === S.act ? ' on' : ''}" data-a="tab" data-v="${esc(t.key)}" style="padding-left:12px">${I('screen')}<span>${esc(titleOf(t.key))}</span></button>`).join('') || '<div class="tree-empty">열린 화면이 없습니다.</div>'}</div>`
         : `<div class="tree-h"><h2>${S.top}</h2></div><div class="tree-l">${tg[2].map(([g, items]) => { const cl = S.closed.has(g); return `<button class="tg${cl ? ' cl' : ''}" data-a="tg" data-v="${esc(g)}" aria-expanded="${!cl}">${I('down')}${esc(g)}</button>${cl ? '' : items.map((n) => `<button class="ti${n === actItemName ? ' on' : ''}" data-a="go" data-v="${esc(keyOfName(n))}"><span>${esc(n)}</span>${IMPL[n] ? '<i class="re" title="다시 만든 화면"></i>' : ''}</button>`).join('')}`; }).join('')}</div>
-          <div class="tree-f"><i class="re"></i>다시 만든 화면 · 나머지는 구성만 표시</div>`;
+          <div class="tree-f"><i class="re"></i>다시 만든 화면 · 나머지는 구성만 표시</div>
+          <div class="tree-x"><b>혁신 업무 템플릿 <small>신규 제안</small></b>${[['portlet', 'IN01 포틀릿 워크스페이스'], ['inbox', 'IN02 통합 업무 인박스'], ['exception', 'IN03 예외 중심 업무'], ['process', 'IN04 프로세스 내비게이터'], ['context', 'IN06 컨텍스트 워크스페이스']].map(([k, n]) => `<a href="template-lab.html?dv=pc#${k}">${n}${I('right')}</a>`).join('')}<span>DevPack 메뉴가 아닌 연구 시제품 · Template Lab</span></div>`;
     const st = cur(), key = S.act, sc = scrOf(key);
     app.innerHTML = `<div class="mdi"><header class="tp"><div class="logo"><span class="mk">D</span>DevPack <small>PC</small></div>
       <nav class="tp-nav" aria-label="대메뉴">${TREE.map(([n]) => `<button type="button" class="${S.top === n ? 'on' : ''}" data-a="top" data-v="${n}">${n}</button>`).join('')}</nav>

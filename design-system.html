@@ -23,7 +23,12 @@
   .cmp .tw { display: grid; grid-template-rows: auto 1fr; }
 
   .ct { margin-top: 18px; overflow-x: auto; }
-  /* DevPack 테마 7종 */
+  /* 테마 7종 */
+  .thg { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 16px; }
+  .thg div { display: grid; gap: 2px; padding: 12px 14px; border-radius: 10px; background: #fff; box-shadow: 0 0 0 1px rgba(15, 23, 42, .06); font-size: 13.5px; color: #4d545c; }
+  .thg b { color: #16181b; font-size: 14px; }
+  .dvt .muted { color: #8a949e; font-size: 12px; }
+  @media (max-width: 960px) { .thg { grid-template-columns: 1fr; } }
   .dvt-pick { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 16px; }
   .dvt-pick button { display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 12px 0 8px; border-radius: 8px; background: #fff; box-shadow: inset 0 0 0 1px rgba(15, 23, 42, .1); font-weight: 600; font-size: 13.5px; }
   .dvt-pick button i { width: 20px; height: 20px; border-radius: 4px; box-shadow: inset 0 0 0 1px rgba(15, 23, 42, .15); }
@@ -92,31 +97,22 @@
 <body class="site">
 <header class="hd"><div class="w hd-in">
   <a class="brand" href="index.html"><i aria-hidden="true">D</i><span>DevPack Experience</span></a>
-  <nav class="gnav" aria-label="메뉴"><a href="index.html">Experience</a><a href="design-system.html" aria-current="page">Design System</a><a href="template-lab.html">Template Lab</a><a href="about.html">About</a></nav>
+  <nav class="gnav" aria-label="메뉴"><a href="index.html">Experience</a><a href="design-system.html" aria-current="page">Design System</a><a href="about.html">About</a></nav>
+  <a class="gnav-lab" data-href="template-lab.html" href="template-lab.html" title="Template Lab — 독립 연구 공간 · 업무 템플릿 R&amp;D"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6M10 3v6.4l-5.3 9A1.7 1.7 0 0 0 6.2 21h11.6a1.7 1.7 0 0 0 1.5-2.6L14 9.4V3M7.3 15.5h9.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Template Lab</span><svg class="ar" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 16 16 8M10 8h6v6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
 </div></header>
 
 <section class="w intro">
-  <p class="eyebrow">Design System</p>
-  <h1>하나의 토큰, 두 가지 스타일과 테마</h1>
-  <p>여섯 제품이 같은 토큰과 컴포넌트를 씁니다. 스타일과 테마는 같은 이름의 토큰 값만 바꾸고, 제품은 화면 구성과 입력 방식만 따로 가집니다. 이 페이지의 견본은 실제 토큰 파일로 그렸습니다.</p>
-  <div class="pick" role="group" aria-label="견본에 적용할 디자인과 테마">
-    <div class="pick-g" role="group" aria-label="디자인 스타일">
-      <button type="button" class="opt" data-k="d" data-v="a" aria-pressed="true"><span class="dp-scope mini" data-d="a" data-cur="t" aria-hidden="true"><span>조회</span></span><span><b>A · <span class="long">KRDS </span>Angular</b><small>각진 형태 · 정보 밀도</small></span></button>
-      <button type="button" class="opt" data-k="d" data-v="b" aria-pressed="false"><span class="dp-scope mini" data-d="b" data-cur="t" aria-hidden="true"><span>조회</span></span><span><b>B · <span class="long">Apple </span>Rounded</b><small>둥근 형태 · 여백 중심</small></span></button>
-    </div>
-    <span class="div" aria-hidden="true"></span>
-    <div class="pick-g" role="group" aria-label="테마">
-      <button type="button" class="opt" data-k="t" data-v="white" aria-pressed="true"><span class="sw white" aria-hidden="true"><svg class="ic"><use href="#a-sun"/></svg></span><span><b>White</b><small>밝은 화면</small></span></button>
-      <button type="button" class="opt" data-k="t" data-v="black" aria-pressed="false"><span class="sw black" aria-hidden="true"><svg class="ic"><use href="#a-moon"/></svg></span><span><b>Black</b><small>어두운 화면</small></span></button>
-    </div>
+  <div class="intro-row">
+    <div><p class="eyebrow">Design System</p><h1>하나의 토큰, 두 가지 스타일, 일곱 가지 테마</h1>
+      <p>여섯 제품이 같은 토큰과 컴포넌트를 씁니다. 스타일은 형태를, 테마는 색 토큰 전체를 바꿉니다. 견본은 실제 토큰 파일로 그렸습니다.</p></div>
   </div>
-  <nav class="subnav" aria-label="이 페이지"><a href="#style">Angular / Rounded</a><a href="#theme">White / Black</a><a href="#color">Color Tokens</a><a href="#type">Typography</a><a href="#spacing">Spacing</a><a href="#radius">Radius</a><a href="#icon">Iconography</a><a href="#comp">공통 컴포넌트</a><a href="#ux">제품별 UX 차이</a></nav>
+  <nav class="subnav" aria-label="이 페이지"><a href="#style">Angular / Rounded</a><a href="#theme">Themes</a><a href="#color">Color Tokens</a><a href="#type">Typography</a><a href="#spacing">Spacing</a><a href="#radius">Radius</a><a href="#icon">Iconography</a><a href="#comp">공통 컴포넌트</a><a href="#ux">제품별 UX 차이</a></nav>
 </section>
 
 <main>
   <section class="w sec" id="style" aria-labelledby="h-style">
     <h2 id="h-style">Angular / Rounded</h2>
-    <p>같은 컴포넌트를 두 가지 형태 언어로 그립니다. 견본은 위에서 고른 테마를 따릅니다.</p>
+    <p>같은 컴포넌트를 두 가지 형태 언어로 그립니다. 견본은 아래 Themes에서 고른 테마(또는 체험 화면 툴바에서 마지막으로 고른 테마)를 따릅니다.</p>
     <div class="cmp">
       <article>
         <div class="h"><b>KRDS Angular</b><span>A</span><p>각진 형태와 명확한 정보 구조. 1px 구분선과 차콜 셸, 업무 중심 정렬과 높은 정보 밀도. KRDS 기반 색 · 간격.</p></div>
@@ -131,20 +127,40 @@
     </div>
   </section>
 
-  <section class="w sec" id="theme" aria-labelledby="h-theme">
-    <h2 id="h-theme">White / Black</h2>
-    <p>테마는 색 토큰만 바꿉니다. 실제 PC 화면과 견본은 위에서 고른 스타일을 따릅니다.</p>
-    <div class="cmp">
-      <article>
-        <div class="h"><b>White</b><span>밝은 화면</span><p>사무실 · 밝은 실내. 흰 표면과 옅은 회색 배경, 진한 본문 글자.</p></div>
-        <div class="pvw" aria-hidden="true"><div class="mon"><iframe data-fix-t="white" title="White 테마 PC 화면" tabindex="-1" loading="lazy"></iframe></div></div>
-        <div class="dp-scope" data-t="white" data-cur="d" data-spec></div>
-      </article>
-      <article>
-        <div class="h"><b>Black</b><span>어두운 화면</span><p>어두운 현장 · 장시간 사용. 어두운 표면과 밝은 글자, 채도를 낮춘 상태 색.</p></div>
-        <div class="pvw" aria-hidden="true"><div class="mon"><iframe data-fix-t="black" title="Black 테마 PC 화면" tabindex="-1" loading="lazy"></iframe></div></div>
-        <div class="dp-scope" data-t="black" data-cur="d" data-spec></div>
-      </article>
+  <section class="w sec dvt" id="theme" aria-labelledby="h-theme">
+    <h2 id="h-theme">Themes</h2>
+    <p>테마는 색 토큰 전체를 바꿉니다: 글로벌 헤더 · 메뉴 패널 · 선택 메뉴 · MDI 탭 · 업무 바탕 · 조회 조건 · 공통 버튼 · 입력 · 그리드 머리와 선택 행 · 글자 · 구분선 · 팝업 · 메시지 · 상태. 모서리 · 아이콘 · 밀도는 스타일(A/B)을 따릅니다. 아래 견본에서 고른 테마는 체험 화면 전체에 이어지고, 각 체험 화면 툴바에서도 바꿀 수 있습니다.</p>
+    <div class="thg">
+      <div><b>기본</b><span>White · Dark — 쇼케이스 기본 토큰 (A: KRDS 기반 · B: Apple 시스템 색)</span></div>
+      <div><b>DevPack 계열</b><span>Blue · Deep Blue · Orange — DevPack 색 계열을 참고해 독립 설계한 공개용 테마</span></div>
+      <div><b>SAP Fiori 참고</b><span>Quartz Light · Quartz Dark — SAP Fiori 디자인을 참고한 독립 UX 연구 테마. SAP 공식 테마 · 제품이 아닙니다</span></div>
+    </div>
+    <div class="dvt-pick" id="thPick" role="group" aria-label="미리볼 테마"></div>
+    <div class="pvw lg" aria-hidden="true"><div class="mon"><iframe id="thFrame" title="테마 PC 화면" tabindex="-1" loading="lazy"></iframe></div></div>
+    <div class="box ct"><table class="tbl" id="thTbl"></table></div>
+    <div class="lay">
+      <div class="box"><h3>토큰 층</h3>
+        <ol>
+          <li><b>Foundation</b> — 글꼴 · 간격 · 모서리 (A/B 스타일)</li>
+          <li><b>Theme</b> — 테마 7종의 색 토큰 (같은 이름 · 다른 값)</li>
+          <li><b>Custom color</b> — 사용자 지정 주요 색 (주요 버튼 · 선택 · 강조 · 초점만 바꿈, 상태 색은 그대로)</li>
+          <li><b>Component</b> — 버튼 · 입력 · 그리드 · 탭은 토큰 이름만 씀</li>
+          <li><b>Product</b> — 제품별 예외: PDA 단말 외형 · 물리 키, Kiosk 업종 브랜드 색</li>
+        </ol>
+        <h3 style="margin-top:18px">제품별 적용</h3>
+        <ul>
+          <li><b>PC MDI · SDI · Template Lab</b> — 전체 토큰</li>
+          <li><b>Mobile · Tablet</b> — 전체 토큰 (앱 헤더 · 바탕 · 면 · 글자 · 상태)</li>
+          <li><b>PDA</b> — LCD 안 업무 화면만. 단말 본체 · 스캔 버튼 · 물리 키패드는 단말 고유 디자인</li>
+          <li><b>Kiosk</b> — 적용 안 함. 업종별 브랜드 색 유지</li>
+        </ul></div>
+      <div class="box"><h3>SAP Fiori 참고 테마의 출처와 범위</h3>
+        <ul>
+          <li><b>참고 자료</b> — SAP Theming Base Content의 공개 테마 파라미터 <code>sap_fiori_3</code>(Quartz Light) · <code>sap_fiori_3_dark</code>(Quartz Dark) (github.com/SAP/theming-base-content, Apache License 2.0). SAP Fiori Design Guidelines · OpenUI5 공개 문서의 Shell Bar · Table · Button · Input · Tab · Dialog · Object Status 구조</li>
+          <li><b>가져온 것</b> — 셸 · 브랜드 · 버튼(기본 · 강조) · 입력 테두리 · 리스트 머리 · 선택 행 · 탭 선택 선 · 의미 색(성공 · 주의 · 오류)의 색 값</li>
+          <li><b>바꾼 것</b> — 글꼴은 Pretendard(SAP 72 글꼴 사용 안 함), 아이콘은 쇼케이스 아이콘(SAP 아이콘 사용 안 함), 모서리 · 간격은 A/B 스타일</li>
+          <li><b>표기</b> — SAP 로고와 제품명을 화면에 쓰지 않으며, "SAP Fiori 참고 · 독립 UX 연구 테마"로만 표기합니다</li>
+        </ul></div>
     </div>
   </section>
 
@@ -188,7 +204,8 @@
 
   <section class="w sec" id="comp" aria-labelledby="h-comp">
     <h2 id="h-comp">공통 컴포넌트</h2>
-    <p>여섯 제품이 같은 컴포넌트를 씁니다. 위에서 고른 스타일 · 테마로 그립니다.</p>
+    <p>여섯 제품이 같은 컴포넌트를 씁니다. 견본 스타일은 여기서 고르고, 테마는 체험 화면 툴바에서 마지막으로 고른 값을 따릅니다.</p>
+    <div class="set-st" role="group" aria-label="견본 스타일" style="margin:0 0 14px"><button type="button" data-k="d" data-v="a" aria-pressed="false"><b>A</b>KRDS Angular</button><button type="button" data-k="d" data-v="b" aria-pressed="false"><b>B</b>Apple Rounded</button></div>
     <div class="dp-scope comp" data-cur data-comp></div>
   </section>
 
@@ -247,13 +264,14 @@
 
 <footer class="foot"><div class="w">
   <span>개인 포트폴리오용 인터랙티브 쇼케이스입니다. 모든 데이터는 가상이며 회사 공식 서비스가 아닙니다.</span>
-  <nav aria-label="더 보기"><a href="index.html">Experience</a><a href="template-lab.html">Template Lab</a><a href="about.html">About</a></nav>
+  <nav aria-label="더 보기"><a href="index.html">Experience</a><a href="about.html">About</a><a href="template-lab.html">Template Lab</a></nav>
 </div></footer>
 
 <script src="assets/icons-a.js"></script>
 <script src="assets/icons-b.js"></script>
-<script src="assets/site.js"></script>
 <script src="assets/dp-theme.js" data-map="host"></script>
+<script src="assets/dp-gnb.js"></script>
+<script src="assets/site.js"></script>
 <script>
 (() => {
   const { ic, on } = window.DPSite;
@@ -298,30 +316,41 @@
   // 아이콘
   const ICONS = ['home', 'search', 'bell', 'menu', 'add', 'save', 'delete', 'edit', 'filter', 'calendar', 'chart', 'inventory', 'qr', 'settings', 'info', 'user'];
   document.querySelectorAll('[data-icons]').forEach((el) => { el.innerHTML = ICONS.map((n) => `<div>${ic(el.dataset.icons, n)}<span>${n}</span></div>`).join(''); });
-  // DevPack 테마 7종: 표 · 미리보기 (테마 값 파일이 있을 때만 그린다)
-  const T = window.DPTheme, hasSpec = !!(T && T.ORDER.length && document.getElementById('dvtTbl')), sw = (c) => `<span class="cell"><i style="background:${c}"></i><code>${c === 'transparent' ? '없음' : c.toUpperCase()}</code></span>`;
+  // 테마 7종: 고르기 · 미리보기 · 값 표 (White · Dark 는 기본 토큰을 견본에서 읽는다)
+  const T = window.DPTheme, sw = (c) => `<span class="cell"><i style="background:${c}"></i><code>${c === 'transparent' || !c ? '없음' : c.toUpperCase()}</code></span>`;
+  const pb = { white: document.createElement('span'), dark: document.createElement('span') };
+  Object.entries(pb).forEach(([k, el]) => { el.className = 'dp-scope'; el.dataset.d = 'a'; el.dataset.t = k === 'dark' ? 'black' : 'white'; el.hidden = true; document.body.appendChild(el); });
+  const BV = { top: '--top', topTx: '--top-tx', bg: '--bg', sf: '--sf', ln: '--ln', tx: '--tx', tx2: '--tx2', pri: '--brb', priH: '--brb-h', sel: '--sel', lnin: '--lnin', ok: '--ok', warn: '--warn', bad: '--bad', treeOn: '--br-s', treeOnTx: '--br' };
+  const val = (k, key) => { const c = T.THEMES[k].c; if (c) return c[key]; return BV[key] ? tokv(pb[k], BV[key]) : ''; };
+  const TROWS = [['글로벌 헤더 · 글자', ['top', 'topTx']], ['선택 메뉴', ['topSel']], ['왼쪽 띠 · 선택', ['rail', 'railOn']], ['메뉴 선택 · 글자', ['treeOn', 'treeOnTx']], ['MDI 탭 줄 · 선택 선', ['frame', 'tabBar']],
+    ['업무 바탕 · 면', ['bg', 'sf']], ['구분선 · 입력 테두리', ['ln', 'lnin']], ['본문 · 보조 글자', ['tx', 'tx2']], ['조회 조건 · 테두리', ['srch', 'srchLn']], ['주요 버튼 · 눌림', ['pri', 'priH']],
+    ['신규 · 삭제 · 저장', ['crud', 'crudTx']], ['그리드 머리 · 위 선', ['gh', 'gtop']], ['선택 행 · 지나갈 때', ['sel', 'hov']], ['팝업 머리', ['popH', 'popHTx']], ['성공 · 주의 · 오류', ['ok', 'warn', 'bad']]];
+  const crx = (a, b) => { if (!a || !b) return '—'; const v = T.cr(a, b); return `<span class="${v < 4.5 ? 'low' : ''}">${v.toFixed(1)}:1</span>`; };
+  const TCR = [['대비 · 헤더 글자', (k) => crx(val(k, 'topTx'), val(k, 'top'))], ['대비 · 주요 버튼 글자', (k) => crx(T.onOf(val(k, 'pri')), val(k, 'pri'))], ['대비 · 본문 / 면', (k) => crx(val(k, 'tx'), val(k, 'sf'))], ['대비 · 보조 글자 / 면', (k) => crx(val(k, 'tx2'), val(k, 'sf'))]];
+  const G = Object.fromEntries(T.GROUPS.map((g) => [g[0], g[1]]));
+  document.getElementById('thTbl').innerHTML = `<thead><tr><th>항목</th>${T.ORDER.map((k) => `<th>${T.NAME[k]}<small>${G[T.THEMES[k].g]}</small></th>`).join('')}</tr></thead>
+    <tbody>${TROWS.map(([n, ks]) => `<tr><td>${n}</td>${T.ORDER.map((k) => `<td>${ks.map((x) => val(k, x)).filter(Boolean).map(sw).join('') || '<span class="muted">기본 토큰</span>'}</td>`).join('')}</tr>`).join('')}
+      ${TCR.map(([n, f]) => `<tr><td>${n}</td>${T.ORDER.map((k) => `<td>${f(k)}</td>`).join('')}</tr>`).join('')}</tbody>`;
+  const thPaint = (st) => {
+    document.getElementById('thPick').innerHTML = T.ORDER.map((k) => `<button type="button" data-thv="${k}" aria-pressed="${k === st.th}"><i style="background:linear-gradient(135deg, ${T.THEMES[k].sw[0]} 50%, ${T.THEMES[k].sw[1]} 50%)"></i>${T.NAME[k]}</button>`).join('');
+    const f = document.getElementById('thFrame'), u = `pc.html?m=mdi&sc=0&open=emp,code&s=emp&d=${st.d}&th=${st.th}`; if (f.getAttribute('src') !== u) f.src = u;
+  };
+  document.getElementById('thPick').addEventListener('click', (e) => { const b = e.target.closest('[data-thv]'); if (b) { T.set({ th: b.dataset.thv }); window.DPSite.apply(false); } });   // 이 페이지 안 견본만 바꾼다 (체험 화면 테마 선택은 각 체험 화면 툴바)
+  // 로컬 연구 자료: DevPack 데모 원본 7종 (값 파일이 있을 때만)
+  const X = window.DP_THEME_SPEC, hasSpec = !!(X && document.getElementById('dvtTbl'));
   const ROWS = [['헤더', (s) => sw(s.top)], ['헤더 아래 선', (s) => (s.line ? sw(s.line) : '—')], ['상단 메뉴 글자 · 선택', (s) => sw(s.menu) + sw(s.menuOn)], ['왼쪽 아이콘 띠 · 선택', (s) => sw(s.rail) + sw(s.railOn)],
     ['화면 틀 (왼쪽 · MDI)', (s) => sw(s.frame)], ['메뉴 트리 선택 · 글자', (s) => sw(s.treeOn) + sw(s.treeOnTx)], ['MDI 탭 글자', (s) => sw(s.tabTx)], ['조회 조건 · 테두리', (s) => sw(s.srch) + sw(s.srchLn)],
     ['신규 · 삭제 · 저장', (s) => sw(s.crud) + (s.crudTx ? sw(s.crudTx) : '')], ['조회 버튼 · hover', (s) => sw(s.pri) + sw(s.priH)], ['그리드 머리 · 글자', (s) => sw(s.gh) + sw(s.ghTx)], ['그리드 위 선', (s) => sw(s.gtop)],
-    ['선택 행', (s) => sw(s.sel)], ['입력 테두리 · 초점', (s) => sw(s.inLn) + sw(s.focus)], ['기본 버튼 hover', (s) => sw(s.btnHov)], ['팝업 테두리', (s) => sw(s.pop)]];
-  const crx = (a, b) => { const v = T.cr(a, b); return `<span class="${v < 4.5 ? 'low' : ''}">${v.toFixed(1)}:1</span>`; };
-  const CR = [['대비 · 선택 메뉴 / 헤더', (s) => crx(s.menuOn, s.top)], ['대비 · 조회 버튼 흰 글자', (s) => crx('#ffffff', s.pri)], ['대비 · 공통 버튼 글자', (s) => crx(s.crudTx || '#ffffff', s.crud)]];
-  if (hasSpec) document.getElementById('dvtTbl').innerHTML = `<thead><tr><th>항목</th>${T.ORDER.map((k) => `<th>${T.NAME[k]}<small>${T.SPEC[k].code}${T.SPEC[k].def ? ' · 기본' : ''}</small></th>`).join('')}</tr></thead>
-    <tbody>${ROWS.concat(CR).map(([n, f]) => `<tr><td>${n}</td>${T.ORDER.map((k) => `<td>${f(T.SPEC[k])}</td>`).join('')}</tr>`).join('')}</tbody>`;
-  let dvt = 'blue';
-  const dvtPaint = (st) => {
-    if (!hasSpec) return;
-    document.getElementById('dvtPick').innerHTML = T.ORDER.map((k) => `<button type="button" data-dvt="${k}" aria-pressed="${k === dvt}"><i style="background:${T.SPEC[k].top}"></i>${T.NAME[k]}</button>`).join('');
-    const f = document.getElementById('dvtFrame'), u = `pc.html?m=mdi&sc=0&open=emp&s=emp&d=${st.d}&th=${dvt}`; if (f.getAttribute('src') !== u) f.src = u;
-  };
-  if (hasSpec) document.getElementById('dvtPick').addEventListener('click', (e) => { const b = e.target.closest('[data-dvt]'); if (!b) return; dvt = b.dataset.dvt; dvtPaint(window.DPSite.st); });
+    ['선택 행', (s) => sw(s.sel)], ['입력 테두리 · 초점', (s) => sw(s.inLn) + sw(s.focus)], ['기본 버튼 hover', (s) => sw(s.btnHov)], ['팝업 테두리', (s) => sw(s.pop)],
+    ['대비 · 선택 메뉴 / 헤더', (s) => crx(s.menuOn, s.top)], ['대비 · 조회 버튼 흰 글자', (s) => crx('#ffffff', s.pri)]];
+  if (hasSpec) document.getElementById('dvtTbl').innerHTML = `<thead><tr><th>항목</th>${X.ORDER.map((k) => `<th>${X.NAME[k]}<small>${X.SPEC[k].code}</small></th>`).join('')}</tr></thead>
+    <tbody>${ROWS.map(([n, f]) => `<tr><td>${n}</td>${X.ORDER.map((k) => `<td>${f(X.SPEC[k])}</td>`).join('')}</tr>`).join('')}</tbody>`;
   // 고른 스타일 · 테마가 바뀔 때마다 다시 그리는 부분
   on((st) => {
     document.querySelectorAll('[data-spec]').forEach((el) => { el.innerHTML = spec(dOf(el)); });
     document.querySelectorAll('[data-comp]').forEach((el) => { el.innerHTML = comp(dOf(el)); });
     document.querySelectorAll('[data-typ]').forEach((el) => { el.innerHTML = typ(el); });
-    document.querySelectorAll('iframe[data-fix-t]').forEach((f) => { const u = `pc.html?m=sdi&sc=0&d=${st.d}&t=${f.dataset.fixT}`; if (f.getAttribute('src') !== u) f.src = u; });
-    dvtPaint(st);
+    thPaint(st);
   });
 })();
 </script>

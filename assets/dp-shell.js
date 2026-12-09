@@ -38,14 +38,15 @@
     const sc = document.getElementById('sc'); if (!sc) return;
     const TH = window.DPTheme;
     if (TH && !themed) { themed = true; TH.on(() => opts && strip(opts)); TH.mount(null, { prod: o.prod }); }
-    const th = TH && TH.st.th;
     sc.innerHTML = `${window.DPGnb ? window.DPGnb.button('exp') : `<a class="sc-back" href="${href('index.html')}" title="DevPack Experience 메인">${I('back')}<span>DevPack Experience</span></a>`}
       <label class="sc-sel"><span>제품</span><select data-sc="prod" aria-label="제품">${GROUPS.map(([g, ps]) => `<optgroup label="${g}">${ps.map(([k, n]) => `<option value="${k}"${k === o.prod ? ' selected' : ''}>${n}</option>`).join('')}</optgroup>`).join('')}</select></label>
       <a class="sc-info" href="about.html#p-${o.prod}" title="제품 설명 · 구현 범위" aria-label="제품 설명 · 구현 범위">${I('info')}</a>
-      ${seg('d', '디자인 스타일', [['a', 'A · KRDS'], ['b', 'B · Rounded']], st.d)}${seg('t', '쇼케이스 테마', [['white', 'White'], ['black', 'Black']], th ? '' : st.t)}${TH ? `<button type="button" class="sc-btn sc-dpc" data-dpc aria-pressed="${root.classList.contains('dpc-on')}" title="스타일 · 테마 · 주요 색">디자인 설정${th ? `<span class="sc-dpc-n"> · DevPack ${TH.NAME[th]}${TH.st.cx ? ' · 보정' : ''}</span>` : ''}</button>` : ''}
+      ${seg('d', '디자인 스타일', [['a', 'A · KRDS'], ['b', 'B · Rounded']], st.d)}${TH ? TH.bar() : seg('t', '테마', [['white', 'White'], ['black', 'Black']], st.t)}
       ${o.res ? sel('res', '해상도', o.res, o.resCur) : ''}${o.tpl ? sel('tpl', '업무', o.tpl, o.tplCur) : ''}${o.extra || ''}
       ${o.badge ? `<span class="sc-badge">${esc(o.badge)}</span>` : ''}<span class="sc-note">${esc(o.note || '')}</span>`;
+    if (TH) TH.fold();
   }
+  const themeBtn = (TH) => `<button type="button" class="sc-btn sc-dpc" data-dpc aria-pressed="${root.classList.contains('dpc-on')}" title="디자인 설정 — 스타일 · 테마 · 사용자 지정 컬러">${TH.sw(TH.st.th)}<span class="sc-dpc-n">${TH.NAME[TH.st.th]}${TH.st.pr ? ' · 사용자 색' : ''}</span><span class="sc-dpc-l">디자인 설정</span></button>`;
   const prodUrl = (k) => GROUPS.flatMap((g) => g[1]).find((p) => p[0] === k)[2];
   document.addEventListener('change', (e) => {
     const s = e.target.closest && e.target.closest('#sc select[data-sc]'); if (!s) return;
@@ -60,12 +61,12 @@
     if (e.target.closest && e.target.closest('#sc [data-dpc]')) { window.DPTheme.toggle(); return; }
     const a = e.target.closest && e.target.closest('#sc [data-sc][data-v]'); if (!a) return;
     e.preventDefault(); const k = a.dataset.sc, v = a.dataset.v;
-    choose(k, v, k === 't' && window.DPTheme && !!window.DPTheme.st.th);
+    choose(k, v);
   });
   window.addEventListener('message', (e) => {
     const m = e.data; if (!m || !m.dp) return;
     if (m.dp === 'set' && ['d', 't'].includes(m.k)) { set(m.k, m.v); if (opts && opts.on) opts.on('style', m.k); }
     if (m.dp === 'tpl' && opts && opts.on) opts.on('tpl', m.v);
   });
-  window.DPShell = { st, set, choose, sprite, strip, href, GROUPS, I };
+  window.DPShell = { st, set, choose, sprite, strip, href, GROUPS, I, themeBtn };
 })();

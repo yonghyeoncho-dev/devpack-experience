@@ -2,9 +2,6 @@
 (() => {
   const root = document.documentElement, P = new URLSearchParams(location.search);
   const MAP = (document.currentScript && document.currentScript.dataset.map) || 'pc';
-  const X = window.DP_THEME_SPEC || { SPEC: {}, ORDER: [], NAME: {}, PRESETS: [] };
-  const SPEC = X.SPEC, ORDER = X.ORDER, NAME = X.NAME;
-  const PRESETS = [['#256ef4', '쇼케이스 A 기본 (KRDS 기반)'], ['#0071e3', '쇼케이스 B 기본']].concat(X.PRESETS.filter(([c]) => !['#256ef4', '#0071e3'].includes(c)));
 
   
   const rgb = (h) => { h = h.replace('#', ''); return [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16)); };
@@ -18,82 +15,120 @@
   const okHex = (v) => { v = String(v || '').trim().replace(/^#/, ''); return /^[0-9a-f]{6}$/i.test(v) ? '#' + v.toLowerCase() : ''; };
 
   
+  const LIGHT = { sf: '#ffffff', toast: '#1f2328', topLine: 'transparent', lnb: '#ffffff', btn: '#ffffff', crudLn: '', crudTx: '#ffffff', btnHovBg: '',
+    ok: '#1b7a3a', okS: '#e8f5ec', warn: '#8a5a00', warnS: '#fff4d9', bad: '#c0281a', badS: '#fdecea' };
+  const THEMES = {
+    white: { n: 'White', g: 'base', t: 'white', sw: ['#ffffff', '#256ef4'] },
+    dark: { n: 'Dark', g: 'base', t: 'black', sw: ['#1b1c1e', '#4a82ea'] },
+    blue: { n: 'Blue', g: 'dv', t: 'white', sw: ['#0d63b8', '#ffe58f'], c: { ...LIGHT,
+      top: '#0d63b8', topTx: '#ffffff', topSel: '#ffe58f', rail: '#0a3d73', railOn: '#1f7ad6', treeOn: '#e4f0fc', treeOnTx: '#0a4f94',
+      frame: '#dde5ee', tabTx: '#475569', tabBar: '#0d63b8', bg: '#edf2f7', sf2: '#f6f9fc', sf3: '#e7edf4', ln: '#dde4ec', ln2: '#c9d3de', lnin: '#bcc7d3',
+      tx: '#1a2533', tx2: '#4d5b6b', tx3: '#667485', srch: '#f3f8fd', srchLn: '#c6d8ea', pri: '#0d63b8', priH: '#0a4f94', crud: '#3a6b9c',
+      btnLn: '#b8c4d1', btnTx: '#1a2533', btnHov: '#0d63b8', btnHovBg: '#f2f7fd', gh: '#eaf2fa', ghTx: '#1a2533', ghLn: '#c9d6e3', gtop: '#0d63b8', side: '#e3e9f0',
+      sel: '#dcebfa', hov: '#f2f6fb', focus: '#0d63b8', pop: '#0d63b8', popH: '#0d63b8', popHTx: '#ffffff' } },
+    deepblue: { n: 'Deep Blue', g: 'dv', t: 'white', sw: ['#16325a', '#f6d580'], c: { ...LIGHT,
+      top: '#16325a', topTx: '#ffffff', topSel: '#f6d580', rail: '#0e2242', railOn: '#2c5d96', treeOn: '#e6edf7', treeOnTx: '#16325a',
+      frame: '#dde2ea', tabTx: '#4a5566', tabBar: '#16325a', bg: '#eceff4', sf2: '#f6f8fb', sf3: '#e6eaf0', ln: '#dce1e8', ln2: '#c8cfd9', lnin: '#bac3ce',
+      tx: '#1b2432', tx2: '#4c5767', tx3: '#6b7584', srch: '#f2f5f9', srchLn: '#c9d2de', pri: '#1d4f8a', priH: '#16325a', crud: '#2c5d96',
+      btnLn: '#b9c2ce', btnTx: '#1b2432', btnHov: '#1d4f8a', btnHovBg: '#f1f4f9', gh: '#edf1f6', ghTx: '#1b2432', ghLn: '#c8d0da', gtop: '#16325a', side: '#e1e6ed',
+      sel: '#e1e9f5', hov: '#f3f5f9', focus: '#1d4f8a', pop: '#16325a', popH: '#16325a', popHTx: '#ffffff' } },
+    orange: { n: 'Orange', g: 'dv', t: 'white', sw: ['#ffffff', '#e2561b'], c: { ...LIGHT,
+      top: '#ffffff', topTx: '#2b2420', topSel: '#c2410c', topLine: '#e2561b', rail: '#2b2420', railOn: '#c2410c', treeOn: '#fdece3', treeOnTx: '#9a3412',
+      frame: '#ece7e3', tabTx: '#5c534d', tabBar: '#e2561b', bg: '#f6f3f0', sf2: '#fbf9f7', sf3: '#efe9e4', ln: '#ebe4de', ln2: '#ddd3cb', lnin: '#cbc0b6',
+      tx: '#2b2420', tx2: '#5c534d', tx3: '#7d736c', srch: '#fbf8f5', srchLn: '#e8ddd4', pri: '#c2410c', priH: '#9a3412', crud: '#4a403a',
+      btnLn: '#d2c8bf', btnTx: '#2b2420', btnHov: '#c2410c', btnHovBg: '#fdf5f0', gh: '#f7f1ec', ghTx: '#2b2420', ghLn: '#e0d5cc', gtop: '#e2561b', side: '#efe8e2',
+      sel: '#fdeee4', hov: '#faf6f2', focus: '#c2410c', pop: '#e2561b', popH: '#2b2420', popHTx: '#ffffff' } },
+    quartzlight: { n: 'Quartz Light', g: 'sap', t: 'white', sw: ['#354a5f', '#0a6ed1'], c: { ...LIGHT,
+      top: '#354a5f', topTx: '#ffffff', topSel: '#d1e8ff', rail: '#283848', railOn: '#0a6ed1', treeOn: '#e5f0fa', treeOnTx: '#0854a0',
+      frame: '#edeff0', tabTx: '#6a6d70', tabBar: '#0854a0', bg: '#f7f7f7', sf2: '#fafafa', sf3: '#f2f2f2', ln: '#e5e5e5', ln2: '#d9d9d9', lnin: '#89919a',
+      tx: '#232629', tx2: '#6a6d70', tx3: '#6a6d70', srch: '#ffffff', srchLn: '#d9d9d9', pri: '#0a6ed1', priH: '#085caf', priTx: '#0854a0',
+      crud: '#ffffff', crudLn: '#0854a0', crudTx: '#0854a0', btnLn: '#0854a0', btnTx: '#0854a0', btnHov: '#0854a0', btnHovBg: '#ebf5fe',
+      gh: '#f2f2f2', ghTx: '#232629', ghLn: '#e5e5e5', gtop: '#e5e5e5', side: '#e5e5e5', sel: '#e5f0fa', hov: '#f5f5f5', focus: '#0854a0',
+      pop: '#d9d9d9', popH: '#ffffff', popHTx: '#232629', ok: '#107e3e', okS: '#f1fdf6', warn: '#b3590a', warnS: '#fef7f1', bad: '#bb0000', badS: '#ffebeb', toast: '#32363a' } },
+    quartzdark: { n: 'Quartz Dark', g: 'sap', t: 'black', sw: ['#29313a', '#91c8f6'], c: {
+      top: '#354a5f', topTx: '#fafafa', topSel: '#d1e8ff', topLine: 'transparent', rail: '#23303e', railOn: '#1178ce', lnb: '#29313a', treeOn: '#344b5f', treeOnTx: '#fafafa',
+      frame: '#232a31', tabTx: '#d3d7d9', tabBar: '#91c8f6', bg: '#1c2228', sf: '#29313a', sf2: '#232931', sf3: '#1c2228', ln: '#3a4552', ln2: '#495767', lnin: '#8696a9',
+      tx: '#fafafa', tx2: '#d3d7d9', tx3: '#b8bec1', srch: '#29313a', srchLn: '#3a4552', pri: '#1178ce', priH: '#1383e1', priTx: '#91c8f6',
+      crud: '#29313a', crudLn: '#91c8f6', crudTx: '#91c8f6', btn: '#29313a', btnLn: '#91c8f6', btnTx: '#91c8f6', btnHov: '#91c8f6', btnHovBg: '#062e4f',
+      gh: '#232931', ghTx: '#fafafa', ghLn: '#3a4552', gtop: '#3a4552', side: '#3a4552', sel: '#344b5f', hov: '#222a31', focus: '#91c8f6',
+      pop: '#495767', popH: '#29313a', popHTx: '#fafafa', ok: '#abe2ab', okS: '#153c15', warn: '#fabd64', warnS: '#2b1a01', bad: '#ff8888', badS: '#3b0000', toast: '#fafafa' } },
+  };
+  const ORDER = Object.keys(THEMES), NAME = Object.fromEntries(ORDER.map((k) => [k, THEMES[k].n]));
+  const GROUPS = [['base', '기본', '쇼케이스 기본 테마'], ['dv', 'DevPack 계열', 'DevPack 색 계열을 참고한 독립 설계'], ['sap', 'SAP Fiori 참고', 'SAP Fiori 디자인을 참고한 독립 UX 연구 테마 · SAP 공식 테마 아님']];
+  const LEGACY = { black: 'dark', lightblack: 'white' };   // 이전 주소 · 저장 값
+  const norm = (v) => { v = LEGACY[v] || v; return ORDER.includes(v) ? v : ''; };
+  const PRESETS = [['#256ef4', 'A 기본'], ['#0071e3', 'B 기본'], ['#0d63b8', 'Blue'], ['#1d4f8a', 'Deep Blue'], ['#c2410c', 'Orange'], ['#0a6ed1', 'Quartz'],
+    ['#0f766e', 'Teal'], ['#6d28d9', 'Violet'], ['#be123c', 'Rose']];
+
+  
   const load = (k) => { try { return localStorage.getItem(`dp-exp-${k}`); } catch (e) { return null; } };
   const save = (k, v) => { try { if (v) localStorage.setItem(`dp-exp-${k}`, v); else localStorage.removeItem(`dp-exp-${k}`); } catch (e) {  } };
   
-  const RULE = '적용 순서: 주소의 th → 주소에 t만 있으면 쇼케이스 테마 → 저장 값 → 기본(쇼케이스 White). 주요 색 · 가독성 보정은 주소 → 저장 값.';
+  const RULE = '적용 순서: 주소의 테마(th) → 주소의 White/Black(t) → 저장한 테마 → 기본 White. 사용자 지정 컬러는 주소 → 저장 값.';
   const preview = (P.get('sc') === '0' && !P.has('emb')) || P.has('still'), emb = P.has('emb');
-  const mem = (k) => (P.has(k) ? P.get(k) : preview ? '' : load(k));
-  const thIn = P.has('th') ? P.get('th') : P.has('t') && !emb ? '' : preview ? '' : load('th');
-  const st = { th: ORDER.includes(thIn) ? thIn : '', pr: okHex(mem('pr')), cx: mem('cx') === '1' };
+  const tTo = (t) => (t === 'black' ? 'dark' : t === 'white' ? 'white' : '');
+  const thIn = norm(P.get('th')) || (P.has('t') ? tTo(P.get('t')) : '') || (preview ? tTo(root.dataset.t) : norm(load('th')) || tTo(load('t'))) || 'white';
+  const st = { th: thIn, pr: okHex(P.has('pr') ? P.get('pr') : preview ? '' : load('pr')) };
   if (!preview && !emb) {
-    if (P.has('th') || P.has('t')) save('th', st.th);
+    if (P.has('th') || P.has('t')) { save('th', st.th); save('t', THEMES[st.th].t); }
     if (P.has('pr')) save('pr', st.pr);
-    if (P.has('cx')) save('cx', st.cx ? '1' : '');
   }
   const shell = () => window.DPShell;
-
-  
-  const darken = (bg, fg) => { let x = bg, n = 0; while (cr(fg, x) < 4.5 && n++ < 30) x = mix(x, '#000000', 0.05); return x; };
-  function fixes(s) {
-    if (!s) return [];
-    const f = [];
-    if (cr(s.menuOn, s.top) < 4.5) f.push({ k: 'menuOn', n: '선택 메뉴 글자', from: s.menuOn, to: safe(s.menuOn, s.top), c0: cr(s.menuOn, s.top) });
-    if (cr('#ffffff', s.pri) < 4.5) f.push({ k: 'pri', n: '조회 버튼', from: s.pri, to: darken(s.pri, '#ffffff'), c0: cr('#ffffff', s.pri) });
-    const ct = s.crudTx || '#ffffff';
-    if (cr(ct, s.crud) < 4.5) f.push({ k: 'crud', n: '신규 · 삭제 · 저장', from: s.crud, to: darken(s.crud, ct), c0: cr(ct, s.crud) });
-    f.forEach((x) => { x.c1 = x.k === 'menuOn' ? cr(x.to, s.top) : x.k === 'pri' ? cr('#ffffff', x.to) : cr(ct, x.to); });
-    return f;
-  }
-  const specNow = () => { const s = SPEC[st.th]; if (!s || !st.cx) return s; const c = { ...s }; fixes(s).forEach((x) => { c[x.k] = x.to; if (x.k === 'pri') c.priH = mix(x.to, '#000000', 0.12); }); return c; };
+  const cur = () => THEMES[st.th].c || null;
 
   
   let setKeys = [];
   function vars() {
-    const v = {}, s = specNow(), dark = s ? s.t === 'black' : root.dataset.t === 'black';
+    const v = {}, s = cur(), dark = THEMES[st.th].t === 'black';
     if (MAP === 'pc') {
       if (s) {
         const lightTop = lum(s.top) > 0.4;
         Object.assign(v, {
-          '--top': s.top, '--top-tx': s.menu, '--top-tx2': alpha(s.menu, 0.72), '--top-ln': alpha(s.menu, 0.16), '--top-fill': alpha(s.menu, lightTop ? 0.05 : 0.1), '--top-fill2': alpha(s.menu, lightTop ? 0.09 : 0.16),
-          '--top-on': s.menu, '--top-on-tx': s.top, '--top-dot': s.menuOn, '--top-sel': s.menuOn, '--top-line': s.line || 'transparent',
-          '--rail': s.rail, '--rail-on': s.railOn, '--frame': s.frame, '--tree-on': s.treeOn, '--tree-on-tx': s.treeOnTx, '--tab-tx': s.tabTx, '--tab-bar': s.tabBar || s.pri,
-          '--srch': s.srch, '--srch-ln': s.srchLn, '--crud': s.crud, '--crud-ln': s.crudLn || s.crud, '--crud-tx': s.crudTx || '#ffffff',
-          '--gh': s.gh, '--gh-tx': s.ghTx, '--gh-ln': s.ghLn, '--gtop': s.gtop, '--gd-side': s.side, '--sel': s.sel,
-          '--lnin': s.inLn, '--focus': s.focus, '--btn-bg': s.btn, '--btn-ln': s.btnLn, '--btn-tx': s.btnTx || (dark ? '#ffffff' : '#1d1d1d'), '--btn-hov': s.btnHov, '--pop-ln': s.pop,
-          '--brb': s.pri, '--brb-h': s.priH, '--on-br': '#ffffff', '--br-s': s.treeOn, '--br-s2': alpha(s.pri, 0.2), '--ch1': s.pri,
+          '--top': s.top, '--top2': s.top, '--top-tx': s.topTx, '--top-tx2': alpha(s.topTx, 0.72), '--top-ln': alpha(s.topTx, 0.16), '--top-fill': alpha(s.topTx, lightTop ? 0.05 : 0.1), '--top-fill2': alpha(s.topTx, lightTop ? 0.09 : 0.16),
+          '--top-on': s.topTx, '--top-on-tx': s.top, '--top-dot': s.topSel, '--top-sel': s.topSel, '--top-line': s.topLine,
+          '--rail': s.rail, '--rail-on': s.railOn, '--lnb': s.lnb, '--frame': s.frame, '--tree-on': s.treeOn, '--tree-on-tx': s.treeOnTx, '--tab-tx': s.tabTx, '--tab-bar': s.tabBar,
+          '--srch': s.srch, '--srch-ln': s.srchLn, '--crud': s.crud, '--crud-ln': s.crudLn || s.crud, '--crud-tx': s.crudTx,
+          '--gh': s.gh, '--gh-tx': s.ghTx, '--gh-ln': s.ghLn, '--gtop': s.gtop, '--gd-side': s.side, '--sel': s.sel, '--hov': s.hov,
+          '--lnin': s.lnin, '--focus': s.focus, '--btn-bg': s.btn, '--btn-ln': s.btnLn, '--btn-tx': s.btnTx, '--btn-hov': s.btnHov, '--btn-hov-bg': s.btnHovBg || s.btn,
+          '--pop-ln': s.pop, '--pop-h': s.popH, '--pop-h-tx': s.popHTx,
+          '--bg': s.bg, '--sf': s.sf, '--sf2': s.sf2, '--sf3': s.sf3, '--ln': s.ln, '--ln2': s.ln2, '--tx': s.tx, '--tx2': s.tx2, '--tx3': s.tx3, '--neu-s': s.sf3,
+          '--ok': s.ok, '--ok-s': s.okS, '--warn': s.warn, '--warn-s': s.warnS, '--bad': s.bad, '--bad-s': s.badS, '--toast-bg': s.toast, '--toast-fg': onOf(s.toast),
+          '--brb': s.pri, '--brb-h': s.priH, '--on-br': onOf(s.pri), '--br': s.priTx || safe(s.pri, s.sf), '--br-s': s.treeOn, '--br-s2': alpha(s.pri, 0.2), '--ch1': s.pri,
         });
-        if (s.dark) Object.assign(v, { '--bg': s.frame, '--sf': s.dark.sf, '--sf2': s.dark.sf2, '--tx': s.dark.tx, '--tx2': s.dark.tx2, '--ln2': s.dark.ln2 });
-        else Object.assign(v, { '--bg': s.wf, '--sf': '#ffffff', '--tx': '#1d1d1d', '--tx2': '#555555' });
       }
       const sf = v['--sf'] || getComputedStyle(root).getPropertyValue('--sf').trim() || (dark ? '#1b1c1e' : '#ffffff');
-      if (s) v['--br'] = safe(s.pri, sf);
       if (st.pr) {
-        const p = st.pr, on = mix(p, sf, dark ? 0.8 : 0.9);
+        const p = st.pr, on = mix(p, sf, dark ? 0.8 : 0.88);
         Object.assign(v, { '--brb': p, '--brb-h': mix(p, '#000000', 0.16), '--on-br': onOf(p), '--br': safe(p, sf), '--br-s': on, '--br-s2': alpha(p, 0.2),
-          '--sel': on, '--tree-on': on, '--tree-on-tx': safe(p, on), '--focus': safe(p, sf), '--ch1': p, '--pop-ln': p, '--tab-bar': p, '--top-dot': p });
+          '--sel': on, '--tree-on': on, '--tree-on-tx': safe(p, on), '--focus': safe(p, sf), '--ch1': p, '--tab-bar': p, '--top-dot': p });
+        if (s && s.gtop === s.pri) v['--gtop'] = p;
       }
     } else if (MAP === 'app') {
       if (s) {
-        Object.assign(v, { '--shell': s.top, '--shell-fg': s.menu, '--shell-sub': alpha(s.menu, 0.72), '--shell-accent': s.menuOn, '--shell-press': mix(s.top, s.menu, 0.12),
-          '--primary': s.pri, '--primary-press': s.priH, '--on-primary': '#ffffff', '--primary-50': s.treeOn, '--c1': s.pri, '--cond-bg': s.srch, '--line-input': s.inLn });
-        if (s.dark) Object.assign(v, { '--bg': s.frame, '--surface': s.dark.sf, '--surface-2': s.dark.sf2, '--text': s.dark.tx, '--text-2': s.dark.tx2, '--sb-bg': s.dark.sf, '--dot-ring': s.dark.sf });
-        else Object.assign(v, { '--hero-bg': s.pri });
+        Object.assign(v, { '--shell': s.top, '--shell-fg': s.topTx, '--shell-sub': alpha(s.topTx, 0.72), '--shell-accent': s.topSel, '--shell-press': mix(s.top, s.topTx, 0.12),
+          '--primary': s.pri, '--primary-press': s.priH, '--on-primary': onOf(s.pri), '--primary-50': s.treeOn, '--primary-text': s.priTx || safe(s.pri, s.sf), '--c1': s.pri,
+          '--cond-bg': s.srch, '--line-input': s.lnin, '--focus': s.focus, '--bg': s.bg, '--surface': s.sf, '--surface-2': s.sf2, '--surface-3': s.sf3,
+          '--line': s.ln, '--line-2': s.sf3, '--text': s.tx, '--text-2': s.tx2, '--text-3': s.tx3, '--placeholder': s.tx3, '--link-quiet': s.tx2,
+          '--success-text': s.ok, '--success-50': s.okS, '--warn-text': s.warn, '--warn-50': s.warnS, '--danger-text': s.bad, '--danger-50': s.badS, '--neutral-50': s.sf3,
+          '--sb-bg': s.sf, '--dot-ring': s.sf, '--rail': s.sf2, '--grid': s.sf3, '--skel': s.sf3, '--tip-bg': s.toast, '--tip-text': onOf(s.toast),
+          '--hero-bg': dark ? s.sf2 : s.pri, '--hero-fg': dark ? s.tx : onOf(s.pri) });
       }
       const sf = v['--surface'] || getComputedStyle(root).getPropertyValue('--surface').trim() || (dark ? '#1b1c1e' : '#ffffff');
-      if (s) Object.assign(v, { '--primary-text': safe(s.pri, sf), '--focus': safe(s.focus, sf) });
       if (st.pr) {
         const p = st.pr;
         Object.assign(v, { '--primary': p, '--primary-press': mix(p, '#000000', 0.16), '--on-primary': onOf(p), '--primary-text': safe(p, sf), '--primary-50': mix(p, sf, dark ? 0.8 : 0.9),
           '--focus': safe(p, sf), '--c1': p });
-        if (!dark) v['--hero-bg'] = p;
+        if (!dark) { v['--hero-bg'] = p; v['--hero-fg'] = onOf(p); }
       }
     }
     return v;
   }
   function paint() {
     if (MAP === 'host') return;
-    if (st.th) { root.dataset.th = st.th; root.dataset.t = SPEC[st.th].t; if (shell()) shell().st.t = SPEC[st.th].t; } else delete root.dataset.th;
+    const T = THEMES[st.th];
+    root.dataset.t = T.t; if (shell()) shell().st.t = T.t;
+    if (T.c) root.dataset.th = st.th; else delete root.dataset.th;
+    root.dataset.thk = st.th;   // 모든 테마 (White · Dark 포함) — 제품 CSS 가 테마별로 손볼 때
     setKeys.forEach((k) => root.style.removeProperty(k));
     const v = vars(); setKeys = Object.keys(v);
     setKeys.forEach((k) => root.style.setProperty(k, v[k]));
@@ -102,105 +137,157 @@
   
   const subs = [];
   function set(patch, o = {}) {
-    if ('th' in patch) st.th = ORDER.includes(patch.th) ? patch.th : '';
+    if ('th' in patch) st.th = norm(patch.th) || st.th;
     if ('pr' in patch) st.pr = okHex(patch.pr);
-    if ('cx' in patch) st.cx = !!patch.cx;
-    paint();
-    if (o.save !== false) { save('th', st.th); save('pr', st.pr); save('cx', st.cx ? '1' : ''); }
-    if (o.post !== false) document.querySelectorAll('iframe').forEach((f) => { try { f.contentWindow.postMessage({ dp: 'th', th: st.th, pr: st.pr, cx: st.cx }, '*'); } catch (e) {  } });
+    paint(); if (shell()) shell().st.t = THEMES[st.th].t;   // 체험 막대가 다른 제품으로 넘길 밝기 값
+    if (o.save !== false) { save('th', st.th); save('t', THEMES[st.th].t); save('pr', st.pr); }
+    if (o.post !== false) document.querySelectorAll('iframe').forEach((f) => { try { f.contentWindow.postMessage({ dp: 'th', th: st.th, pr: st.pr }, '*'); } catch (e) {  } });
     subs.forEach((fn) => fn(st));
     repaint();
   }
-  function onShell(k) { if (k === 't' && st.th) { st.th = ''; save('th', ''); } paint(); subs.forEach((fn) => fn(st)); repaint(); }
+  function onShell(k) {
+    if (k === 't') { const t = (shell() ? shell().st.t : root.dataset.t) === 'black' ? 'dark' : 'white'; if (THEMES[st.th].t !== THEMES[t].t || THEMES[st.th].g !== 'base') { st.th = t; save('th', st.th); } }
+    paint(); subs.forEach((fn) => fn(st)); repaint();
+  }
   window.addEventListener('message', (e) => {
     const m = e.data; if (!m || !m.dp) return;
-    if (m.dp === 'th') set({ th: m.th, pr: m.pr, cx: m.cx }, { save: false });
-    if (m.dp === 'thUp' && MAP === 'host') { st.th = ''; save('th', ''); subs.forEach((fn) => fn(st)); repaint(); }   // 앱 안에서 White/Black 을 직접 바꿈
+    if (m.dp === 'th') set({ th: m.th, pr: m.pr }, { save: false });
+    if (m.dp === 'thUp' && MAP === 'host') { st.th = norm(m.th) || st.th; save('th', st.th); save('t', THEMES[st.th].t); subs.forEach((fn) => fn(st)); repaint(); }   // 앱 안에서 밝게/어둡게를 직접 바꿈
   });
-  const q = () => `${st.th ? `&th=${st.th}` : ''}${st.pr ? `&pr=${st.pr.slice(1)}` : ''}${st.cx ? '&cx=1' : ''}`;
-  let ctx = {
-    d: () => (shell() ? shell().st.d : root.dataset.d), t: () => (shell() ? shell().st.t : root.dataset.t),
-    setD: (v) => shell() && shell().choose('d', v), setT: (v) => shell() && shell().choose('t', v, true), prod: '',
-  };
+  const q = () => `&th=${st.th}${st.pr ? `&pr=${st.pr.slice(1)}` : ''}`;
+  let ctx = { d: () => (shell() ? shell().st.d : root.dataset.d), setD: (v) => shell() && shell().choose('d', v), prod: '' };
   const mounts = [];
   const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  const pv = (s) => `<span class="dpc-pv" aria-hidden="true" style="--p-top:${s.top};--p-menu:${s.menu};--p-on:${s.menuOn};--p-line:${s.line || s.top};--p-rail:${s.rail};--p-railon:${s.railOn};--p-frame:${s.frame};--p-body:${s.dark ? s.dark.sf : '#ffffff'};--p-srch:${s.srch};--p-srchln:${s.srchLn};--p-gh:${s.gh};--p-gtop:${s.gtop};--p-sel:${s.sel};--p-pri:${s.pri};--p-crud:${s.crud};--p-crudln:${s.crudLn || s.crud}">
-      <i class="t"><i></i><i></i><i class="on"></i></i><i class="r"><i></i></i><i class="b"><i class="s"></i><i class="bt"><i></i><i></i><i class="p"></i></i><i class="g"></i><i class="sl"></i></i></span>`;
-  const basePv = (t) => `<span class="dpc-pv base ${t}" aria-hidden="true"><i class="t"><i></i><i></i><i class="on"></i></i><i class="r"><i></i></i><i class="b"><i class="s"></i><i class="bt"><i></i><i></i><i class="p"></i></i><i class="g"></i><i class="sl"></i></i></span>`;
-  const SCOPE = [['mdi', 'PC MDI · SDI', '계승'], ['pda', 'PDA', '산업용 확장'], ['mobile', 'Mobile · Tablet', '확장'], ['kiosk', 'Kiosk', '매장 브랜드 색 유지 · 적용 안 함']];
+  const BASE_PV = {
+    white: { top: '#1e2124', topTx: '#ffffff', topSel: '#ffffff', rail: '#26292d', railOn: '#3a3e43', lnb: '#ffffff', treeOn: '#f1f5fe', frame: '#f4f5f6', bg: '#f4f5f6', sf: '#ffffff',
+      srch: '#ffffff', srchLn: '#e6e8ea', gh: '#f7f8f9', gtop: '#e6e8ea', sel: '#f1f5fe', pri: '#256ef4', crud: '#ffffff', crudLn: '#cdd1d5', ln: '#e6e8ea', popH: '#ffffff' },
+    dark: { top: '#0b0c0d', topTx: '#e9eaec', topSel: '#e9eaec', rail: '#131416', railOn: '#2a2c2f', lnb: '#1b1c1e', treeOn: '#1e232c', frame: '#111213', bg: '#111213', sf: '#1b1c1e',
+      srch: '#1b1c1e', srchLn: '#2b2d30', gh: '#202224', gtop: '#2b2d30', sel: '#1e232c', pri: '#2f6fe4', crud: '#1b1c1e', crudLn: '#3e4145', ln: '#2b2d30', popH: '#1b1c1e' },
+  };
+  const pv = (k) => { const s = THEMES[k].c || BASE_PV[k];
+    return `<span class="dpc-pv" aria-hidden="true" style="--p-top:${s.top};--p-menu:${s.topTx};--p-on:${s.topSel};--p-line:${s.topLine && s.topLine !== 'transparent' ? s.topLine : s.top};--p-rail:${s.rail};--p-railon:${s.railOn};--p-lnb:${s.lnb};--p-tree:${s.treeOn};--p-frame:${s.bg};--p-body:${s.sf};--p-srch:${s.srch};--p-srchln:${s.srchLn};--p-gh:${s.gh};--p-gtop:${s.gtop};--p-sel:${s.sel};--p-pri:${s.pri};--p-crud:${s.crud};--p-crudln:${s.crudLn || s.crud};--p-ln:${s.ln}">
+      <i class="t"><i></i><i></i><i class="on"></i></i><i class="r"><i></i></i><i class="n"><i></i></i><i class="b"><i class="s"></i><i class="bt"><i></i><i></i><i class="p"></i></i><i class="g"></i><i class="sl"></i></i></span>`; };
+  const SCOPE = [['mdi', 'PC MDI · SDI', '전체 토큰'], ['lab', 'Template Lab', '전체 토큰'], ['mobile', 'Mobile · Tablet', '전체 토큰'], ['pda', 'PDA', 'LCD 업무 화면 · 단말 외형 유지'], ['kiosk', 'Kiosk', '업종 브랜드 색 유지 · 적용 안 함']];
+  const sw = (k) => `<i class="dpc-dot" aria-hidden="true" style="--a:${THEMES[k].sw[0]};--b:${THEMES[k].sw[1]}"></i>`;
   function html() {
-    const d = ctx.d(), t = ctx.t(), s = SPEC[st.th];
-    const sN = specNow(), priNow = st.pr || (sN ? sN.pri : (getComputedStyle(root).getPropertyValue(MAP === 'app' ? '--primary' : '--brb').trim() || '#256ef4'));
-    const on = onOf(priNow), c1 = cr(priNow, st.pr ? on : '#ffffff');
-    const note = st.pr ? `버튼 글자 ${on === '#ffffff' ? '흰색' : '검정'} 자동 · 대비 ${c1.toFixed(1)}:1`
-      : s ? `${st.cx && sN.pri !== s.pri ? '가독성 보정 값' : '데모 값 그대로'} · 흰 글자 대비 ${c1.toFixed(1)}:1${c1 < 4.5 ? ' (4.5:1 미달)' : ''}` : '쇼케이스 기본 주요 색';
-    const fx = fixes(SPEC[st.th]);
+    const d = ctx.d(), s = cur();
+    const priNow = st.pr || (s ? s.pri : (getComputedStyle(root).getPropertyValue(MAP === 'app' ? '--primary' : '--brb').trim() || '#256ef4'));
+    const on = onOf(priNow), c1 = cr(priNow, on);
+    const note = st.pr ? `사용자 지정 컬러 적용 중 · 버튼 글자 ${on === '#ffffff' ? '흰색' : '검정'} 자동 · 대비 ${c1.toFixed(1)}:1` : `${NAME[st.th]} 기본 주요 색 · 버튼 글자 대비 ${c1.toFixed(1)}:1`;
     const p0 = typeof ctx.prod === 'function' ? ctx.prod() : ctx.prod, prod = p0 === 'sdi' ? 'mdi' : p0 === 'tablet' ? 'mobile' : p0;
-    return `<div class="dpc-h"><b>디자인 설정</b><button type="button" class="dpc-x" data-dpc-a="close" aria-label="디자인 설정 접기" title="접기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
+    const gn = GROUPS.find((x) => x[0] === THEMES[st.th].g);
+    return `<div class="dpc-h"><b>사용자 지정 컬러</b><button type="button" class="dpc-x" data-dpc-a="close" aria-label="사용자 지정 컬러 닫기" title="닫기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
     <div class="dpc-b">
-      <section><h4>스타일</h4><div class="dpc-st" role="group" aria-label="디자인 스타일">
-        ${[['a', 'A · KRDS Angular', '각진 모서리 · 1px 선'], ['b', 'B · Apple Rounded', '둥근 모서리 · 면 + 여백']].map(([k, n, x]) => `<button type="button" data-dpc-a="d" data-v="${k}" aria-pressed="${d === k}"><i class="dpc-sh ${k}" aria-hidden="true"></i><b>${n}</b><small>${x}</small></button>`).join('')}
-      </div></section>
-      <section><h4>테마</h4>
-        <p class="dpc-sub"><span class="dpc-tag sc">쇼케이스</span>기본 테마 · 신규 설계</p>
-        <div class="dpc-th two" role="group" aria-label="쇼케이스 기본 테마">${[['white', 'White'], ['black', 'Black']].map(([k, n]) => `<button type="button" data-dpc-a="t" data-v="${k}" aria-pressed="${!st.th && t === k}" aria-label="쇼케이스 ${n}">${basePv(k)}<b>${n}</b><small>쇼케이스 기본</small></button>`).join('')}</div>
-        ${ORDER.length ? `<p class="dpc-sub"><span class="dpc-tag dv">DevPack</span>기존 테마 7종 · 데모 계승</p>
-        <div class="dpc-th" role="group" aria-label="DevPack 테마">${ORDER.map((k) => `<button type="button" class="dv" data-dpc-a="th" data-v="${k}" aria-pressed="${st.th === k}" aria-label="DevPack ${NAME[k]}">${pv(SPEC[k])}<b>${NAME[k]}${SPEC[k].def ? ' <em>기본</em>' : ''}</b><small>DevPack · ${SPEC[k].code}</small></button>`).join('')}</div>
-        ${fx.length ? `<div class="dpc-cx"><button type="button" class="dpc-sw2" role="switch" data-dpc-a="cx" aria-checked="${st.cx}"><i aria-hidden="true"></i><b>가독성 보정</b></button>
-          <p class="dpc-note">${st.cx ? `보정 중 · ${fx.map((x) => `${x.n} ${x.c0.toFixed(1)}→${x.c1.toFixed(1)}:1`).join(' · ')}. 데모 원본 값은 그대로 보관합니다.` : `${NAME[st.th]}: 4.5:1 미만 ${fx.length}곳 (${fx.map((x) => `${x.n} ${x.c0.toFixed(1)}:1`).join(' · ')}). 켜면 이 화면에서만 밝기를 보정합니다.`}</p></div>` : st.th ? '<p class="dpc-note">이 테마는 보정할 대비 문제가 없습니다.</p>' : ''}` : ''}
-      </section>
-      <section><h4>주요 색 <small>Primary</small></h4>
-        <div class="dpc-sw" role="group" aria-label="주요 색 견본">${PRESETS.map(([c, n]) => `<button type="button" data-dpc-a="pr" data-v="${c}" style="--c:${c}" aria-pressed="${st.pr === c}" title="${esc(n)} ${c}" aria-label="${esc(n)} ${c}"></button>`).join('')}</div>
-        <div class="dpc-pick"><input type="color" value="${priNow.startsWith('#') && priNow.length === 7 ? priNow : '#256ef4'}" data-dpc-in="color" aria-label="주요 색 고르기"><label><span>HEX</span><input type="text" value="${priNow.replace('#', '').toUpperCase()}" maxlength="7" spellcheck="false" data-dpc-in="hex" aria-label="주요 색 HEX"></label></div>
+      <div class="dpc-now">${pv(st.th)}<p><small>선택한 테마 · ${esc(gn[1])}</small><b>${sw(st.th)}${NAME[st.th]}</b><span>테마는 위쪽 툴바의 원형 단추로 바꿉니다. 여기서는 이 테마의 주요 색만 개인화합니다.</span></p></div>
+      <section><h4><span class="dpc-no">1</span>주요 색 <small>${st.pr ? '사용자 지정' : `${NAME[st.th]} 기본`}</small></h4>
+        <div class="dpc-sw" role="group" aria-label="컬러 프리셋">${PRESETS.map(([c, n]) => `<button type="button" data-dpc-a="pr" data-v="${c}" style="--c:${c}" aria-pressed="${st.pr === c}" title="${esc(n)} ${c.toUpperCase()}" aria-label="${esc(n)} ${c}"></button>`).join('')}</div>
+        <div class="dpc-pick"><button type="button" class="dpk-sw" data-dpc-a="pick" style="--c:${priNow}" aria-haspopup="dialog" aria-expanded="${!!(window.DPPicker && DPPicker.isOpen('dpc'))}" aria-label="컬러 피커 열기 — 색 영역 · 색상 막대 · HEX · RGB" title="컬러 피커"></button><label><span>HEX</span><input type="text" value="${priNow.replace('#', '').toUpperCase()}" maxlength="7" spellcheck="false" data-dpc-in="hex" aria-label="주요 색 HEX 직접 입력"></label></div>
         <p class="dpc-note">${esc(note)}</p>
-        <button type="button" class="dpc-btn" data-dpc-a="prReset"${st.pr ? '' : ' disabled'}>${s ? `${NAME[st.th]} 기본색 복원` : '기본색 복원'}</button>
+        <button type="button" class="dpc-btn" data-dpc-a="prReset"${st.pr ? '' : ' disabled'}>${NAME[st.th]} 기본 색 복원</button>
       </section>
-      <section><h4>적용 범위</h4><ul class="dpc-scope">${SCOPE.map(([k, n, x]) => `<li class="${k === prod ? 'cur' : ''}${k === 'kiosk' ? ' off' : ''}"><b>${n}</b><span>${x}</span></li>`).join('')}</ul>
-        <p class="dpc-note">${ORDER.length ? 'DevPack 테마 색은 데모에서 확인한 값만 씁니다. 확인하지 못한 부분은 쇼케이스 기본값(신규 설계)을 씁니다. ' : ''}모서리는 스타일(A/B)을 따릅니다.</p>
+      <section><h4><span class="dpc-no">2</span>적용 범위</h4><ul class="dpc-scope">${SCOPE.map(([k, n, x]) => `<li class="${k === prod ? 'cur' : ''}${k === 'kiosk' ? ' off' : ''}"><b>${n}</b><span>${x}</span></li>`).join('')}</ul>
+        <p class="dpc-note">테마 7종은 색 토큰 전체(헤더 · 메뉴 · 탭 · 조회 조건 · 버튼 · 입력 · 그리드 · 팝업 · 메시지 · 상태)를 바꾸는 완성된 전환이고, 사용자 지정 컬러는 선택한 테마의 주요 색만 바꿉니다. 모서리 · 아이콘 · 밀도는 스타일(A/B)을 따릅니다.</p>
         <p class="dpc-note">${RULE}</p></section>
-      <button type="button" class="dpc-btn wide" data-dpc-a="reset">설정 초기화</button>
+      <section><h4><span class="dpc-no">3</span>전체 설정 초기화</h4><button type="button" class="dpc-btn wide" data-dpc-a="reset">A · White · 기본 색으로 되돌리기</button></section>
     </div>`;
   }
   function repaint() {
     mounts.forEach((el) => {
       const a = document.activeElement, keep = a && el.contains(a) ? (a.dataset.dpcIn ? `[data-dpc-in="${a.dataset.dpcIn}"]` : a.dataset.dpcA ? `[data-dpc-a="${a.dataset.dpcA}"][data-v="${a.dataset.v || ''}"]` : '') : '';
-      if (a && a.dataset && a.dataset.dpcIn === 'color') return;   // 색 고르는 중에는 다시 그리지 않는다 (선택 창이 닫힘)
       const sc = (el.querySelector('.dpc-b') || {}).scrollTop || 0;
       el.innerHTML = html();
       const b = el.querySelector('.dpc-b'); if (b) b.scrollTop = sc;
       if (keep) { const n = el.querySelector(keep); if (n) n.focus(); }
     });
-    const sb = document.querySelector('#sc [data-dpc]'); if (sb) sb.setAttribute('aria-pressed', root.classList.contains('dpc-on'));
+    paintBars();
   }
+
+  
+  const PICK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 0 0 0 18c1.1 0 1.8-.8 1.8-1.8 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-1 .8-1.8 1.8-1.8H16a5 5 0 0 0 5-5c0-4.1-4-7-9-7Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="7.4" cy="11.2" r="1.35" fill="currentColor"/><circle cx="9.8" cy="7.3" r="1.35" fill="currentColor"/><circle cx="14.4" cy="7.3" r="1.35" fill="currentColor"/></svg>';
+  const CHEV = '<svg class="thb-cv" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const pickOn = () => (ctx.pickOn ? ctx.pickOn() : root.classList.contains('dpc-on'));
+  function bar(o = {}) {
+    const d = ctx.d(), inG = (g) => ORDER.filter((k) => THEMES[k].g === g);
+    const ab = o.ab ? `<span class="thb-ab" role="group" aria-label="디자인 스타일">${[['a', 'A', 'A · KRDS Angular'], ['b', 'B', 'B · Apple Rounded']].map(([k, n, t]) => `<button type="button" data-thb-d="${k}" aria-pressed="${d === k}" title="${t}" aria-label="디자인 스타일 ${t}">${n}</button>`).join('')}</span>` : '';
+    const dots = GROUPS.map(([g, gn]) => `<span class="thb-g" role="group" aria-label="${gn}">${inG(g).map((k) => `<button type="button" class="thb-b" data-thb-th="${k}" aria-pressed="${st.th === k}" aria-label="${NAME[k]} 테마 · ${gn}" style="--a:${THEMES[k].sw[0]};--b:${THEMES[k].sw[1]}"><i aria-hidden="true"></i></button>`).join('')}</span>`).join('<span class="thb-d" aria-hidden="true"></span>');
+    const pop = GROUPS.map(([g, gn]) => `<p>${gn}</p>${inG(g).map((k) => `<button type="button" data-thb-th="${k}" aria-pressed="${st.th === k}">${sw(k)}<span>${NAME[k]}</span></button>`).join('')}`).join('');
+    return `<div class="thb" data-ab="${o.ab ? 1 : 0}" role="group" aria-label="스타일 · 테마 7종 · 사용자 지정 컬러">${ab}<div class="thb-row">${dots}</div>
+      <div class="thb-fold"><button type="button" class="thb-cur" data-thb-fold aria-expanded="false" aria-haspopup="true" aria-label="테마 고르기 · 현재 ${NAME[st.th]}">${sw(st.th)}<span>${NAME[st.th]}</span>${CHEV}</button><div class="thb-pop" role="group" aria-label="테마 7종" hidden>${pop}</div></div>
+      <button type="button" class="thb-pick" data-thb-pick aria-pressed="${pickOn()}" title="사용자 지정 컬러 — 컬러 피커 · HEX" aria-label="사용자 지정 컬러 — 컬러 피커 · HEX · 기본 색 복원">${PICK}${st.pr ? `<i class="thb-pr" style="--c:${st.pr}" aria-hidden="true"></i>` : ''}</button></div>`;
+  }
+  function paintBars() {
+    document.querySelectorAll('.thb').forEach((el) => {
+      const a = document.activeElement, keep = a && el.contains(a) ? ['thbTh', 'thbD', 'thbPick', 'thbFold'].find((k) => k in a.dataset) : null, kv = keep ? a.dataset[keep] : '';
+      const t = document.createElement('div'); t.innerHTML = bar({ ab: el.dataset.ab === '1' }); const n = t.firstElementChild;
+      n.className = el.className; el.replaceWith(n);
+      if (keep) { const f = n.querySelector(`[data-${keep.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)}${kv ? `="${kv}"` : ''}]`); if (f) f.focus(); }
+    });
+    fold();
+  }
+  function fold() {
+    document.querySelectorAll('.thb').forEach((el) => {
+      const host = el.closest('#sc, .tools') || el.parentElement; el.classList.remove('fold');
+      const r = host.getBoundingClientRect(), a = host.firstElementChild.getBoundingClientRect(), z = host.lastElementChild.getBoundingClientRect();   // 가운데 정렬 툴바는 왼쪽으로도 넘친다
+      if (host.scrollWidth > host.clientWidth + 1 || a.left < r.left - 1 || z.right > r.right + 1) el.classList.add('fold');
+    });
+  }
+  const closePops = (keep) => document.querySelectorAll('.thb-pop').forEach((p) => { if (p === keep) return; p.hidden = true; const b = p.parentElement.querySelector('[data-thb-fold]'); if (b) b.setAttribute('aria-expanded', 'false'); });
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest && e.target.closest('.thb [data-thb-th], .thb [data-thb-d], .thb [data-thb-pick], .thb [data-thb-fold]');
+    if (!b) { if (!(e.target.closest && e.target.closest('.thb-pop'))) closePops(); return; }
+    const ds = b.dataset;
+    if ('thbFold' in ds) { const p = b.parentElement.querySelector('.thb-pop'), open = p.hidden; closePops(p); p.hidden = !open; b.setAttribute('aria-expanded', String(open));
+      if (open) { const r = b.getBoundingClientRect(); p.style.top = `${r.bottom + 6}px`; p.style.left = `${Math.max(8, Math.min(r.left, innerWidth - 220))}px`; const f = p.querySelector('[aria-pressed="true"]'); if (f) f.focus(); } return; }
+    if ('thbTh' in ds) { closePops(); if (st.th !== ds.thbTh) set({ th: ds.thbTh }); return; }
+    if ('thbD' in ds) { if (ctx.d() !== ds.thbD) ctx.setD(ds.thbD); repaint(); return; }
+    if ('thbPick' in ds) { if (ctx.onPick) ctx.onPick(); else toggle(); paintBars(); }
+  });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && document.querySelector('.thb-pop:not([hidden])')) { closePops(); e.stopPropagation(); } }, true);
+  window.addEventListener('resize', () => { closePops(); fold(); });
+  window.addEventListener('load', fold); if (document.fonts) document.fonts.ready.then(fold);   // 글꼴을 다 읽은 뒤 폭이 바뀌면 다시 잰다
+  let tip = null;
+  const tipShow = (b) => {
+    if (!tip) { tip = document.createElement('div'); tip.className = 'thb-tip'; tip.setAttribute('aria-hidden', 'true'); document.body.appendChild(tip); }
+    const k = b.dataset.thbTh, g = GROUPS.find((x) => x[0] === THEMES[k].g)[1], r = b.getBoundingClientRect();
+    tip.innerHTML = `${NAME[k]}<small>${g}</small>`; tip.style.left = `${r.left + r.width / 2}px`; tip.style.top = `${r.bottom + 8}px`; tip.classList.add('on');
+  };
+  const tipHide = () => { if (tip) tip.classList.remove('on'); };
+  document.addEventListener('mouseover', (e) => { const b = e.target.closest && e.target.closest('.thb-b'); if (b) tipShow(b); else tipHide(); });
+  document.addEventListener('focusin', (e) => { const b = e.target.closest && e.target.closest('.thb-b'); if (b && b.matches(':focus-visible')) tipShow(b); else tipHide(); });
+  document.addEventListener('focusout', tipHide); window.addEventListener('scroll', tipHide, true);
   function bind(el) {
     el.addEventListener('click', (e) => {
       const b = e.target.closest('[data-dpc-a]'); if (!b) return;
       const a = b.dataset.dpcA, v = b.dataset.v;
       if (a === 'close') { toggle(false); if (ctx.onClose) ctx.onClose(); return; }
+      if (a === 'pick') { pick(); return; }
       if (a === 'd') { if (ctx.d() !== v) ctx.setD(v); repaint(); }
-      if (a === 't') { st.th = ''; save('th', ''); ctx.setT(v); set({}); }
       if (a === 'th') set({ th: v });
       if (a === 'pr') set({ pr: v });
       if (a === 'prReset') set({ pr: '' });
-      if (a === 'cx') set({ cx: !st.cx });
-      if (a === 'reset') { st.th = ''; st.pr = ''; st.cx = false; ctx.setT('white'); if (ctx.d() !== 'a') ctx.setD('a'); set({}); }
+      if (a === 'reset') { if (ctx.d() !== 'a') ctx.setD('a'); set({ th: 'white', pr: '' }); }
     });
     el.addEventListener('input', (e) => {
       const i = e.target.dataset && e.target.dataset.dpcIn; if (!i) return;
       const c = okHex(e.target.value); if (!c) return;
-      if (i === 'color') { set({ pr: c }, { save: false }); const h = el.querySelector('[data-dpc-in="hex"]'); if (h) h.value = c.slice(1).toUpperCase(); }
       if (i === 'hex' && e.target.value.replace('#', '').length === 6) set({ pr: c });
     });
-    el.addEventListener('change', (e) => { if (e.target.dataset && e.target.dataset.dpcIn === 'color') { save('pr', st.pr); repaint(); } });
     el.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.dataset && e.target.dataset.dpcIn === 'hex') { const c = okHex(e.target.value); if (c) set({ pr: c }); } });
+  }
+  const priCur = () => { const s = cur(); return st.pr || (s ? s.pri : (getComputedStyle(root).getPropertyValue(MAP === 'app' ? '--primary' : '--brb').trim() || '#256ef4')); };
+  function pick() {
+    const PK = window.DPPicker; if (!PK) return;
+    if (PK.isOpen('dpc')) { PK.close(true); return; }
+    PK.open({ key: 'dpc', anchor: () => document.querySelector('.dpc [data-dpc-a="pick"]'), title: '주요 색 · 컬러 피커', value: priCur(), resetLabel: `${NAME[st.th]} 기본 색`,
+      onInput: (c) => set({ pr: c }, { save: false }), onChange: (c) => set({ pr: c }), onReset: () => { set({ pr: '' }); return priCur(); } });
   }
   function mount(el, o = {}) {
     Object.assign(ctx, o);
     if (!el) {
       if (root.classList.contains('no-sc')) return null;   // 미리보기 · 해상도 틀 안쪽에는 패널을 두지 않는다
-      el = document.createElement('aside'); el.className = 'dpc dpc-fixed'; el.id = 'dpc'; el.setAttribute('aria-label', '디자인 설정');
+      el = document.createElement('aside'); el.className = 'dpc dpc-fixed'; el.id = 'dpc'; el.setAttribute('aria-label', '사용자 지정 컬러');
       document.body.appendChild(el);
-      let open = load(ctx.dpcKey || 'dpc'); open = open === null ? (ctx.dpcDefault ?? innerWidth >= 1600) : open === '1';   // 페이지마다 따로 기억할 때 dpcKey
+      let open = load(ctx.dpcKey || 'dpc'); open = open === null ? (ctx.dpcDefault ?? false) : open === '1';   // 처음엔 닫힘 (컬러 피커로 필요할 때만 연다) · 페이지마다 따로 기억할 때 dpcKey
       if (P.get('dpc')) open = P.get('dpc') === '1';
       root.classList.toggle('dpc-on', open);
     } else el.classList.add('dpc');
@@ -216,5 +303,5 @@
   }
 
   paint();
-  window.DPTheme = { st, SPEC, ORDER, NAME, PRESETS, RULE, set, onShell, q, mount, toggle, repaint, fixes, on: (fn) => subs.push(fn), cr, safe, onOf };
+  window.DPTheme = { st, SPEC: THEMES, THEMES, ORDER, NAME, GROUPS, PRESETS, RULE, set, onShell, q, mount, toggle, repaint, sw, bar, fold, paintBars, on: (fn) => subs.push(fn), cr, safe, onOf, mix };
 })();

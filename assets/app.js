@@ -42,7 +42,7 @@
   function syncUrl() {
     const keep = new URLSearchParams();
     keep.set('d', S.d); keep.set('t', S.t); keep.set('s', S.s);
-    ['th', 'pr', 'cx'].forEach((k) => keep.delete(k)); if (window.DPTheme) new URLSearchParams(window.DPTheme.q()).forEach((v, k) => keep.set(k, v));   // 새로고침해도 DevPack 테마 유지
+    ['th', 'pr'].forEach((k) => keep.delete(k)); if (window.DPTheme) new URLSearchParams(window.DPTheme.q()).forEach((v, k) => keep.set(k, v));   // 새로고침해도 테마 · 사용자 지정 컬러 유지
     if (S.s === 'list') { if (S.st !== '전체') keep.set('st', S.st); if (S.kw) keep.set('kw', S.kw); if (!S.cond) keep.set('cond', '0'); if (S.view) keep.set('view', S.view); }
     if (S.s === 'form' && S.tab !== 'info') keep.set('tab', S.tab);
     if (S.s === 't07' && S.step > 1) keep.set('step', S.step);
@@ -150,7 +150,7 @@
       ${sec('판매 현황', '', chart(), 'sec-chart')}
       ${sec('공지사항', '전체', `<ul class="list">${notices}</ul>`, 'sec-notice')}
       ${sec('우리 팀', '', team, 'sec-team')}
-      <p class="foot" data-cap>시연용 가상 데이터 · 바로가기 4종 · 판매 현황 · 계약현황 · 게시판은 기존 DevPack 모바일 홈 포틀릿 구성 기준</p>` };
+      <p class="foot" data-cap>시연용 가상 데이터 · 홈 구성: 바로가기 4종 · 판매 현황 · 계약 현황 · 게시판</p>` };
   }
   function chart() {
     const c = DP.chart, max = 60, peak = c.sales.indexOf(Math.max(...c.sales));
@@ -364,7 +364,7 @@
     const mCols = [{ k: 'seq', l: '순번', num: true, w: '64px' }, { k: 'cd', l: '메뉴그룹 코드', code: true, sub: true }, { k: 'nm', l: '메뉴그룹 명', main: true }, { k: 'use', l: '사용여부', badge: true, endB: true, w: '96px' }];
     const dCols = [{ k: 'no', l: '번호', num: true, w: '64px', sub: true }, { k: 'nm', l: '메뉴 명', main: true }, { k: 'param', l: '파라메터', code: true, sub: true }];
     return { title: '메뉴그룹 · 메뉴', actions: qActs(),
-      body: `${cond([{ k: 'cd', l: '메뉴그룹 코드', t: 'text', ph: 'DevMobile' }, { k: 'nm', l: '메뉴그룹 명', t: 'text', ph: '그룹 이름' }])}
+      body: `${cond([{ k: 'cd', l: '메뉴그룹 코드', t: 'text', ph: 'GRP-MOBILE' }, { k: 'nm', l: '메뉴그룹 명', t: 'text', ph: '그룹 이름' }])}
         <div class="split split-md split-ro"><section class="dsec md-a">${listHead('메뉴그룹 목록', groups.length)}${grid(mCols, groups, { key: (r) => r.i, act: 'mdSel', sel })}</section>
         <section class="dsec md-b">${listHead(`메뉴 목록 · ${g.cd}`, g.menus.length)}${grid(dCols, g.menus.map((m, i) => ({ ...m, no: i + 1, param: m.param || '—' })), { sort: false })}</section></div>` };
   };
@@ -401,7 +401,7 @@
     return { title: '메시지 관리', actions: qActs(),
       body: `${cond([{ k: 'cd', l: '메시지 코드', t: 'text', ph: 'MSG0001' }, { k: 'gb', l: '메시지 유형', t: 'select', opts: ['전체', '알림', '확인', '오류'] }, { k: 'ko', l: '메시지(한글)', t: 'text', ph: '메시지 내용' }])}
         <section class="dsec">${listHead('메시지 목록', rows.length, `<span class="lh-total" data-cap>Total <b>${rows.length}</b></span>`)}${S.load ? loading() : grid(cols, rows, { key: (r) => r.i, act: 'pop', sel: S.rsel.qc })}</section>
-        <p class="dsum" data-cap>Quick Code: 테이블 정의로 조회 화면 · 서비스를 자동 생성하는 기존 DevPack 기능 (화면 구성만 재현)</p>` };
+        <p class="dsum" data-cap>빠른 조회: 테이블 정의로 조회 화면을 자동으로 만드는 방식의 예시 (화면 구성만 재현)</p>` };
   };
   
   const cal = () => {
@@ -739,7 +739,7 @@
       if (b.classList.contains('link')) b.textContent = t === 'white' ? '블랙 테마' : '화이트 테마';
     });
     syncUrl();
-    if (DT) { DT.onShell('t'); if (parent !== window) parent.postMessage({ dp: 'thUp' }, '*'); }
+    if (DT) { DT.onShell('t'); if (parent !== window) parent.postMessage({ dp: 'thUp', th: DT.st.th }, '*'); }
   }
   const runQuery = (after) => { S.ap[scr()] = { ...F() }; S.load = true; if (!isTab()) S.open[scr()] = false; render(); setTimeout(() => { S.load = false; if (after) after(); render(); }, P.has('still') ? 0 : 600); };
   const ask = (dlg) => { S.dlg = dlg; renderLayer(); };

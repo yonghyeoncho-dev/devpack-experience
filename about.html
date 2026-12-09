@@ -33,7 +33,8 @@
 <body class="site">
 <header class="hd"><div class="w hd-in">
   <a class="brand" href="index.html"><i aria-hidden="true">D</i><span>DevPack Experience</span></a>
-  <nav class="gnav" aria-label="메뉴"><a href="index.html">Experience</a><a href="design-system.html">Design System</a><a href="template-lab.html">Template Lab</a><a href="about.html" aria-current="page">About</a></nav>
+  <nav class="gnav" aria-label="메뉴"><a href="index.html">Experience</a><a href="design-system.html">Design System</a><a href="about.html" aria-current="page">About</a></nav>
+  <a class="gnav-lab" data-href="template-lab.html" href="template-lab.html" title="Template Lab — 독립 연구 공간 · 업무 템플릿 R&amp;D"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6M10 3v6.4l-5.3 9A1.7 1.7 0 0 0 6.2 21h11.6a1.7 1.7 0 0 0 1.5-2.6L14 9.4V3M7.3 15.5h9.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Template Lab</span><svg class="ar" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 16 16 8M10 8h6v6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
 </div></header>
 
 <section class="w intro">
@@ -88,7 +89,7 @@
 
   <section class="sec" id="products" aria-labelledby="h-pd">
     <h2 id="h-pd">제품별 구현 범위</h2>
-    <p>각 체험 화면 위쪽 막대에서 제품 · 디자인 · 테마 · 해상도 · 업무를 바꿀 수 있고, 디자인 · 테마를 바꿔도 화면과 입력 상태가 남습니다. 오른쪽 <b>디자인 설정</b>에서는 주요 색을 골라 바로 적용해 볼 수 있습니다. Kiosk는 매장 브랜드 색을 따로 씁니다.</p>
+    <p>각 체험 화면 위쪽 툴바에서 제품 · 스타일(A/B) · 테마 · 해상도 · 업무를 바꿀 수 있고, 스타일 · 테마를 바꿔도 화면과 입력 상태가 남습니다. 테마는 원형 단추 7종(기본 White · Dark, DevPack 색 계열을 참고한 Blue · Deep Blue · Orange, SAP Fiori 디자인을 참고한 독립 UX 연구 테마 Quartz Light · Quartz Dark)이고, 툴바 오른쪽 끝 <b>컬러 피커</b>로 고른 테마의 주요 색을 개인화합니다. Quartz 테마는 SAP 공식 테마가 아닙니다. Kiosk는 매장 브랜드 색을 따로 씁니다.</p>
     <div class="prods">
       <div class="grp-l">DESKTOP</div>
       <article class="box prod" id="p-mdi">
@@ -113,8 +114,9 @@
       <article class="box prod" id="p-pda">
         <div class="nm"><b>PDA</b><span>현장 물류 단말</span></div><div class="stt new">신규 설계 프로토타입 · 납품 실적 아님</div>
         <p>물리 SCAN 버튼으로 연속 스캔하고 수량을 입력합니다. 입고 검수 · 위치 순 피킹 · 블라인드 재고 조사에서 성공 · 오류를 색 · 문구 · 소리로 구분하고, 작업 상태는 새로고침 후에도 남습니다.</p>
-        <p>단말 유형을 바꿀 수 있습니다. Full Touch는 큰 터치 버튼 중심이고, Compact Keypad(소매 · 편의점)와 Rugged Keypad(창고 · 현장)는 작은 화면 전용 배치에서 하드웨어 숫자 · 방향 · 기능 키로 조작합니다. 업무 흐름은 같고 화면 배치와 입력 방식만 다릅니다.</p>
-        <div class="chips"><span>단말 유형 3종</span><span>하드웨어 키패드</span><span>바코드 스캔 시연</span><span>작업 상태 유지</span><span>세로 · 가로 (Full Touch)</span></div>
+        <p>단말 유형을 바꿀 수 있습니다. Full Touch는 큰 터치 버튼 중심이고, Compact Keypad(소매 · 편의점)는 좁은 한 손 몸체에 작은 가로 LCD(320×240)와 3×4 숫자 키패드를, Rugged Keypad(창고 · 현장)는 큰 컬러 LCD · 보호 범퍼 · 양쪽 스캔 단추 · 빨간 취소와 초록 확인 키를 둡니다. 키패드 단말은 스캔 → 확인 → 숫자 → ENT → 다음의 흐름을 터치 없이 끝내고, 화면 아래 F1–F4 안내가 물리 키와 이어집니다.</p>
+        <p>방향은 세 가지 개념으로 고릅니다: ① 세로 본체 + 세로 화면, ② 세로 본체 + 가로 LCD + 키패드(자체 설계 제안), ③ 가로 사용(Full Touch 화면 회전 · Rugged 가로형 본체는 실제 제품에서 확인하지 못한 연구 프로토타입). 테마는 LCD 업무 화면에만 적용하고 단말 외형은 그대로 둡니다. 제조사 제품은 조사 참고용이며 단말 외형은 독립 설계이고, 실제 단말로 확인하지 않았습니다.</p>
+        <div class="chips"><span>단말 유형 3종</span><span>방향 개념 3종</span><span>하드웨어 키패드</span><span>발주 · 재고 · 입고 · 가격</span><span>바코드 스캔 시연</span><span>작업 상태 유지</span></div>
         <a class="go" data-href="pda.html" href="pda.html">PDA 체험하기 →</a>
       </article>
       <div class="grp-l">TOUCH</div>
@@ -147,9 +149,9 @@
       <ul>
         <li>PC / MDI · SDI: 탭 열기와 입력 유지, 저장 · 필수 입력 오류, 팝업, 정렬 · 페이지 이동, 메가메뉴, 화면별 주소</li>
         <li>Kiosk: 한글 입력, 단계 진행, 예약 확인 오류와 정상, 취소 확인, 증명서 발급, 미사용 시 개인정보 삭제 후 처음으로 복귀</li>
-        <li>PDA: 연속 스캔, 미등록 · 초과 · 다른 상품 오류, 수량 입력, 부분 입고, 피킹 다음 위치, 재고 차이, 새로고침 후 상태 유지</li>
-        <li>모든 제품: A/B · White/Black 전환 시 입력 상태 유지, 해상도 전환, 콘솔 오류 · 404 없음</li>
-        <li>디자인 설정: 주요 색 전환 시 입력 상태 유지, 새로고침 · 제품 이동 후 유지, White/Black을 고르면 테마 해제</li>
+        <li>PDA: 연속 스캔, 미등록 · 초과 · 다른 상품 오류, 수량 입력, 부분 입고, 피킹 다음 위치, 재고 차이, 발주 등록 · 가격 확인 · 미처리 목록, 키패드 단말을 PC 키보드만으로 조작, 단말 유형 · 방향 전환 후 작업 상태 유지, 새로고침 후 상태 유지</li>
+        <li>모든 제품: A/B · 테마 7종 전환 시 입력 상태 유지, 해상도 전환, 콘솔 오류 · 404 없음</li>
+        <li>테마 · 사용자 지정 컬러: 툴바 테마 단추 · 말풍선 · 좁은 화면 접이식 메뉴, 주요 색 변경 · 기본 색 복원, 새로고침 · 제품 이동 후 유지</li>
         <li>모바일 브라우저 조건(390×844, 터치 에뮬레이션)에서 열림</li>
       </ul>
     </div>
@@ -195,6 +197,7 @@
   <nav aria-label="더 보기"><a href="index.html">Experience</a><a href="design-system.html">Design System</a><a href="template-lab.html">Template Lab</a></nav>
 </div></footer>
 
+<script src="assets/dp-gnb.js"></script>
 <script src="assets/site.js"></script>
 </body>
 </html>
