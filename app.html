@@ -15,6 +15,7 @@
     var t = p.get('t'); if (!t) { try { t = localStorage.getItem('dp-theme'); } catch (e) {} }
     h.dataset.d = p.get('d') === 'b' ? 'b' : 'a'; h.dataset.t = t === 'black' ? 'black' : 'white'; })();
 </script>
+<script src="assets/dp-theme.js" data-map="app"></script>
 </head>
 <body>
 <div class="app" id="app"></div>

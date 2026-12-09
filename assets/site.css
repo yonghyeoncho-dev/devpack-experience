@@ -110,3 +110,16 @@ body.site { font: 15px/1.55 Pretendard, 'PretendardLocal', 'Malgun Gothic', sans
   .opt b { font-size: 14px; white-space: nowrap; }
   .foot nav { margin-left: 0; }
 }
+@media (max-width: 720px) {
+  .hd-in { flex-wrap: wrap; height: auto; row-gap: 4px; padding-top: 10px; padding-bottom: 6px; }
+  .hd .brand span { display: inline; font-size: 16px; }
+  .gnav { width: 100%; justify-content: space-between; gap: 0; overflow-x: auto; scrollbar-width: none; }
+  .gnav::-webkit-scrollbar { display: none; }
+  .gnav a { height: 34px; padding: 0 7px; font-size: 13px; }
+  .sec, .site .prod { scroll-margin-top: 112px; }
+}
+@media (max-width: 400px) {
+  .gnav { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px; }
+  .gnav a { justify-content: center; height: 32px; }
+  .sec, .site .prod { scroll-margin-top: 146px; }
+}

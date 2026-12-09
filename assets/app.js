@@ -42,6 +42,7 @@
   function syncUrl() {
     const keep = new URLSearchParams();
     keep.set('d', S.d); keep.set('t', S.t); keep.set('s', S.s);
+    ['th', 'pr', 'cx'].forEach((k) => keep.delete(k)); if (window.DPTheme) new URLSearchParams(window.DPTheme.q()).forEach((v, k) => keep.set(k, v));   // 새로고침해도 DevPack 테마 유지
     if (S.s === 'list') { if (S.st !== '전체') keep.set('st', S.st); if (S.kw) keep.set('kw', S.kw); if (!S.cond) keep.set('cond', '0'); if (S.view) keep.set('view', S.view); }
     if (S.s === 'form' && S.tab !== 'info') keep.set('tab', S.tab);
     if (S.s === 't07' && S.step > 1) keep.set('step', S.step);
@@ -725,8 +726,9 @@
   window.addEventListener('resize', onResize);
   const sbT = new WeakMap();
   document.addEventListener('scroll', (e) => { const el = e.target; if (!el || !el.classList) return; el.classList.add('sb-on'); clearTimeout(sbT.get(el)); sbT.set(el, setTimeout(() => el.classList.remove('sb-on'), 900)); }, true);
-
-  
+  const DT = window.DPTheme;
+  if (DT && DT.st.th) S.t = DT.SPEC[DT.st.th].t;
+  if (DT) DT.on(() => { if (DT.st.th) S.t = DT.SPEC[DT.st.th].t; render(); });
   function setTheme(t) {
     S.t = t; root.dataset.t = t;
     try { localStorage.setItem('dp-theme', t); } catch (e) {  }
@@ -737,6 +739,7 @@
       if (b.classList.contains('link')) b.textContent = t === 'white' ? '블랙 테마' : '화이트 테마';
     });
     syncUrl();
+    if (DT) { DT.onShell('t'); if (parent !== window) parent.postMessage({ dp: 'thUp' }, '*'); }
   }
   const runQuery = (after) => { S.ap[scr()] = { ...F() }; S.load = true; if (!isTab()) S.open[scr()] = false; render(); setTimeout(() => { S.load = false; if (after) after(); render(); }, P.has('still') ? 0 : 600); };
   const ask = (dlg) => { S.dlg = dlg; renderLayer(); };

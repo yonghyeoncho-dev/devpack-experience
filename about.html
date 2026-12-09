@@ -21,25 +21,26 @@
   .prod .stt { margin-top: 4px; font-size: 13px; font-weight: 700; color: #5a626b; }
   .prod .stt.new { color: #8a5c00; }
   .prod > p { margin-top: 8px; color: #4d545c; font-size: 14.5px; }
+  .prod > ul { margin: 8px 0 0; padding-left: 18px; color: #4d545c; font-size: 14.5px; }
+  .prod > ul li + li { margin-top: 4px; }
+  .prod > ul b { color: #1e2124; }
   .prod .go { margin-top: auto; padding-top: 14px; font-weight: 700; font-size: 14px; color: #0b50d0; }
   .prod .go:hover { text-decoration: underline; }
   .grp-l { grid-column: 1 / -1; margin-top: 6px; font-size: 13px; font-weight: 800; letter-spacing: .04em; color: #8a949e; }
-  .repo { display: inline-flex; align-items: center; gap: 8px; margin-top: 10px; font-weight: 700; color: #0b50d0; word-break: break-all; }
-  .repo:hover { text-decoration: underline; }
   @media (max-width: 760px) { .prods { grid-template-columns: 1fr; } }
 </style>
 </head>
 <body class="site">
 <header class="hd"><div class="w hd-in">
   <a class="brand" href="index.html"><i aria-hidden="true">D</i><span>DevPack Experience</span></a>
-  <nav class="gnav" aria-label="메뉴"><a href="index.html">Experience</a><a href="design-system.html">Design System</a><a href="about.html" aria-current="page">About</a></nav>
+  <nav class="gnav" aria-label="메뉴"><a href="index.html">Experience</a><a href="design-system.html">Design System</a><a href="template-lab.html">Template Lab</a><a href="about.html" aria-current="page">About</a></nav>
 </div></header>
 
 <section class="w intro">
   <p class="eyebrow">About</p>
   <h1>DevPack Experience에 대하여</h1>
   <p>엔터프라이즈 디자인 시스템 설계 경험을 바탕으로 만든 개인 포트폴리오용 인터랙티브 쇼케이스입니다. 회사 공식 서비스가 아니며, 모든 데이터는 가상입니다.</p>
-  <nav class="subnav" aria-label="이 페이지"><a href="#background">제작 배경</a><a href="#practice">기존 실무 설계 경험</a><a href="#prototype">신규 프로토타입</a><a href="#products">구현 범위</a><a href="#verify">검증 범위</a><a href="#unverified">실제 기기 미검증</a><a href="#repo">GitHub</a><a href="#license">라이선스 · 면책</a></nav>
+  <nav class="subnav" aria-label="이 페이지"><a href="#background">제작 배경</a><a href="#practice">기존 실무 설계 경험</a><a href="#prototype">신규 프로토타입</a><a href="#products">구현 범위</a><a href="#verify">검증 범위</a><a href="#unverified">실제 기기 미검증</a><a href="#license">라이선스 · 면책</a></nav>
 </section>
 
 <main class="w">
@@ -69,15 +70,25 @@
       <h3>PDA · Kiosk — 신규 설계 프로토타입 · 납품 실적 아님</h3>
       <p>공통 디자인 시스템이 현장 단말과 무인 단말로도 확장되는지 보기 위해 새로 설계한 프로토타입입니다. 실제로 납품하거나 운영한 제품이 아니며, 실제 스캐너 · 프린터 · 결제 단말과 연동하지 않습니다.</p>
       <ul>
-        <li>바코드 스캔은 시뮬레이션입니다. 화면의 SCAN 버튼, 키보드 F8 또는 스페이스로 스캔합니다.</li>
-        <li>해상도 프리셋은 화면 크기 시연용이며 특정 제조사 기기가 아닙니다.</li>
+        <li>바코드 스캔은 시뮬레이션입니다. 단말의 SCAN 버튼, 키보드 F8 또는 스페이스로 스캔합니다.</li>
+        <li>PDA는 Full Touch · Compact Keypad · Rugged Keypad 세 유형을 고를 수 있습니다. 키패드 단말의 화면 크기(480×800 · 240×320)와 세로 사용 방향은 공개된 산업용 단말 사양을 참고했고, 외형과 키 배치는 특정 제조사 제품을 따르지 않은 일반형입니다.</li>
+        <li>해상도 프리셋은 화면 크기 시연용입니다. 실제 기기에서 확인하지 않았습니다.</li>
+      </ul>
+    </div>
+    <div class="box" id="p-lab" style="margin-top:14px">
+      <h3>Template Lab — 신규 UX 연구 프로토타입 · 납품 실적 아님</h3>
+      <p>DevPack 기반 차세대 업무 템플릿 R&amp;D입니다. 조회 · 목록 · 상세 중심 템플릿으로 다루기 어려운 업무 화면 11종(변경 비교 · 업무 보드 · 결재선 · 드릴다운 · 대사 · 조건 빌더 · Tree/Grid · Matrix · 대량 입력 · 스케줄러 · 3단 Master/Detail)을 직접 조작해 볼 수 있게 만들었습니다.</p>
+      <ul>
+        <li>실제 Nexacro N 구현이나 납품 실적, DevPack 정식 기능이 아닙니다. 화면은 HTML 프로토타입이며, 템플릿마다 적은 "Nexacro N 구현 구성"은 설계안입니다.</li>
+        <li>모든 데이터는 가상이며 서버 · DB와 연동하지 않습니다. 저장은 화면 안에서만 흉내 냅니다.</li>
+        <li>디바이스 체험 6종과 따로 두는 연구 콘텐츠이며, 실제 고객사 구축 사례와 구분합니다.</li>
       </ul>
     </div>
   </section>
 
   <section class="sec" id="products" aria-labelledby="h-pd">
     <h2 id="h-pd">제품별 구현 범위</h2>
-    <p>각 체험 화면 위쪽 막대에서 제품 · 디자인 · 테마 · 해상도 · 업무를 바꿀 수 있고, 디자인 · 테마를 바꿔도 화면과 입력 상태가 남습니다.</p>
+    <p>각 체험 화면 위쪽 막대에서 제품 · 디자인 · 테마 · 해상도 · 업무를 바꿀 수 있고, 디자인 · 테마를 바꿔도 화면과 입력 상태가 남습니다. 오른쪽 <b>디자인 설정</b>에서는 주요 색을 골라 바로 적용해 볼 수 있습니다. Kiosk는 매장 브랜드 색을 따로 씁니다.</p>
     <div class="prods">
       <div class="grp-l">DESKTOP</div>
       <article class="box prod" id="p-mdi">
@@ -102,7 +113,8 @@
       <article class="box prod" id="p-pda">
         <div class="nm"><b>PDA</b><span>현장 물류 단말</span></div><div class="stt new">신규 설계 프로토타입 · 납품 실적 아님</div>
         <p>물리 SCAN 버튼으로 연속 스캔하고 수량을 입력합니다. 입고 검수 · 위치 순 피킹 · 블라인드 재고 조사에서 성공 · 오류를 색 · 문구 · 소리로 구분하고, 작업 상태는 새로고침 후에도 남습니다.</p>
-        <div class="chips"><span>바코드 스캔 시연</span><span>숫자 키패드</span><span>작업 상태 유지</span><span>360 · 480 · 720px</span></div>
+        <p>단말 유형을 바꿀 수 있습니다. Full Touch는 큰 터치 버튼 중심이고, Compact Keypad(소매 · 편의점)와 Rugged Keypad(창고 · 현장)는 작은 화면 전용 배치에서 하드웨어 숫자 · 방향 · 기능 키로 조작합니다. 업무 흐름은 같고 화면 배치와 입력 방식만 다릅니다.</p>
+        <div class="chips"><span>단말 유형 3종</span><span>하드웨어 키패드</span><span>바코드 스캔 시연</span><span>작업 상태 유지</span><span>세로 · 가로 (Full Touch)</span></div>
         <a class="go" data-href="pda.html" href="pda.html">PDA 체험하기 →</a>
       </article>
       <div class="grp-l">TOUCH</div>
@@ -113,9 +125,16 @@
         <a class="go" data-href="experience.html?device=tablet" href="experience.html?device=tablet">Tablet 체험하기 →</a>
       </article>
       <article class="box prod" id="p-kiosk">
-        <div class="nm"><b>Kiosk</b><span>무인 셀프서비스</span></div><div class="stt new">신규 설계 프로토타입 · 납품 실적 아님</div>
-        <p>방문 접수 · 예약 확인 · 증명서 발급 · 신청 내역을 단계별로 처리합니다. 화면 키패드와 한글 자판, 큰 글씨 · 고대비 · 낮은 화면 모드가 있고, 미사용 시 입력한 개인정보를 지우고 처음으로 돌아갑니다.</p>
-        <div class="chips"><span>단계 표시</span><span>화면 키패드 · 한글 자판</span><span>접근성 모드</span><span>세로 · 가로 · 소형</span></div>
+        <div class="nm"><b>Kiosk</b><span>매장 주문 · 무인 셀프서비스</span></div><div class="stt new">신규 설계 프로토타입 · 납품 실적 아님</div>
+        <p>업종을 골라 체험합니다. 업종마다 가상 브랜드와 주문 흐름이 다릅니다.</p>
+        <ul>
+          <li><b>Cafe</b>: 매장 · 포장을 고른 뒤 메뉴를 담고, 한 화면에서 온도 · 사이즈 · 샷 · 우유 · 시럽을 고릅니다. 주문번호가 나오면 픽업대 호출을 기다립니다.</li>
+          <li><b>Restaurant</b>: 버거를 고르면 단품 · 세트 · 사이드 · 음료 · 토핑을 단계별로 정합니다. 함께 주문할 메뉴를 제안하고, 결제 전에 매장 · 포장을 묻습니다.</li>
+          <li><b>Retail</b>: 바코드 스캔으로 담는 셀프 계산대입니다. 1+1 · 2+1 · 할인 행사가 자동으로 적용되고, 쿠폰 · 성인 확인 · 봉투 · 영수증 단계가 있습니다.</li>
+          <li><b>Public Service</b>: 기존 공공 업무 흐름(방문 접수 · 예약 확인 · 증명서 발급 · 신청 내역)과 화면 키패드 · 한글 자판을 그대로 둡니다.</li>
+        </ul>
+        <p>모든 업종에 큰 글씨 · 고대비 · 낮은 화면 모드가 있고, 미사용 시 담은 내용을 지우고 처음으로 돌아갑니다. 브랜드 대표 색을 바꿀 수 있으며, 글자 대비가 부족하면 밝기를 자동으로 보정합니다. 브랜드 · 상품 · 그림은 모두 가상이며 직접 그린 일러스트입니다. 결제는 모의 결제이고 POS · 프린터 · 스캐너와 연동하지 않습니다.</p>
+        <div class="chips"><span>업종 4종</span><span>가상 브랜드 3종</span><span>옵션 · 세트 · 행사 계산</span><span>브랜드 대표 색</span><span>접근성 모드</span><span>세로 · 가로 · 소형</span></div>
         <a class="go" data-href="kiosk.html" href="kiosk.html">Kiosk 체험하기 →</a>
       </article>
     </div>
@@ -130,6 +149,7 @@
         <li>Kiosk: 한글 입력, 단계 진행, 예약 확인 오류와 정상, 취소 확인, 증명서 발급, 미사용 시 개인정보 삭제 후 처음으로 복귀</li>
         <li>PDA: 연속 스캔, 미등록 · 초과 · 다른 상품 오류, 수량 입력, 부분 입고, 피킹 다음 위치, 재고 차이, 새로고침 후 상태 유지</li>
         <li>모든 제품: A/B · White/Black 전환 시 입력 상태 유지, 해상도 전환, 콘솔 오류 · 404 없음</li>
+        <li>디자인 설정: 주요 색 전환 시 입력 상태 유지, 새로고침 · 제품 이동 후 유지, White/Black을 고르면 테마 해제</li>
         <li>모바일 브라우저 조건(390×844, 터치 에뮬레이션)에서 열림</li>
       </ul>
     </div>
@@ -144,14 +164,6 @@
         <li>스크린 리더 낭독</li>
         <li>소리 · 진동은 브라우저 정책상 화면을 한 번 누른 뒤에만 동작합니다.</li>
       </ul>
-    </div>
-  </section>
-
-  <section class="sec doc" id="repo" aria-labelledby="h-rp">
-    <h2 id="h-rp">GitHub 저장소</h2>
-    <div class="box" style="margin-top:14px">
-      <p style="margin-top:0">공개용 정적 파일만 담은 저장소입니다. 서버 · 빌드 도구 없이 동작하고, 외부 CDN · API를 쓰지 않습니다.</p>
-      <a class="repo" href="https://github.com/yonghyeoncho-dev/devpack-experience" target="_blank" rel="noopener">github.com/yonghyeoncho-dev/devpack-experience ↗</a>
     </div>
   </section>
 
@@ -180,7 +192,7 @@
 
 <footer class="foot"><div class="w">
   <span>개인 포트폴리오용 인터랙티브 쇼케이스입니다. 모든 데이터는 가상이며 회사 공식 서비스가 아닙니다.</span>
-  <nav aria-label="더 보기"><a href="index.html">Experience</a><a href="design-system.html">Design System</a></nav>
+  <nav aria-label="더 보기"><a href="index.html">Experience</a><a href="design-system.html">Design System</a><a href="template-lab.html">Template Lab</a></nav>
 </div></footer>
 
 <script src="assets/site.js"></script>

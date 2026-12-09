@@ -1,6 +1,7 @@
 
 (() => {
   const P = new URLSearchParams(location.search), root = document.documentElement;
+  if (P.get('biz') !== 'public') return;   // 매장형(Cafe · Restaurant · Retail)은 shop.js 가 맡는다
   const SH = window.DPShell; SH.sprite();
   const I = (n, c = '') => `<svg class="ic ${c}" aria-hidden="true"><use href="#i-${n}"/></svg>`;
   const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -148,8 +149,8 @@
   function strip() {
     SH.strip({ prod: 'kiosk', res: Object.entries(RES).map(([k, [, , l]]) => [k, l]), resCur: S.r,
       tpl: [['home', '홈 · 서비스 선택'], ...Object.entries(FLOWS).map(([k, f]) => [k, f.n])], tplCur: S.flow || 'home',
-      extra: '<button class="sc-btn" data-a="idleTest" title="업무 화면에서 눌러 보세요">미사용 복귀 시험</button>', badge: '신규 설계 · 납품 실적 아님', note: '가상 데이터 · 실제 기기 · 프린터 · 결제 연동 없음',
-      on: (k, v) => { if (k === 'style') render(); if (k === 'res') { S.r = v; render(); } if (k === 'tpl') { if (v === 'home') goHome(''); else H.start(v); } } });
+      extra: `<label class="sc-sel"><span>업종</span><select data-sc="biz" aria-label="업종">${[['cafe', 'Cafe · 카페'], ['food', 'Restaurant · 버거'], ['retail', 'Retail · 편의점'], ['public', 'Public Service · 공공']].map(([k, l]) => `<option value="${k}"${k === 'public' ? ' selected' : ''}>${l}</option>`).join('')}</select></label>` + '<button class="sc-btn" data-a="idleTest" title="업무 화면에서 눌러 보세요">미사용 복귀 시험</button>', badge: '신규 설계 · 납품 실적 아님', note: '가상 데이터 · 실제 기기 · 프린터 · 결제 연동 없음',
+      on: (k, v) => { if (k === 'style') render(); if (k === 'res') { S.r = v; render(); } if (k === 'tpl') { if (v === 'home') goHome(''); else H.start(v); } if (k === 'biz' && v !== 'public') location.href = SH.href(`kiosk.html?biz=${v}&r=${S.r}`); } });
   }
 
   

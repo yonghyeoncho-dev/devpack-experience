@@ -15,6 +15,10 @@
     document.documentElement.dataset.d = d; document.documentElement.dataset.t = t;
   })();
 </script>
+<link rel="stylesheet" href="assets/dp-custom.css">
+<link rel="stylesheet" href="assets/dp-gnb.css">
+<script src="assets/dp-gnb.js"></script>
+<script src="assets/dp-theme.js" data-map="host"></script>
 <style>
   @font-face { font-family: 'PretendardLocal'; src: local('Pretendard Regular'), local('Pretendard-Regular'); font-weight: 400; }
   @font-face { font-family: 'PretendardLocal'; src: local('Pretendard SemiBold'), local('Pretendard-SemiBold'); font-weight: 600; }
@@ -37,6 +41,7 @@
   .back { justify-self: start; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 12px 0 6px; font-size: 15px; font-weight: 600; color: var(--panel-2); text-decoration: none; border-radius: var(--r); }
   .back:hover { background: var(--hover); color: var(--panel-t); }
   .back svg { width: 20px; height: 20px; }
+  .gnb-slot { justify-self: start; display: flex; }
   .pick { display: flex; padding: 3px; gap: 2px; background: var(--hover); border-radius: calc(var(--r) + 3px); }
   .pick button { min-height: 38px; display: inline-flex; align-items: center; gap: 6px; padding: 0 14px; border: 0; background: none; font-size: 14px; font-weight: 600; color: var(--panel-2); cursor: pointer; border-radius: var(--r); white-space: nowrap; }
   .pick button svg { width: 18px; height: 18px; }
@@ -60,7 +65,7 @@
   .custom input { width: 64px; min-height: 36px; padding: 0 8px; border: 1px solid var(--line); background: var(--field); border-radius: var(--r); font-size: 13px; font-variant-numeric: tabular-nums; }
   .sep { width: 1px; height: 24px; background: var(--line); }
 
-  .wrap { height: calc(100% - 108px); display: grid; grid-template-columns: 280px minmax(0, 1fr) 280px; gap: 0 28px; padding: 0 20px; }
+  .wrap { height: calc(100% - 108px); display: grid; grid-template-columns: 280px minmax(0, 1fr) 300px; gap: 0 28px; padding: 0 20px; }
   html.nopanel .wrap { grid-template-columns: minmax(0, 1fr); }
   html.nopanel .side { display: none; }
   .side { min-height: 0; overflow-y: auto; padding: 14px 4px 16px; }
@@ -69,7 +74,17 @@
   html[data-t="black"] { color-scheme: dark; --sb-thumb: rgba(255, 255, 255, .26); }
   .side, .stage { scrollbar-width: thin; scrollbar-color: transparent transparent; }
   .side.sb-on, .stage.sb-on { scrollbar-color: var(--sb-thumb) transparent; }
-  .side-r { align-self: center; }
+  /* 오른쪽 칸 = 디자인 설정 (dp-theme.js 패널을 이 페이지 색으로) */
+  .side-r { padding-top: 6px; }
+  .side-r .dpc { --c-bg: transparent; --c-tx: var(--panel-t); --c-sub: var(--panel-3); --c-ln: var(--line); --c-card: var(--on); --c-card-h: var(--hover); --c-on: var(--panel-t); --c-acc: var(--acc); --c-field: var(--field); color-scheme: inherit; }
+  .side-r .dpc-h { padding-left: 0; border-bottom: 0; height: 40px; }
+  .side-r .dpc-h b { font-size: 16px; }
+  .side-r .dpc-b { padding: 4px 0 8px; overflow: visible; }
+  .side-r .dpc-sw button { box-shadow: inset 0 0 0 1px rgba(127, 127, 127, .3); }
+  .st-about { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line); }
+  .st-about summary { cursor: pointer; font-size: 13px; font-weight: 700; color: var(--panel-2); }
+  .st-about h1 { font-size: 20px !important; margin-top: 6px !important; }
+  .st-about p { font-size: 13.5px !important; }
   .side h1 { margin: 0; font-size: 28px; letter-spacing: -0.03em; line-height: 1.2; }
   .side .kind { font-size: 13px; font-weight: 700; color: var(--acc-t); letter-spacing: .03em; }
   .side p { margin: 12px 0 0; font-size: 15px; line-height: 1.65; color: var(--panel-2); }
@@ -106,19 +121,17 @@
   .dev.k-tablet { padding: 22px; border-radius: 40px; }
   .dev.k-tablet iframe { border-radius: 18px; }
 
-  @media (max-width: 1360px) { .wrap { grid-template-columns: 260px minmax(0, 1fr); } .side-r { display: none; } .side-l .about { display: block; } }
-  .side-l .about { display: none; margin-bottom: 14px; }
+  .side-l .about { margin-bottom: 14px; }
   .side-l .about h1 { font-size: 22px; }
-  html.tab .wrap { grid-template-columns: 260px minmax(0, 1fr); }
-  html.tab .side-r { display: none; }
-  html.tab .side-l .about { display: block; }
+  html.tab .wrap { grid-template-columns: 260px minmax(0, 1fr) 300px; }
+  @media (max-width: 1279px) { .wrap, html.tab .wrap { grid-template-columns: 260px minmax(0, 1fr); } .side-r { display: none; } }
   html.nopanel.tab .wrap, html.nopanel .wrap { grid-template-columns: minmax(0, 1fr); }
   @media (max-width: 1180px) { .custom, .tools .sep.c { display: none; } }
 </style>
 </head>
 <body>
 <header class="bar">
-  <a class="back" href="index.html" data-x><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>제품 선택</a>
+  <div class="gnb-slot"><span data-gnb-slot="exp" data-lg></span></div>
   <div class="pick" id="pickD" role="group" aria-label="체험할 디자인"><button type="button" data-d="a">A안 · KRDS Angular</button><button type="button" data-d="b">B안 · Apple Rounded</button></div>
   <div class="pick right" id="pickDev" role="group" aria-label="기기">
     <button type="button" data-dev="mobile"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="3" width="10" height="18" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M11 18h2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>Mobile</button>
@@ -136,7 +149,7 @@
   <span class="sep c"></span>
   <form class="custom" id="custom" aria-label="사용자 지정 크기"><span>사용자 지정</span><input id="cw" type="number" min="320" max="1600" aria-label="너비"><span>×</span><input id="ch" type="number" min="320" max="1600" aria-label="높이"><button type="submit" class="tbtn">적용</button></form>
   <span class="sep"></span>
-  <button type="button" class="tbtn" id="panel" aria-pressed="true">설명 보기</button>
+  <button type="button" class="tbtn" id="panel" aria-pressed="true">패널 숨기기</button>
   <button type="button" class="tbtn" id="scTheme" aria-label="쇼케이스 배경 바꾸기"></button>
 </div>
 <div class="wrap">
@@ -151,12 +164,15 @@
   <div class="stage" id="stage">
     <div class="devbox" id="devbox"><div class="dev" id="dev"><iframe id="app" title="DevPack Mobile 체험 화면"></iframe></div></div>
   </div>
-  <aside class="side side-r">
-    <span class="kind" id="kind"></span>
-    <h1 id="name"></h1>
-    <p id="desc"></p>
-    <div class="sw" id="sw" aria-hidden="true"></div>
-    <ul class="traits" id="traits"></ul>
+  <aside class="side side-r" aria-label="디자인 설정">
+    <div id="dpcHost"></div>
+    <details class="st-about"><summary>스타일 설명</summary>
+      <span class="kind" id="kind"></span>
+      <h1 id="name"></h1>
+      <p id="desc"></p>
+      <div class="sw" id="sw" aria-hidden="true"></div>
+      <ul class="traits" id="traits"></ul>
+    </details>
   </aside>
 </div>
 <script>
@@ -237,7 +253,7 @@
       + (PRESETS[st.dev].some(([, pw, ph]) => pw === w && ph === h) ? '' : `<option selected value="${w}x${h}">${p ? p[0] + ' (회전)' : '사용자 지정'} · ${w} × ${h}</option>`);
     document.getElementById('orient').textContent = land ? '가로' : '세로';
     document.getElementById('cw').value = w; document.getElementById('ch').value = h;
-    const pb = document.getElementById('panel'); pb.setAttribute('aria-pressed', st.panel); pb.textContent = st.panel ? '설명 숨기기' : '설명 보기';
+    const pb = document.getElementById('panel'); pb.setAttribute('aria-pressed', st.panel); pb.textContent = st.panel ? '패널 숨기기' : '디자인 설정 보기';
     document.getElementById('dev').className = `dev k-${st.dev}${land ? ' land' : ''}`;
     f.style.width = w + 'px'; f.style.height = h + 'px';
     history.replaceState(null, '', `?d=${st.d}&device=${st.dev}&w=${w}&h=${h}${st.zoom === '100' ? '&zoom=100' : ''}${st.panel ? '' : '&panel=0'}`);
@@ -245,7 +261,7 @@
     try { f.contentWindow.postMessage({ dpResize: 1 }, '*'); } catch (e) { /* 아직 불러오는 중 */ }
   }
   function load() {
-    f.src = `app.html?d=${st.d}&s=${st.s}${st.t ? '&t=' + st.t : ''}`; st.t = null;
+    f.src = `app.html?d=${st.d}&s=${st.s}${st.t ? '&t=' + st.t : ''}${window.DPTheme ? DPTheme.q() : ''}`; st.t = null;
     paintInfo(); paintDevice();
   }
   function fit() {
@@ -274,6 +290,18 @@
   scBtn.addEventListener('click', () => { html.dataset.t = html.dataset.t === 'black' ? 'white' : 'black'; try { localStorage.setItem('dp-sc-theme', html.dataset.t); } catch (e) { /* 저장 불가 */ } paintSc(); });
   paintSc();
   window.addEventListener('resize', fit);
+  // 디자인 설정 (오른쪽 칸): 스타일 · 기기 안 앱 테마 · DevPack 테마 · 주요 색. 앱에는 postMessage 로 넘긴다
+  if (window.DPTheme) {
+    const appT = () => { try { return f.contentDocument.documentElement.dataset.t; } catch (e) { return null; } };
+    DPTheme.mount(document.getElementById('dpcHost'), {
+      d: () => st.d, t: () => appT() || 'white', prod: () => st.dev,
+      setD: (v) => { if (v !== st.d) { st.d = v; load(); } },
+      setT: (v) => f.contentWindow.postMessage({ dpTheme: v }, '*'),
+      onClose: () => document.getElementById('panel').click(),
+    });
+    f.addEventListener('load', () => DPTheme.set({}, { save: false }));   // 앱을 다시 불러올 때마다 지금 값을 넘긴다
+    document.getElementById('pickDev').addEventListener('click', () => DPTheme.repaint());
+  }
   const sbT = new WeakMap();
   document.addEventListener('scroll', (e) => { const el = e.target; if (!el || !el.classList) return; el.classList.add('sb-on'); clearTimeout(sbT.get(el)); sbT.set(el, setTimeout(() => el.classList.remove('sb-on'), 900)); }, true);
   load();
@@ -285,7 +313,7 @@
     var d = document.documentElement.dataset.d === 'b' ? 'b' : 'a', t = null;
     try { var f = document.querySelector('iframe'); t = f && f.contentDocument && f.contentDocument.documentElement.dataset.t; } catch (er) { t = null; }
     try { localStorage.setItem('dp-exp-d', d); if (t) localStorage.setItem('dp-exp-t', t); } catch (er) { /* 저장 불가 */ }
-    var u = a.dataset.u || (a.dataset.u = a.getAttribute('href')); a.href = u.split('?')[0] + '?' + (u.indexOf('?') > 0 ? u.split('?')[1] + '&' : '') + 'd=' + d + (t ? '&t=' + t : '');
+    var u = a.dataset.u || (a.dataset.u = a.getAttribute('href')); a.href = u.split('?')[0] + '?' + (u.indexOf('?') > 0 ? u.split('?')[1] + '&' : '') + 'd=' + d + (t ? '&t=' + t : '') + (window.DPTheme ? DPTheme.q() : '');
   });
 </script>
 </body>

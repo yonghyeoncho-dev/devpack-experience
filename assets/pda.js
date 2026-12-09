@@ -5,6 +5,9 @@
   const I = (n) => `<svg class="ic" aria-hidden="true"><use href="#i-${n}"/></svg>`;
   const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const RES = { a: [360, 640, 1, '360×640'], b: [480, 800, 1.5, '480×800'], c: [720, 1280, 2, '720×1280'] };
+  const DEV = { touch: { n: 'Full Touch', res: RES, def: 'a' },
+    compact: { n: 'Compact Keypad', res: { qvga: [240, 320, 1, '240×320 QVGA'], wvga: [480, 800, 1.5, '480×800 WVGA'] }, def: 'qvga' },
+    rugged: { n: 'Rugged Keypad', res: { wvga: [480, 800, 1.5, '480×800 WVGA'], qvga: [240, 320, 1, '240×320 QVGA'] }, def: 'wvga' } };
 
   
   const ean = (b) => { let s = 0; for (let i = 0; i < 12; i++) s += +b[i] * (i % 2 ? 3 : 1); return b + ((10 - (s % 10)) % 10); };
@@ -26,7 +29,8 @@
   let S;
   try { S = !P.has('fresh') && JSON.parse(localStorage.getItem(KEY)); } catch (e) { S = null; }
   S = Object.assign(initState(), S || {});
-  const T = { res: RES[P.get('res')] ? P.get('res') : 'a', sim: ['ok', 'unk', 'dup'].includes(P.get('sim')) ? P.get('sim') : 'ok', sheet: null, toast: '', fx: null, mi: '' };
+  const ty0 = DEV[P.get('type')] ? P.get('type') : 'touch';
+  const T = { type: ty0, res: DEV[ty0].res[P.get('res')] ? P.get('res') : DEV[ty0].def, o: P.get('o') === 'l' && ty0 === 'touch' ? 'l' : 'p', z: P.get('z') === '100' ? '100' : 'fit', kc: 0, sim: ['ok', 'unk', 'dup'].includes(P.get('sim')) ? P.get('sim') : 'ok', sheet: null, toast: '', fx: null, mi: '' };
   const save = () => { if (P.has('fresh')) return; try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {  } };   // fresh = 미리보기 · 캡처: 저장 상태를 읽지도 쓰지도 않는다
   if (P.get('s')) { S.s = P.get('s'); S.doc = P.get('doc') || S.doc; S.loc = P.get('loc') || S.loc; }
   const pd = () => document.getElementById('pd'), dev = document.getElementById('dev'), stage = document.getElementById('stage');
@@ -194,11 +198,14 @@
     return scan;
   }
   function render() {
-    const [w, h, dens] = RES[T.res], dw = Math.round(w / dens), dh = Math.round(h / dens);
+    if (T.type !== 'touch') return renderKp();
+    const [w0, h0, dens] = RES[T.res], land = T.o === 'l', [w, h] = land ? [h0, w0] : [w0, h0], dw = Math.round(w / dens), dh = Math.round(h / dens);
+    if (dev.dataset.cfg) dev.removeAttribute('style');   // 키패드 단말의 실물 비율 값 지우기
+    dev.className = `dev${land ? ' land' : ''}`; dev.dataset.cfg = '';
     const L = S.last, scl = L ? `<div class="scl ${L.k}" role="status" aria-live="assertive">${I(L.k === 'ok' ? 'check_circle-fill' : L.k === 'bad' ? 'error-fill' : 'warning')}<div class="m">${esc(L.t)}<small>${esc(L.s)}</small></div></div>` : '<div class="scl idle">' + I('qr') + '<div class="m">스캔 대기 중</div></div>';
     const act = actions();
     dev.innerHTML = `<div class="dev-top"><span class="win"></span><span class="led ${T.fx === 'ok' ? 'ok' : T.fx === 'bad' ? 'bad' : ''}"></span></div><button class="side l" data-a="scan" aria-label="왼쪽 스캔 버튼"></button><button class="side r" data-a="scan" aria-label="오른쪽 스캔 버튼"></button>
-      <div id="pd" class="${dw < 350 ? 'narrow' : ''}${T.fx === 'bad' ? ' shake' : ''}" style="width:${dw}px;height:${dh}px">
+      <div id="pd" class="${dw < 350 ? 'narrow' : ''}${land ? ' land' : ''}${T.fx === 'bad' ? ' shake' : ''}" style="width:${dw}px;height:${dh}px">
         <div class="stb"><span>${now()}</span><span class="sp"></span>${I('wifi')}${I('battery')}<span>87%</span></div>
         <div class="apb">${S.s === 'home' ? '' : `<button class="ib" data-a="back" aria-label="뒤로">${I('back')}</button>`}<h1>${S.s === 'in' || S.s === 'out' ? S.doc : TITLE[S.s]}</h1>${S.s === 'home' ? '<div class="who">현장 A조<br>작업자 01</div>' : `<button class="ib" data-a="go" data-v="home" aria-label="작업 현황">${I('home')}</button>`}</div>
         ${scl}<div class="pm">${screen()}</div>${act ? `<div class="pab">${act}</div>` : ''}
@@ -206,21 +213,55 @@
         ${T.sheet ? (T.sheet.kind === 'mi' ? miHtml() : T.sheet.kind === 'confirm' ? cfHtml() : qtyHtml()) : ''}${T.toast ? `<div class="ptoast" role="status">${I('check_circle-fill')}<span>${esc(T.toast)}</span></div>` : ''}
       </div>
       <div class="dev-keys"><button data-a="back" aria-label="뒤로 키">${I('back')}</button><button class="trig" data-a="scan">SCAN</button><button data-a="go" data-v="home" aria-label="홈 키">${I('home')}</button></div>`;
-    strip(dw, dh, dens); fit();
+    if (land) landSplit();
+    strip(`${w}×${h}px · ${dw}×${dh}dp (밀도 ${dens})`); fit();
+  }
+  function landSplit() {
+    const pm = pd().querySelector('.pm'), ch = [...pm.children], i = ch.findIndex((x) => x.matches('.sec, .rows'));
+    if (i <= 0 || !ch.slice(0, i).some((x) => x.matches('.card, .pick, .mi, .fin'))) return;
+    const a = document.createElement('div'), b = document.createElement('div'); a.className = b.className = 'pcol';
+    ch.slice(0, i).forEach((x) => a.append(x)); ch.slice(i).forEach((x) => b.append(x)); pm.classList.add('two'); pm.append(a, b);
   }
   const miHtml = () => `<div class="dim" data-a="sheetX"></div><div class="sheet" role="dialog" aria-modal="true" aria-label="바코드 직접 입력"><div class="hd"><div style="flex:1"><b>바코드 직접 입력</b><small>13자리 · 마지막은 검사 숫자</small></div></div>
     <div class="mi"><div class="box on">${T.mi ? esc(T.mi) : '<span class="ph">숫자를 누르세요</span>'}</div></div>
     <div class="npad">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map((d) => `<button data-a="mn" data-v="${d}">${d}</button>`).join('')}<button class="fn" data-a="mc">지우기</button><button data-a="mn" data-v="0">0</button><button class="fn" data-a="mb" aria-label="한 자리 지우기">${I('back')}</button></div>
     <p class="hint">${I('info')}<span>시연 — ${fmtBc(ITEMS[4].bc)} (우유 1L)</span></p><div class="bt"><button data-a="sheetX">취소</button><button class="p" data-a="mok"${T.mi.length === 13 ? '' : ' disabled style="opacity:.45"'}>조회</button></div></div>`;
   const cfHtml = () => { const c = T.sheet; return `<div class="dim" data-a="sheetX"></div><div class="sheet" role="alertdialog" aria-modal="true"><div class="hd">${I('warning')}<b>${esc(c.t)}</b></div><p style="font-size:13.5px;color:var(--tx2)">${esc(c.s)}</p><div class="bt"><button data-a="sheetX">계속 작업</button><button class="p" data-a="cfOk">${esc(c.ok)}</button></div></div>`; };
-  function fit() { const sw = stage.clientWidth - 48, sh = stage.clientHeight - 48, r = dev.getBoundingClientRect(), W = dev.offsetWidth, H = dev.offsetHeight; dev.style.transform = `translate(-50%, -50%) scale(${Math.min(sw / W, sh / H, 1.3)})`; return r; }
+  function fit() { stage.classList.toggle('z100', T.z === '100'); if (T.z === '100') { dev.style.transform = 'none'; return; } const sw = stage.clientWidth - 48, sh = stage.clientHeight - 48, r = dev.getBoundingClientRect(), W = dev.offsetWidth, H = dev.offsetHeight; dev.style.transform = `translate(-50%, -50%) scale(${Math.min(sw / W, sh / H, 1.3)})`; return r; }
   const PTPL = [['home', '작업 현황'], ['look', '상품 조회 · 스캔'], ['inList', '상품 입고'], ['outList', '상품 출고 · 피킹'], ['count', '재고 조사'], ['hist', '작업 이력']];
-  function strip(dw, dh, dens) {
-    const cur = { in: 'inList', out: 'outList' }[S.s] || S.s, has = PTPL.some((x) => x[0] === cur);
-    SH.strip({ prod: 'pda', res: Object.entries(RES).map(([k, r]) => [k, `${r[3]} · ${r[2]}x`]), resCur: T.res, tpl: has ? PTPL : [['', '— 현재 화면 —'], ...PTPL], tplCur: has ? cur : '',
-      extra: `<div class="sc-seg" role="group" aria-label="다음 스캔 결과"><span style="padding:0 8px;color:#8a919c;align-self:center">다음 스캔</span>${[['ok', '정상'], ['unk', '미등록'], ['dup', '중복']].map(([k, l]) => `<a href="#" data-sim="${k}" class="${T.sim === k ? 'on' : ''}" aria-pressed="${T.sim === k}">${l}</a>`).join('')}</div><button class="sc-btn" data-a="reset">초기화</button>`,
-      badge: '신규 설계 · 납품 실적 아님', note: `${dw}×${dh}dp (밀도 ${dens}) · 가상 데이터 · 실제 스캐너 연동 없음`,
-      on: (k, v) => { if (k === 'style') render(); if (k === 'res') { T.res = v; render(); } if (k === 'tpl' && v) { T.sheet = null; H.go(v); } } });
+  const scSel = (k, label, list, cur) => `<label class="sc-sel"><span>${label}</span><select data-sc="${k}" aria-label="${label}">${list.map(([v, l]) => `<option value="${v}"${v === cur ? ' selected' : ''}>${l}</option>`).join('')}</select></label>`;
+  const scSeg = (k, label, list, cur) => `<div class="sc-seg" role="group" aria-label="${label}">${list.map(([v, l]) => `<a href="#" data-pda="${k}" data-v="${v}" class="${v === cur ? 'on' : ''}" aria-pressed="${v === cur}">${l}</a>`).join('')}</div>`;
+  function onSet(k, v) {
+    if (k === 'style') render();
+    if (k === 'type') { T.type = v; T.res = DEV[v].def; T.o = 'p'; if (T.sheet && T.sheet.kind === 'mi' && v !== 'touch') T.sheet = null; view(); }   // 유형을 바꾸면 그 단말의 자연 방향(세로) · 기본 해상도로
+    if (k === 'res') { T.res = v; view(); }
+    if (k === 'sim') { T.sim = v; render(); }
+    if (k === 'tpl' && v) { T.sheet = null; H.go(v); }
+    if (document.activeElement && document.activeElement.tagName === 'SELECT') document.activeElement.blur();   // 바로 키패드 · 키보드로 조작할 수 있게
+  }
+  function strip(size) {
+    const cur = { in: 'inList', out: 'outList' }[S.s] || S.s, has = PTPL.some((x) => x[0] === cur), D = DEV[T.type];
+    const L = { type: Object.entries(DEV).map(([k, d]) => [k, d.n]), res: Object.entries(D.res).map(([k, r]) => [k, T.type === 'touch' ? `${r[3]} · ${r[2]}x` : r[3]]),
+      tpl: has ? PTPL : [['', '— 현재 화면 —'], ...PTPL], sim: [['ok', '정상'], ['unk', '미등록'], ['dup', '중복']] };
+    const oSeg = T.type === 'touch' ? scSeg('o', '방향', [['p', '세로'], ['l', '가로']], T.o) : '<div class="sc-seg" role="group" aria-label="방향"><a href="#" class="on" aria-pressed="true" data-pda="o" data-v="p">세로</a><span class="sc-off" title="키패드 단말은 세로 사용형이라 가로를 제공하지 않습니다" aria-disabled="true">가로</span></div>';
+    const zSeg = scSeg('z', '배율', [['fit', 'Fit'], ['100', '100%']], T.z);
+    SH.strip({ prod: 'pda',
+      extra: scSel('type', '단말', L.type, T.type) + scSel('res', '해상도', L.res, T.res) + oSeg + zSeg + scSel('tpl', '업무', L.tpl, has ? cur : '') + scSel('sim', '다음 스캔', L.sim, T.sim) + `<button class="sc-btn" data-a="reset">초기화</button>`,
+      badge: '신규 설계 · 납품 실적 아님', note: `${size} · 가상 데이터 · 실제 스캐너 연동 없음`, on: onSet });
+    let pop = document.getElementById('pdPop');
+    if (!pop) { document.body.insertAdjacentHTML('beforeend', '<button id="pdMore" class="pd-more" aria-expanded="false" aria-controls="pdPop" title="정보 · 설정" aria-label="정보 · 설정"><span aria-hidden="true">⋯</span></button><div id="pdPop" class="pd-pop" role="dialog" aria-label="PDA 정보 · 설정" hidden></div>'); pop = document.getElementById('pdPop'); }
+    const pm = (k, label, list, v) => `<label class="pp-r"><span>${label}</span><select data-pm="${k}">${list.map(([x, l]) => `<option value="${x}"${x === v ? ' selected' : ''}>${l}</option>`).join('')}</select></label>`;
+    pop.innerHTML = `<div class="pp-note"><b>신규 설계 프로토타입 · 납품 실적 아님</b><span>가상 데이터 · 실제 스캐너 · 단말 연동 없음</span><span>${size}</span><a href="about.html#p-pda">제품 설명 · 구현 범위 →</a></div>
+      ${pm('type', '단말', L.type, T.type)}${pm('res', '해상도', L.res, T.res)}<div class="pp-r"><span>방향</span>${oSeg}</div><div class="pp-r"><span>배율</span>${zSeg}</div>
+      ${pm('tpl', '업무', L.tpl, has ? cur : '')}${pm('sim', '다음 스캔', L.sim, T.sim)}<button class="pp-reset" data-a="reset">시연 작업 초기화</button>`;
+  }
+  const popOpen = (on) => { const p = document.getElementById('pdPop'), b = document.getElementById('pdMore'); if (!p) return; p.hidden = !on; b.setAttribute('aria-expanded', String(on)); };
+  function view() {
+    const u = new URL(location.href), q = u.searchParams, put = (k, v, d) => (v === d ? q.delete(k) : q.set(k, v));
+    if (T.type !== 'touch') T.o = 'p';
+    put('type', T.type, 'touch'); put('res', T.res, DEV[T.type].def); put('o', T.o, 'p'); put('z', T.z, 'fit');
+    try { history.replaceState(null, '', u); } catch (e) {  }
+    render();
   }
   function pressKeys() { document.querySelectorAll('.dev .trig, .dev .side').forEach((b) => { b.classList.add('press'); setTimeout(() => b.classList.remove('press'), 140); }); }
   const finish = (t, s, rows, next) => { T.fin = { t, s, rows, next }; S.s = 'fin'; save(); render(); };
@@ -257,12 +298,208 @@
   function doFinCnt() { const its = itemsAt(S.loc), diff = its.filter((x) => S.cnt[x.bc] != null && S.cnt[x.bc] !== x.stock).length; log('조사', `${S.loc} 조사 완료 · 차이 ${diff}품목`, diff ? 'warn' : 'ok');
     const l = S.loc; S.loc = null; finish('재고 조사를 저장했습니다', `${l} · 차이 ${diff}품목`, its.map((x) => [x.n, S.cnt[x.bc] == null ? '미조사' : `${S.cnt[x.bc]} (전산 ${x.stock})`]), 'count'); }
 
+  
+  const KTITLE = { ...TITLE, inList: '입고 검수', outList: '출고 피킹' };
+  const KMENU = [['look', '상품 조회', '스캔 · 재고 · 위치'], ['inList', '입고 검수', '전표 · 수량 확인'], ['outList', '출고 피킹', '위치 순 피킹'], ['count', '재고 조사', '위치별 실사'], ['hist', '작업 이력', '스캔 · 처리 기록'], ['set', '스캔 설정', '연속 스캔 · 소리']];
+  const inNext = () => { const L = IN[S.doc].lines, g = got(S.inGot, S.doc, L.length), k = L.findIndex((l, i) => g[i] < l[1]); return k < 0 ? 0 : k; };
+  const outK = () => { const L = OUT[S.doc].lines, g = got(S.outGot, S.doc, L.length); return L.findIndex((l, i) => g[i] < l[1]); };
+  const sumQ = (D, it) => Object.values(D).reduce((a, d) => a + d.lines.filter((l) => l[0] === it.i).reduce((x, l) => x + l[1], 0), 0);
+  function kRows() {
+    const s = S.s;
+    if (s === 'home') { const open = S.doc && !S.st[S.doc] ? S.doc : null; return [...(open ? [['open', `${open.startsWith('IN') ? 'in' : 'out'}|${open}`, 0]] : []), ...KMENU.map((m, i) => ['go', m[0], i + 1])]; }
+    if (s === 'inList' || s === 'outList') return Object.keys(s === 'inList' ? IN : OUT).map((k, i) => ['open', `${s === 'inList' ? 'in' : 'out'}|${k}`, i + 1]);
+    if (s === 'count') return S.loc ? itemsAt(S.loc).map((x) => ['cntRow', x.bc]) : Object.values(ZONE).flat().map((l, i) => ['loc', l, i + 1]);
+    if (s === 'set') return [['qm', 'cont', 1], ['qm', 'input', 2], ['snd', '', 3], ['reset', '', 4]];
+    if (s === 'look') return S.look.slice(1).map((c) => ['relook', c]);
+    if (s === 'in' && S.doc) return IN[S.doc].lines.map((l, k) => ['lineQty', k]);
+    return [];
+  }
+  const kc = () => { const n = kRows().length; if (!n) return 0; return Math.max(0, Math.min(S.s === 'in' ? (S.cur ?? inNext()) : T.kc, n - 1)); };
+  const setKc = (i) => { if (S.s === 'in') S.cur = i; else T.kc = i; };
+  const kr = (i, on, body, q, cls, num) => `<button class="kr${on ? ' on' : ''}${cls || ''}" data-ki="${i}">${num != null ? `<i class="kn">${num}</i>` : ''}<span class="m">${body}</span>${q ? `<span class="q">${q}</span>` : ''}</button>`;
+  const kItem = (it) => `<b class="nm">${esc(it.n)}</b><span class="bc">${fmtBc(it.bc)}</span>`;
+  const kField = (q) => { const n = +q.v || 0, over = n > q.max; return `<div class="kfld on${over ? ' bad' : ''}${q.fresh ? ' fresh' : ''}" aria-live="polite"><span class="lb">${q.kind === 'cnt' ? '실사' : '수량'}</span><b><span>${n}</span><i class="car"></i></b>${q.kind === 'cnt' ? '' : `<span class="lb">/ ${q.max}</span>`}</div>${over ? `<div class="kerr">${I('error')}${q.max}을(를) 넘을 수 없습니다</div>` : '<div class="khint">숫자 입력 · ENT 확인 · ESC 취소</div>'}`; };
+  function kMain() {   // → [위: 현재 상품 · 요약, 아래: 목록]
+    const s = S.s, rows = kRows(), c = kc(), q = T.sheet && !['mi', 'confirm'].includes(T.sheet.kind) ? T.sheet : null;
+    if (s === 'home') {
+      const inDone = Object.keys(IN).filter((k) => S.st[k]).length, outL = Object.entries(OUT).reduce((a, [k, d]) => a + d.lines.filter((l, i) => got(S.outGot, k, d.lines.length)[i] >= l[1]).length, 0), outT = Object.values(OUT).reduce((a, d) => a + d.lines.length, 0);
+      const locs = Object.values(ZONE).flat(), locDone = locs.filter((l) => itemsAt(l).every((x) => S.cnt[x.bc] != null)).length;
+      return [`<div class="ksum"><span>입고 <b>${inDone}/${Object.keys(IN).length}</b></span><span>피킹 <b>${outL}/${outT}</b></span><span>조사 <b>${locDone}/${locs.length}</b></span></div>`,
+        `<div class="kl">${rows.map((r, i) => r[0] === 'open' ? kr(i, i === c, `<b>이어서 작업</b><small>${r[1].split('|')[1]} · 마지막 상태 그대로</small>`, I('right'), ' res', 0) : kr(i, i === c, `<b>${KMENU[r[2] - 1][1]}</b><small>${KMENU[r[2] - 1][2]}</small>`, '', '', r[2])).join('')}</div><p class="khint">SCAN · F8 스캔 · 번호 · ▲▼ · ENT 선택</p>`];
+    }
+    if (s === 'look') {
+      const it = S.look[0] && byBc(S.look[0]), bad = S.last && S.last.k === 'bad' && !T.mi;
+      const info = it && !bad ? `<div class="kcur">${kItem(it)}<div class="kst2"><div><span>현재 재고</span><b class="big">${it.stock}<small>개</small></b></div><div><span>위치</span><b class="loc">${it.loc}</b></div></div><div class="kkv"><span>입고 예정</span><b>${sumQ(IN, it)}</b><span>출고 지시</span><b>${sumQ(OUT, it)}</b><span>실사</span><b>${S.cnt[it.bc] ?? '—'}</b></div></div>`
+        : `<div class="kmsg">${I('qr')}<b>${bad ? '다시 스캔하세요' : '상품을 스캔하세요'}</b><span>${bad ? '라벨이 손상되었으면 숫자 13자리 · ENT' : '숫자 키로 바코드를 입력해도 됩니다'}</span></div>`;
+      const fld = `<div class="kfld look${T.mi ? ' on' : ''}"><span class="lb">바코드</span><b>${T.mi ? `<span>${T.mi}</span><i class="car"></i>` : '<span class="ph">숫자 입력</span>'}</b>${T.mi ? `<span class="lb">${T.mi.length}/13</span>` : ''}</div>`;
+      return [info, fld + (rows.length ? `<div class="ksec">최근 조회</div><div class="kl">${rows.map((r, i) => { const x = byBc(r[1]); return kr(i, i === c && !T.mi, `<b>${esc(x.n)}</b><small>${fmtBc(r[1])}</small>`, `<span class="loc">${x.loc}</span>`); }).join('')}</div>` : '')];
+    }
+    if (s === 'inList' || s === 'outList') {
+      const isIn = s === 'inList', L = isIn ? IN : OUT, map = isIn ? S.inGot : S.outGot;
+      return [`<div class="ksec">${isIn ? '오늘 입고' : '오늘 출고 · 위치 순'} ${Object.keys(L).length}건</div><div class="kl">${Object.entries(L).map(([k, d], i) => { const g = got(map, k, d.lines.length), [a, t] = prog(d.lines, g), st = S.st[k]; return kr(i, i === c, `<b>${k}</b><small>${isIn ? `${d.from} · ${d.eta}` : `${d.to} · ${d.due}`}</small>`, st ? `<span class="chip ${st === '완료' ? 'ok' : 'warn'}">${st}</span>` : `${a}<small>/${t}</small>`, st ? ' done' : '', i + 1); }).join('')}</div>`];
+    }
+    if (s === 'in') {
+      const D = IN[S.doc], L = D.lines, g = got(S.inGot, S.doc, L.length), [a, t] = prog(L, g), k = c, it = ITEMS[L[k][0]], qq = q && q.kind === 'in' ? q : null;
+      return [`<div class="khd"><b>${S.doc}</b><span>${esc(D.from)}</span><em>${a}/${t}</em></div><div class="kcur">${kItem(it)}${qq ? kField(qq) : `<div class="kq"><span>검수</span><b>${g[k]}</b><span>/ 예정 ${L[k][1]}</span>${S.st[S.doc] ? `<span class="chip ok">${S.st[S.doc]}</span>` : `<span class="chip br">${S.qm === 'cont' ? '스캔 +1' : '스캔→수량'}</span>`}</div>`}</div>`,
+        `<div class="kl">${L.map(([i, e], j) => kr(j, j === k, `<b>${esc(ITEMS[i].n)}</b>`, `${g[j]}<small>/${e}</small>`, g[j] >= e ? ' done' : '')).join('')}</div>`];
+    }
+    if (s === 'out') {
+      const D = OUT[S.doc], L = D.lines, g = got(S.outGot, S.doc, L.length), k = outK();
+      if (k < 0) return [`<div class="kmsg ok">${I('check_circle-fill')}<b>모든 품목을 피킹했습니다</b><span>${S.doc} · ${esc(D.to)} · ${S.st[S.doc] ? '출고 완료' : 'ENT · F3 출고 완료'}</span></div>`];
+      const it = ITEMS[L[k][0]], qq = q && q.kind === 'out' ? q : null;
+      return [`<div class="kcur"><div class="kr2"><span class="loc big">${it.loc}</span><em>${k + 1}/${L.length} 위치</em></div>${kItem(it)}${qq ? kField(qq) : `<div class="kq"><span>피킹</span><b>${g[k]}</b><span>/ 지시 ${L[k][1]}</span></div>`}</div>`,
+        `<div class="ksec">${S.doc} · ${esc(D.to)}</div><div class="kl">${L.map(([i, n], j) => `<div class="kr${j === k ? ' on' : ''}${g[j] >= n ? ' done' : ''}"><span class="m"><b><span class="loc">${ITEMS[i].loc}</span>${esc(ITEMS[i].n)}</b></span><span class="q">${g[j]}<small>/${n}</small></span></div>`).join('')}</div>`];
+    }
+    if (s === 'count') {
+      if (!S.loc) return [`<div class="kmsg">${I('location')}<b>위치 라벨을 스캔하세요</b><span>또는 번호 · ENT로 위치를 고르세요</span></div>`,
+        `<div class="kl">${rows.map(([, l], i) => { const its = itemsAt(l), n = its.filter((x) => S.cnt[x.bc] != null).length; return kr(i, i === c, `<b>${l}</b><small>${its.length}품목</small>`, n === its.length ? '<span class="chip ok">완료</span>' : n ? `${n}<small>/${its.length}</small>` : '<span class="chip">미조사</span>', n === its.length ? ' done' : '', i + 1); }).join('')}</div>`];
+      const its = itemsAt(S.loc), qq = q && q.kind === 'cnt' ? q : null, x = qq ? byBc(qq.ref) : its[c], v = S.cnt[x.bc], d = v == null ? null : v - x.stock;
+      return [`<div class="khd"><span class="loc">${S.loc}</span><span>블라인드 실사</span><em>${its.filter((y) => S.cnt[y.bc] != null).length}/${its.length}</em></div><div class="kcur">${kItem(x)}${qq ? kField(qq) : v == null ? '<div class="kq"><span>실사</span><b>—</b><span>숫자를 입력하세요</span></div>' : `<div class="kq"><span>실사</span><b>${v}</b><span>전산 ${x.stock}</span><span class="chip ${d === 0 ? 'ok' : 'bad'}">${d === 0 ? '일치' : `차이 ${d > 0 ? '+' : ''}${d}`}</span></div>`}</div>`,
+        `<div class="kl">${its.map((y, i) => { const cv = S.cnt[y.bc], dd = cv == null ? null : cv - y.stock; return kr(i, y === x, `<b>${esc(y.n)}</b>`, cv == null ? '<span class="chip">미조사</span>' : dd === 0 ? '<span class="chip ok">일치</span>' : `<span class="chip bad">${dd > 0 ? '+' : ''}${dd}</span>`, cv != null && dd === 0 ? ' done' : ''); }).join('')}</div>`];
+    }
+    if (s === 'hist') {
+      const f = T.hf || '전체', list = S.hist.filter((h) => f === '전체' || (f === '오류' ? h[3] === 'bad' : h[1] === f));
+      return [`<div class="kflt"><button data-k="LT" tabindex="-1" aria-label="이전 거르기">◀</button><b>${f}</b><span>${list.length}건</span><button data-k="RT" tabindex="-1" aria-label="다음 거르기">▶</button></div><div class="kl">${list.length ? list.map((h) => `<div class="kr"><span class="m"><b class="wrap">${esc(h[2])}</b><small>${h[0]} · ${h[1]}</small></span><span class="chip ${h[3] === 'ok' ? 'ok' : h[3] === 'bad' ? 'bad' : 'warn'}">${h[3] === 'ok' ? '성공' : h[3] === 'bad' ? '오류' : '확인'}</span></div>`).join('') : '<div class="kr"><span class="m"><small>기록이 없습니다</small></span></div>'}</div>`];
+    }
+    if (s === 'set') return [`<div class="kl">${[['연속 스캔', '스캔마다 수량 +1', S.qm === 'cont' ? '●' : '○'], ['스캔 후 수량 입력', '박스 단위 · 많은 수량', S.qm === 'input' ? '●' : '○'], ['스캔 소리', '성공 한 번 · 오류 두 번', S.snd ? '켜짐' : '꺼짐'], ['시연 작업 초기화', '저장한 진행 상태 삭제', '']].map(([b, sm, v], i) => kr(i, i === c, `<b${i === 3 ? ' style="color:var(--bad)"' : ''}>${b}</b><small>${sm}</small>`, v, '', i + 1)).join('')}</div>`];
+    if (s === 'fin') { const f = T.fin || {}; return [`<div class="kmsg ok">${I('check_circle-fill')}<b>${esc(f.t || '처리했습니다')}</b><span>${esc(f.s || '')}</span></div>`, `<div class="kl">${(f.rows || []).map((r) => `<div class="kr"><span class="m"><b>${esc(r[0])}</b></span><span class="q">${esc(r[1])}</span></div>`).join('')}</div><p class="khint">ENT 다음 작업 · F1 작업 현황</p>`]; }
+    return [''];
+  }
+  function kSoft() {
+    const q = T.sheet, s = S.s, home = ['홈', 'go', 'home'], qm = [S.qm === 'cont' ? '연속+1' : '수량입력', 'qm', S.qm === 'cont' ? 'input' : 'cont'];
+    if (q && q.kind === 'confirm') return [['계속', 'sheetX'], null, null, [q.ok, 'cfOk']];
+    if (q && q.kind !== 'mi') return [['−1', 'qd', '-1'], ['+1', 'qd', '1'], ['지움', 'qc'], ['취소', 'sheetX']];
+    if (s === 'home') return [['조회', 'go', 'look'], ['입고', 'go', 'inList'], ['출고', 'go', 'outList'], ['조사', 'go', 'count']];
+    if (s === 'look') return [['지움', 'mc'], ['이력', 'go', 'hist'], null, home];
+    if (s === 'in') return S.st[S.doc] ? [null, null, null, ['목록', 'back']] : [['수량', 'kEnt'], qm, ['완료', 'finIn'], ['목록', 'back']];
+    if (s === 'out') return outK() < 0 ? [null, null, S.st[S.doc] ? null : ['완료', 'finOut'], ['목록', 'back']] : [['수량', 'kEnt'], qm, ['건너뜀', 'skip'], ['목록', 'back']];
+    if (s === 'count') return S.loc ? [['수량', 'kEnt'], ['위치', 'locX'], ['완료', 'finCnt'], home] : [null, null, null, home];
+    if (s === 'hist') return [['◀', 'hfStep', '-1'], ['▶', 'hfStep', '1'], null, home];
+    if (s === 'fin') return [['현황', 'go', 'home'], null, null, ['다음', 'go', (T.fin && T.fin.next) || 'home']];
+    return [null, null, null, home];
+  }
+  function kAct(i) { const r = kRows()[i]; if (!r) return; setKc(i); if (H[r[0]]) H[r[0]](r[1]); else render(); }
+  function kEnt() {
+    const s = S.s;
+    if (s === 'look' && T.mi) { if (T.mi.length === 13) return H.mok(); return toast(`바코드 13자리 중 ${T.mi.length}자리를 입력했습니다`); }
+    if (s === 'out' && S.doc) { const k = outK(); if (k < 0) { if (!S.st[S.doc]) H.finOut(); return; } return openQty('out', k); }
+    if (s === 'fin') return H.go((T.fin && T.fin.next) || 'home');
+    if (s === 'in' && S.doc && S.st[S.doc]) return;
+    kAct(kc());
+  }
+  function kDigit(d) {
+    const s = S.s, rows = kRows();
+    if (['home', 'inList', 'outList', 'set'].includes(s) || (s === 'count' && !S.loc)) { const i = rows.findIndex((r) => r[2] === +d); if (i >= 0) kAct(i); return; }
+    if (s === 'look') return H.mn(d);
+    if (s === 'in' && S.doc && !S.st[S.doc]) { S.cur = kc(); openQty('in', S.cur); return H.qn(d); }
+    if (s === 'out' && S.doc) { const k = outK(); if (k >= 0) { openQty('out', k); H.qn(d); } return; }
+    if (s === 'count' && S.loc) { openQty('cnt', itemsAt(S.loc)[kc()].bc); H.qn(d); }
+  }
+  function kMove(dl) {
+    const n = kRows().length;
+    if (!n || S.s === 'out') { pd().querySelector('.km').scrollTop += dl * 40; return; }
+    setKc(Math.max(0, Math.min(n - 1, kc() + dl))); if (S.s === 'in') save(); render();
+  }
+  function kPress(k) { dev.querySelectorAll(`.kp-pad [data-k="${k}"], .side[data-k="${k}"]`).forEach((b) => { b.classList.add('press'); setTimeout(() => b.classList.remove('press'), 140); }); }
+  function kKey(k) {
+    kPress(k);
+    if (k === 'SCAN') return H.scan();
+    if (/^F\d$/.test(k)) { const f = kSoft()[+k[1] - 1]; if (f && H[f[1]]) H[f[1]](f[2]); return; }
+    if (k === 'HM') { T.sheet = null; return H.go('home'); }
+    const q = T.sheet;
+    if (q && q.kind === 'confirm') { if (k === 'ENT') H.cfOk(); else if (k === 'ESC' || k === 'BS') H.sheetX(); return; }
+    if (q && q.kind !== 'mi') {
+      if (/^\d$/.test(k)) return H.qn(k);
+      if (k === 'ENT') { const kind = q.kind; H.qok(); if (!T.sheet) kAfter(kind); return; }
+      const m = { BS: 'qb', CLR: 'qc', ESC: 'sheetX' }; if (m[k]) return H[m[k]]();
+      if (k === 'UP' || k === 'RT') return H.qd('1'); if (k === 'DN' || k === 'LT') return H.qd('-1');
+      return;
+    }
+    if (q) T.sheet = null;
+    if (/^\d$/.test(k)) return kDigit(k);
+    if (k === 'ENT') return kEnt();
+    if (k === 'ESC') return S.s === 'look' && T.mi ? H.mc() : H.back();
+    if (k === 'BS') { if (S.s === 'look' && T.mi) H.mb(); return; }
+    if (k === 'CLR') { if (S.s === 'look') H.mc(); return; }
+    if (k === 'UP' || k === 'DN') return kMove(k === 'UP' ? -1 : 1);
+    if ((k === 'LT' || k === 'RT') && S.s === 'hist') H.hfStep(k === 'LT' ? -1 : 1);
+  }
+  function kAfter(kind) {
+    if (kind === 'in') { const L = IN[S.doc].lines, g = got(S.inGot, S.doc, L.length), n = L.length, c = S.cur ?? 0; for (let j = 1; j <= n; j++) { const k = (c + j) % n; if (g[k] < L[k][1]) { S.cur = k; break; } } save(); render(); }
+    if (kind === 'cnt' && S.loc) { const i = itemsAt(S.loc).findIndex((x) => S.cnt[x.bc] == null); if (i >= 0) { T.kc = i; render(); } }
+  }
+  Object.assign(H, { kEnt, hfStep: (v) => { const F = ['전체', '입고', '출고', '조사', '조회', '오류'], i = F.indexOf(T.hf || '전체'); T.hf = F[(i + +v + F.length) % F.length]; render(); } });
+  const KD = { f1: ['F1', 'F1', 'fn', '기능 1'], f2: ['F2', 'F2', 'fn', '기능 2'], f3: ['F3', 'F3', 'fn', '기능 3'], f4: ['F4', 'F4', 'fn', '기능 4'], sc: ['SCAN', 'SCAN', 'scan', '스캔'],
+    es: ['ESC', 'ESC', 'esc', '취소 · 뒤로'], up: ['UP', '▲', 'nav', '위'], dn: ['DN', '▼', 'nav', '아래'], lt: ['LT', '◀', 'nav', '왼쪽'], rt: ['RT', '▶', 'nav', '오른쪽'],
+    bs: ['BS', 'BS', 'ed', '한 자리 지우기'], cl: ['CLR', 'CLR', 'ed', '모두 지우기'], en: ['ENT', 'ENT', 'ent', '확인'], hm: ['HM', 'HOME', 'ed', '작업 현황'] };
+  for (let d = 0; d < 10; d++) KD[`n${d}`] = [String(d), String(d), 'num', String(d)];
+  const KL = {
+    compact: ['f1 f2 f3 f4', 'sc', 'es up bs', 'lt dn rt', 'n1 n2 n3', 'n4 n5 n6', 'n7 n8 n9', 'cl n0 en'],
+    rugged: ['f1 f2 f3 f4', 'es up hm sc', 'lt dn rt sc', 'n1 n2 n3 bs', 'n4 n5 n6 en', 'n7 n8 n9 en', 'cl n0 n0 en'] };
+  const HW = { compact: { qvga: [2.4, 57, 157], wvga: [4.0, 70, 166] }, rugged: { wvga: [4.3, 78, 215], qvga: [3.5, 78, 205] } };
+  const MM = { compact: { top: 13, bot: 8, gap: 5, px: 5, rg: 1.4, bz: 1 }, rugged: { top: 20, bot: 13, gap: 6, px: 7, rg: 1.8, bz: 1.5 } };
+  function kpGeom() {
+    const [w, h, dens] = DEV[T.type].res[T.res], [dg, BW, BH] = HW[T.type][T.res], g = MM[T.type];
+    const sh = (dg * 25.4) / Math.hypot(1, w / h), sw = (sh * w) / h, m = w / dens / sw;          // 화면 실제 크기(mm) · 1mm 당 dp
+    const kh = BH - g.top - (sh + 2 * g.bz) - g.gap - g.bot, n = KL[T.type].length, row = (kh - (n - 1) * g.rg) / n;
+    const st = dev.style, px = (v) => `${(v * m).toFixed(2)}px`;
+    st.width = px(BW); st.height = px(BH); st.padding = `${px(g.top)} 0 ${px(g.bot)}`; st.setProperty('--mm', px(1)); st.setProperty('--kh', px(row));
+    const scr = dev.querySelector('.kp-scr'), pad = dev.querySelector('.kp-pad');
+    scr.style.padding = px(g.bz); pad.style.width = px(BW - 2 * g.px); pad.style.gridAutoRows = px(row); pad.style.gap = px(g.rg); pad.style.marginTop = px(g.gap);
+  }
+  function kpShell() {
+    const rows = KL[T.type], areas = rows.map((r) => { const t = r.split(' '); return `'${t.flatMap((x) => Array(24 / t.length).fill(x)).join(' ')}'`; }).join(' ');
+    const seen = [...new Set(rows.join(' ').split(' '))];
+    const keys = seen.map((a) => `<button class="k ${KD[a][2]}" style="grid-area:${a}" data-k="${KD[a][0]}" tabindex="-1" aria-label="${KD[a][3]}">${KD[a][1]}</button>`).join('');
+    return `<div class="kp-top"><span class="win"></span><span class="led"></span></div>${T.type === 'rugged' ? '<i class="bump tl"></i><i class="bump tr"></i><i class="bump bl"></i><i class="bump br"></i>' : ''}
+      <button class="side l" data-k="SCAN" tabindex="-1" aria-label="왼쪽 스캔 버튼"></button><button class="side r" data-k="SCAN" tabindex="-1" aria-label="오른쪽 스캔 버튼"></button>
+      <div class="kp-scr"><div id="pd"></div></div><div class="kp-pad" style="grid-template-areas:${areas}" role="group" aria-label="하드웨어 키패드">${keys}</div>`;
+  }
+  function renderKp() {
+    const [w, h, dens] = DEV[T.type].res[T.res], dw = Math.round(w / dens), dh = Math.round(h / dens), cfg = `${T.type}|${T.res}`;   // 키패드 단말은 세로 전용
+    if (dev.dataset.cfg !== cfg) { dev.className = `dev kp ${T.type}`; dev.innerHTML = kpShell(); dev.dataset.cfg = cfg; kpGeom(); }
+    const kk = `${S.s}|${S.doc}|${S.loc}`;
+    if (T.kk !== kk) { T.kk = kk; T.kc = S.s === 'count' && S.loc ? Math.max(0, itemsAt(S.loc).findIndex((x) => S.cnt[x.bc] == null)) : 0; }
+    if (T.sheet && T.sheet.kind === 'cnt' && S.loc) T.kc = Math.max(0, itemsAt(S.loc).findIndex((x) => x.bc === T.sheet.ref));
+    const p = pd(), L = S.last, [a, b] = kMain(), title = S.s === 'in' || S.s === 'out' ? `${S.s === 'in' ? '입고' : '출고'} ${S.doc}` : KTITLE[S.s];
+    p.className = `kp${dw <= 240 ? ' xs' : ' lg'}`; p.style.width = `${dw}px`; p.style.height = `${dh}px`;
+    if (T.fx === 'bad') { void p.offsetWidth; p.classList.add('shake'); }
+    p.innerHTML = `<div class="kst"><b>${esc(title)}</b><span>${now()}</span>${I('battery')}</div>
+      <div class="ksl ${L ? L.k : 'idle'}" role="status" aria-live="assertive">${I(!L ? 'qr' : L.k === 'ok' ? 'check_circle-fill' : L.k === 'bad' ? 'error-fill' : 'warning')}<div class="m">${L ? esc(L.t) : '스캔 대기 중'}${L && L.s ? `<small>${esc(L.s)}</small>` : ''}</div></div>
+      <div class="km">${a}${b || ''}</div>
+      <div class="ksk">${kSoft().map((f, i) => `<button data-k="F${i + 1}" tabindex="-1"${f ? '' : ' disabled'}><i>F${i + 1}</i>${f ? esc(f[0]) : ''}</button>`).join('')}</div>
+      ${T.fx ? `<div class="flash" style="--fc:var(--${T.fx === 'ok' ? 'ok' : T.fx === 'bad' ? 'bad' : 'warn'})"></div>` : ''}
+      ${T.sheet && T.sheet.kind === 'confirm' ? `<div class="kcf" role="alertdialog" aria-modal="true"><div><b>${I('warning')}${esc(T.sheet.t)}</b><p>${esc(T.sheet.s)}</p><p class="khint">ESC · F1 계속 작업 · ENT · F4 ${esc(T.sheet.ok)}</p></div></div>` : ''}
+      ${T.toast ? `<div class="ptoast" role="status">${I('check_circle-fill')}<span>${esc(T.toast)}</span></div>` : ''}`;
+    const led = dev.querySelector('.kp-top .led'); if (led) led.className = `led${T.fx === 'ok' ? ' ok' : T.fx === 'bad' ? ' bad' : ''}`;
+    const r = p.querySelector('.kr.on[data-ki]'), box = r && r.closest('.km');
+    if (box && r.offsetTop + r.offsetHeight > box.clientHeight) box.scrollTop = r.offsetTop + r.offsetHeight - box.clientHeight + 6;
+    strip(`${w}×${h}px · 화면 ${dw}×${dh} (밀도 ${dens})`); fit();
+  }
+
+  document.addEventListener('change', (e) => { const s = e.target.closest('[data-pm]'); if (s) onSet(s.dataset.pm, s.value); });
   document.addEventListener('click', (e) => {
-    const r = e.target.closest('[data-sim]');
-    if (r) { e.preventDefault(); T.sim = r.dataset.sim; render(); return; }
+    if (e.target.closest('#pdMore')) { popOpen(document.getElementById('pdPop').hidden); return; }
+    if (!e.target.closest('#pdPop')) popOpen(false);
+    const pv = e.target.closest('[data-pda]');
+    if (pv) { e.preventDefault(); pv.blur(); T[pv.dataset.pda] = pv.dataset.v; view(); return; }
+    const hk = e.target.closest('[data-k]');
+    if (hk) { if (!hk.disabled) kKey(hk.dataset.k); return; }
+    const ki = e.target.closest('[data-ki]');
+    if (ki) { if (T.sheet && T.sheet.kind !== 'confirm') T.sheet = null; kAct(+ki.dataset.ki); return; }   // 터치로 목록을 눌러도 키패드 ENT와 같은 동작
     const el = e.target.closest('[data-a]'); if (!el || el.disabled) return; if (H[el.dataset.a]) H[el.dataset.a](el.dataset.v, el);
   });
+  document.addEventListener('mousedown', (e) => { if (e.target.closest('[data-k], [data-ki]')) e.preventDefault(); });
+  const KMAP = { Enter: 'ENT', Backspace: 'BS', Escape: 'ESC', Delete: 'CLR', ArrowUp: 'UP', ArrowDown: 'DN', ArrowLeft: 'LT', ArrowRight: 'RT', F1: 'F1', F2: 'F2', F3: 'F3', F4: 'F4', F8: 'SCAN', Home: 'HM' };
   document.addEventListener('keydown', (e) => {
+    const pop = document.getElementById('pdPop');
+    if (pop && !pop.hidden) { if (e.key === 'Escape') { e.preventDefault(); popOpen(false); } return; }   // 메뉴가 열려 있으면 단말 키로 보내지 않는다
+    if (T.type !== 'touch') {
+      if (e.ctrlKey || e.altKey || e.metaKey || ['SELECT', 'INPUT', 'TEXTAREA'].includes(e.target.tagName)) return;
+      const k = /^\d$/.test(e.key) ? e.key : e.key === ' ' ? 'SCAN' : KMAP[e.key];
+      if (k) { e.preventDefault(); kKey(k); }
+      return;
+    }
     if (e.key === 'F8' || (e.key === ' ' && !T.sheet && e.target === document.body)) { e.preventDefault(); H.scan(); return; }
     if (T.sheet && T.sheet.kind !== 'confirm') { if (/^\d$/.test(e.key)) (T.sheet.kind === 'mi' ? H.mn : H.qn)(e.key); else if (e.key === 'Backspace') (T.sheet.kind === 'mi' ? H.mb : H.qb)(); else if (e.key === 'Enter') (T.sheet.kind === 'mi' ? H.mok : H.qok)(); }
     if (e.key === 'Escape') H.back();
