@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>About — DevPack Experience</title>
+<meta name="description" content="DevPack Experience 제작 배경 · 구현 범위 · 검증 범위 · 라이선스 및 면책">
+<link rel="stylesheet" href="assets/dp-tokens.css">
+<link rel="stylesheet" href="assets/site.css">
+<style>
+  .doc { max-width: 860px; }
+  .doc .box + .box { margin-top: 14px; }
+  .doc ul { margin-top: 10px; padding-left: 20px; display: grid; gap: 6px; color: #3b4148; }
+  .doc ul li::marker { color: #9aa1a9; }
+  .prods { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 18px; }
+  .prod { display: flex; flex-direction: column; scroll-margin-top: 76px; }
+  .prod:target { box-shadow: 0 0 0 2px #256ef4; }
+  .prod .nm { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+  .prod .nm b { font-size: 19px; letter-spacing: -.02em; }
+  .prod .nm span { color: #6b737c; font-weight: 600; font-size: 14px; }
+  .prod .stt { margin-top: 4px; font-size: 13px; font-weight: 700; color: #5a626b; }
+  .prod .stt.new { color: #8a5c00; }
+  .prod > p { margin-top: 8px; color: #4d545c; font-size: 14.5px; }
+  .prod .go { margin-top: auto; padding-top: 14px; font-weight: 700; font-size: 14px; color: #0b50d0; }
+  .prod .go:hover { text-decoration: underline; }
+  .grp-l { grid-column: 1 / -1; margin-top: 6px; font-size: 13px; font-weight: 800; letter-spacing: .04em; color: #8a949e; }
+  .repo { display: inline-flex; align-items: center; gap: 8px; margin-top: 10px; font-weight: 700; color: #0b50d0; word-break: break-all; }
+  .repo:hover { text-decoration: underline; }
+  @media (max-width: 760px) { .prods { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body class="site">
+<header class="hd"><div class="w hd-in">
+  <a class="brand" href="index.html"><i aria-hidden="true">D</i><span>DevPack Experience</span></a>
+  <nav class="gnav" aria-label="메뉴"><a href="index.html">Experience</a><a href="design-system.html">Design System</a><a href="about.html" aria-current="page">About</a></nav>
+</div></header>
+
+<section class="w intro">
+  <p class="eyebrow">About</p>
+  <h1>DevPack Experience에 대하여</h1>
+  <p>엔터프라이즈 디자인 시스템 설계 경험을 바탕으로 만든 개인 포트폴리오용 인터랙티브 쇼케이스입니다. 회사 공식 서비스가 아니며, 모든 데이터는 가상입니다.</p>
+  <nav class="subnav" aria-label="이 페이지"><a href="#background">제작 배경</a><a href="#practice">기존 실무 설계 경험</a><a href="#prototype">신규 프로토타입</a><a href="#products">구현 범위</a><a href="#verify">검증 범위</a><a href="#unverified">실제 기기 미검증</a><a href="#repo">GitHub</a><a href="#license">라이선스 · 면책</a></nav>
+</section>
+
+<main class="w">
+  <section class="sec doc" id="background" aria-labelledby="h-bg">
+    <h2 id="h-bg">제작 배경</h2>
+    <div class="box" style="margin-top:14px">
+      <p style="margin-top:0">업무 시스템은 사무실 PC에서 시작해 휴대폰, 태블릿, 현장 단말, 무인 키오스크로 넓어집니다. 제품마다 따로 디자인하면 색 · 모서리 · 아이콘 · 컴포넌트가 조금씩 달라지고, 하나를 바꿀 때마다 여러 곳을 고쳐야 합니다.</p>
+      <p>DevPack Experience는 <b>하나의 토큰과 컴포넌트</b>가 여섯 제품으로 어떻게 확장되는지를 직접 조작해 보도록 만든 쇼케이스입니다. 두 가지 디자인 스타일(A KRDS Angular · B Apple Rounded)과 두 가지 테마(White · Black)를 모든 제품에 같은 방식으로 적용했습니다.</p>
+    </div>
+  </section>
+
+  <section class="sec doc" id="practice" aria-labelledby="h-pr">
+    <h2 id="h-pr">기존 실무 설계 경험</h2>
+    <div class="box" style="margin-top:14px">
+      <h3>PC / MDI · PC / SDI · Mobile · Tablet</h3>
+      <p>실무에서 다룬 엔터프라이즈 업무 시스템(DevPack)의 메뉴 구성과 화면 유형을 참고해, 디자인 검토용 HTML로 다시 만들었습니다. 실제 납품 화면이나 Nexacro 구현 결과가 아닙니다.</p>
+      <ul>
+        <li>PC는 대표 업무 6종(직원관리 · 공통코드 · 메시지 팝업 · 조건 + 리스트 · 조건 + 리스트 + 탭 · 디자인 가이드)과 대시보드를 동작하게 만들었고, 그 밖의 메뉴는 구조만 보여 줍니다.</li>
+        <li>Mobile · Tablet은 대시보드 · 조회 조건 · 목록 · 상세 · 입력 팝업을 여러 화면 크기와 세로 · 가로 방향에서 보여 줍니다.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="sec doc" id="prototype" aria-labelledby="h-pt">
+    <h2 id="h-pt">신규 프로토타입</h2>
+    <div class="box" style="margin-top:14px">
+      <h3>PDA · Kiosk — 신규 설계 프로토타입 · 납품 실적 아님</h3>
+      <p>공통 디자인 시스템이 현장 단말과 무인 단말로도 확장되는지 보기 위해 새로 설계한 프로토타입입니다. 실제로 납품하거나 운영한 제품이 아니며, 실제 스캐너 · 프린터 · 결제 단말과 연동하지 않습니다.</p>
+      <ul>
+        <li>바코드 스캔은 시뮬레이션입니다. 화면의 SCAN 버튼, 키보드 F8 또는 스페이스로 스캔합니다.</li>
+        <li>해상도 프리셋은 화면 크기 시연용이며 특정 제조사 기기가 아닙니다.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="sec" id="products" aria-labelledby="h-pd">
+    <h2 id="h-pd">제품별 구현 범위</h2>
+    <p>각 체험 화면 위쪽 막대에서 제품 · 디자인 · 테마 · 해상도 · 업무를 바꿀 수 있고, 디자인 · 테마를 바꿔도 화면과 입력 상태가 남습니다.</p>
+    <div class="prods">
+      <div class="grp-l">DESKTOP</div>
+      <article class="box prod" id="p-mdi">
+        <div class="nm"><b>PC / MDI</b><span>여러 업무를 탭으로</span></div><div class="stt">대표 업무 구현</div>
+        <p>상단 대메뉴 · 메뉴 트리 · 업무 탭(최대 10개). 여러 화면을 동시에 열어 두고 오가도 조회 조건과 입력이 탭마다 그대로 남습니다.</p>
+        <div class="chips"><span>다중 업무 탭</span><span>탭별 상태 유지</span><span>조건 · 그리드 · 상세</span><span>1280 · 1440 · 1920</span></div>
+        <a class="go" data-href="pc.html?m=mdi" href="pc.html?m=mdi">PC / MDI 체험하기 →</a>
+      </article>
+      <article class="box prod" id="p-sdi">
+        <div class="nm"><b>PC / SDI</b><span>한 화면씩, 웹처럼</span></div><div class="stt">대표 업무 구현</div>
+        <p>상단 메뉴 · 전체 메뉴(메가메뉴) · 지역 메뉴. 한 번에 한 업무를 페이지로 보고, 화면마다 주소가 있어 뒤로 · 앞으로 이동합니다.</p>
+        <div class="chips"><span>단일 업무 페이지</span><span>메가메뉴</span><span>화면별 주소</span><span>1280 · 1440 · 1920</span></div>
+        <a class="go" data-href="pc.html?m=sdi" href="pc.html?m=sdi">PC / SDI 체험하기 →</a>
+      </article>
+      <div class="grp-l">HANDHELD</div>
+      <article class="box prod" id="p-mobile">
+        <div class="nm"><b>Mobile</b><span>업무 앱</span></div><div class="stt">디자인 검토용 재구성</div>
+        <p>대시보드 · 조회 조건 · 목록 · 상세 · 입력 팝업을 휴대폰 화면 6종과 세로 · 가로 방향에서 확인합니다. 실제 DevPack Mobile 메뉴 구성을 따랐습니다.</p>
+        <div class="chips"><span>휴대폰 6종</span><span>세로 · 가로</span><span>템플릿 01–07</span><span>바텀시트 · 토스트</span></div>
+        <a class="go" data-href="experience.html?device=mobile" href="experience.html?device=mobile">Mobile 체험하기 →</a>
+      </article>
+      <article class="box prod" id="p-pda">
+        <div class="nm"><b>PDA</b><span>현장 물류 단말</span></div><div class="stt new">신규 설계 프로토타입 · 납품 실적 아님</div>
+        <p>물리 SCAN 버튼으로 연속 스캔하고 수량을 입력합니다. 입고 검수 · 위치 순 피킹 · 블라인드 재고 조사에서 성공 · 오류를 색 · 문구 · 소리로 구분하고, 작업 상태는 새로고침 후에도 남습니다.</p>
+        <div class="chips"><span>바코드 스캔 시연</span><span>숫자 키패드</span><span>작업 상태 유지</span><span>360 · 480 · 720px</span></div>
+        <a class="go" data-href="pda.html" href="pda.html">PDA 체험하기 →</a>
+      </article>
+      <div class="grp-l">TOUCH</div>
+      <article class="box prod" id="p-tablet">
+        <div class="nm"><b>Tablet</b><span>넓은 업무 화면</span></div><div class="stt">디자인 검토용 재구성</div>
+        <p>태블릿 8종 화면 크기와 세로 · 가로. 왼쪽 메뉴를 펼치고 접으며 조회 조건 · 표 · 입력 팝업이 넓은 화면에서 어떻게 놓이는지 봅니다.</p>
+        <div class="chips"><span>태블릿 8종</span><span>메뉴 펼침 · 접힘</span><span>목록 + 상세 나란히</span><span>세로 · 가로</span></div>
+        <a class="go" data-href="experience.html?device=tablet" href="experience.html?device=tablet">Tablet 체험하기 →</a>
+      </article>
+      <article class="box prod" id="p-kiosk">
+        <div class="nm"><b>Kiosk</b><span>무인 셀프서비스</span></div><div class="stt new">신규 설계 프로토타입 · 납품 실적 아님</div>
+        <p>방문 접수 · 예약 확인 · 증명서 발급 · 신청 내역을 단계별로 처리합니다. 화면 키패드와 한글 자판, 큰 글씨 · 고대비 · 낮은 화면 모드가 있고, 미사용 시 입력한 개인정보를 지우고 처음으로 돌아갑니다.</p>
+        <div class="chips"><span>단계 표시</span><span>화면 키패드 · 한글 자판</span><span>접근성 모드</span><span>세로 · 가로 · 소형</span></div>
+        <a class="go" data-href="kiosk.html" href="kiosk.html">Kiosk 체험하기 →</a>
+      </article>
+    </div>
+  </section>
+
+  <section class="sec doc" id="verify" aria-labelledby="h-vf">
+    <h2 id="h-vf">검증 범위</h2>
+    <div class="box" style="margin-top:14px">
+      <p style="margin-top:0">headless Chromium 브라우저 자동 시험으로 확인했습니다. 공개 주소(GitHub Pages)에서도 같은 시험을 돌렸습니다.</p>
+      <ul>
+        <li>PC / MDI · SDI: 탭 열기와 입력 유지, 저장 · 필수 입력 오류, 팝업, 정렬 · 페이지 이동, 메가메뉴, 화면별 주소</li>
+        <li>Kiosk: 한글 입력, 단계 진행, 예약 확인 오류와 정상, 취소 확인, 증명서 발급, 미사용 시 개인정보 삭제 후 처음으로 복귀</li>
+        <li>PDA: 연속 스캔, 미등록 · 초과 · 다른 상품 오류, 수량 입력, 부분 입고, 피킹 다음 위치, 재고 차이, 새로고침 후 상태 유지</li>
+        <li>모든 제품: A/B · White/Black 전환 시 입력 상태 유지, 해상도 전환, 콘솔 오류 · 404 없음</li>
+        <li>모바일 브라우저 조건(390×844, 터치 에뮬레이션)에서 열림</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="sec doc" id="unverified" aria-labelledby="h-uv">
+    <h2 id="h-uv">실제 기기 미검증 사항</h2>
+    <div class="box" style="margin-top:14px">
+      <ul style="margin-top:0">
+        <li>실제 키오스크 · PDA 단말, 실제 바코드 스캐너 입력</li>
+        <li>실제 휴대폰 · 태블릿 브라우저 (에뮬레이션만 확인)</li>
+        <li>스크린 리더 낭독</li>
+        <li>소리 · 진동은 브라우저 정책상 화면을 한 번 누른 뒤에만 동작합니다.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="sec doc" id="repo" aria-labelledby="h-rp">
+    <h2 id="h-rp">GitHub 저장소</h2>
+    <div class="box" style="margin-top:14px">
+      <p style="margin-top:0">공개용 정적 파일만 담은 저장소입니다. 서버 · 빌드 도구 없이 동작하고, 외부 CDN · API를 쓰지 않습니다.</p>
+      <a class="repo" href="https://github.com/yonghyeoncho-dev/devpack-experience" target="_blank" rel="noopener">github.com/yonghyeoncho-dev/devpack-experience ↗</a>
+    </div>
+  </section>
+
+  <section class="sec doc" id="license" aria-labelledby="h-lc">
+    <h2 id="h-lc">라이선스 및 면책</h2>
+    <div class="box" style="margin-top:14px">
+      <h3>사용한 외부 자산</h3>
+      <ul>
+        <li>Material Symbols (Outlined) — A 스타일 아이콘, Apache License 2.0 (<a href="assets/vendor/LICENSE-material-symbols.txt">라이선스</a>)</li>
+        <li>Phosphor Icons — B 스타일 아이콘, MIT License (<a href="assets/vendor/LICENSE-phosphor.txt">라이선스</a>)</li>
+        <li>서체 파일은 포함하지 않습니다. 보는 기기에 설치된 Pretendard(없으면 시스템 서체)를 씁니다.</li>
+      </ul>
+    </div>
+    <div class="box">
+      <h3>면책</h3>
+      <ul>
+        <li>개인 포트폴리오용 인터랙티브 쇼케이스이며 회사 공식 서비스가 아닙니다.</li>
+        <li>화면의 회사 · 사람 · 상품 · 금액 · 바코드는 모두 시연용 가상 데이터입니다.</li>
+        <li>브라우저에서만 동작하며 실제 서버 · DB · 하드웨어와 연동하지 않습니다.</li>
+        <li>PDA · Kiosk는 신규 설계 프로토타입이며 납품 실적이 아닙니다.</li>
+        <li>KRDS는 색 · 간격의 기반으로 참고했으며, KRDS 준수를 인증받은 결과물이 아닙니다.</li>
+      </ul>
+    </div>
+  </section>
+</main>
+
+<footer class="foot"><div class="w">
+  <span>개인 포트폴리오용 인터랙티브 쇼케이스입니다. 모든 데이터는 가상이며 회사 공식 서비스가 아닙니다.</span>
+  <nav aria-label="더 보기"><a href="index.html">Experience</a><a href="design-system.html">Design System</a></nav>
+</div></footer>
+
+<script src="assets/site.js"></script>
+</body>
+</html>

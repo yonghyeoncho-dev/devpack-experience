@@ -155,3 +155,4 @@ html[data-t="black"] #kd.hc { --tx: #ffffff; --tx2: #e3e6eb; --tx3: #c2c7d0; --l
 #kd.r-l .tiles.grow .tile { min-height: 8.4em; }
 #kd.r-l .km.two > .col:last-child:has(> .tiles.grow) { justify-content: center; }
 html.no-sc body { background: transparent; }
+html.no-sc { color-scheme: light; }

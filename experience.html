@@ -123,7 +123,7 @@
   <div class="pick right" id="pickDev" role="group" aria-label="기기">
     <button type="button" data-dev="mobile"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="3" width="10" height="18" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M11 18h2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>Mobile</button>
     <button type="button" data-dev="tablet"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M11 18h2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>Tablet</button>
-    <a href="pc.html?m=mdi" data-x>PC / MDI</a><a href="pc.html?m=sdi" data-x>PC / SDI</a><a href="pda.html" data-x>PDA</a><a href="kiosk.html" data-x>Kiosk</a>
+    <a href="pc.html?m=mdi" data-x>PC / MDI</a><a href="pc.html?m=sdi" data-x>PC / SDI</a><a href="pda.html" data-x>PDA</a><a href="kiosk.html" data-x>Kiosk</a><a href="about.html#p-mobile" id="aboutX" title="제품 설명 · 구현 범위">ⓘ 설명</a>
   </div>
 </header>
 <div class="tools" role="toolbar" aria-label="화면 크기">
@@ -231,6 +231,7 @@
     html.classList.toggle('tab', tab());
     html.classList.toggle('nopanel', !st.panel);
     document.querySelectorAll('#pickDev button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.dev === st.dev));
+    document.getElementById('aboutX').href = 'about.html#p-' + st.dev;
     document.querySelectorAll('#zoomPick button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.zoom === st.zoom));
     document.getElementById('preset').innerHTML = PRESETS[st.dev].map(([n, pw, ph]) => `<option value="${pw}x${ph}"${pw === w && ph === h ? ' selected' : ''}>${n} · ${pw} × ${ph}</option>`).join('')
       + (PRESETS[st.dev].some(([, pw, ph]) => pw === w && ph === h) ? '' : `<option selected value="${w}x${h}">${p ? p[0] + ' (회전)' : '사용자 지정'} · ${w} × ${h}</option>`);

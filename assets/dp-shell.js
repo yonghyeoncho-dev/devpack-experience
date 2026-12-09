@@ -36,6 +36,7 @@
     const sc = document.getElementById('sc'); if (!sc) return;
     sc.innerHTML = `<a class="sc-back" href="${href('index.html')}" title="DevPack Experience 메인">${I('back')}<span>DevPack Experience</span></a>
       <label class="sc-sel"><span>제품</span><select data-sc="prod" aria-label="제품">${GROUPS.map(([g, ps]) => `<optgroup label="${g}">${ps.map(([k, n]) => `<option value="${k}"${k === o.prod ? ' selected' : ''}>${n}</option>`).join('')}</optgroup>`).join('')}</select></label>
+      <a class="sc-info" href="about.html#p-${o.prod}" title="제품 설명 · 구현 범위" aria-label="제품 설명 · 구현 범위">${I('info')}</a>
       ${seg('d', '디자인 스타일', [['a', 'A · KRDS'], ['b', 'B · Rounded']], st.d)}${seg('t', '테마', [['white', 'White'], ['black', 'Black']], st.t)}
       ${o.res ? sel('res', '해상도', o.res, o.resCur) : ''}${o.tpl ? sel('tpl', '업무', o.tpl, o.tplCur) : ''}${o.extra || ''}
       ${o.badge ? `<span class="sc-badge">${esc(o.badge)}</span>` : ''}<span class="sc-note">${esc(o.note || '')}</span>`;

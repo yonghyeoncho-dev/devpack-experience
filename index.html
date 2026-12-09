@@ -4,319 +4,134 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>DevPack Experience — One System. Six Experiences.</title>
-<meta name="description" content="DevPack 멀티 디바이스 디자인 시스템 쇼케이스 — 3개 사용 환경 · 6개 제품 · 2개 디자인 스타일 · 2개 테마 (가상 데이터)">
+<meta name="description" content="DevPack 멀티 디바이스 디자인 시스템 쇼케이스 — 6개 업무 제품을 A/B 디자인 · White/Black 테마로 체험 (개인 포트폴리오 · 가상 데이터)">
 <link rel="stylesheet" href="assets/dp-tokens.css">
+<link rel="stylesheet" href="assets/site.css">
 <style>
-  @font-face { font-family: 'PretendardLocal'; src: local('Pretendard Regular'), local('Pretendard-Regular'); font-weight: 400; }
-  @font-face { font-family: 'PretendardLocal'; src: local('Pretendard SemiBold'), local('Pretendard-SemiBold'); font-weight: 600; }
-  @font-face { font-family: 'PretendardLocal'; src: local('Pretendard Bold'), local('Pretendard-Bold'); font-weight: 700; }
-  /* 메인 자체는 제품이 아니라 소개 페이지 — 중립 색으로 두고, 제품 미리보기 · 견본만 공통 토큰을 쓴다 */
-  body { font: 15px/1.55 Pretendard, 'PretendardLocal', 'Malgun Gothic', sans-serif; color: #16181b; background: #f3f4f6; word-break: keep-all; }
-  .w { max-width: 1160px; margin: 0 auto; padding: 0 32px; }
-  .top { display: flex; align-items: center; justify-content: space-between; padding-top: 22px; padding-bottom: 22px; }
-  .brand { display: inline-flex; align-items: center; gap: 10px; font-weight: 800; font-size: 18px; letter-spacing: -.01em; }
-  .brand i { width: 28px; height: 28px; display: inline-grid; place-items: center; background: #1e2124; color: #fff; font-style: normal; font-size: 15px; border-radius: 6px; }
-  .quiet { font-size: 14px; color: #6b737c; }
-  .quiet:hover { color: #16181b; text-decoration: underline; }
-
-  .hero { padding-top: 40px; padding-bottom: 8px; }
-  .eyebrow { font-size: 14px; font-weight: 700; color: #256ef4; letter-spacing: .02em; }
-  .hero h1 { margin-top: 10px; font-size: 52px; line-height: 1.12; letter-spacing: -.04em; font-weight: 800; }
-  .hero p { margin-top: 16px; max-width: 700px; font-size: 18px; line-height: 1.6; color: #4d545c; }
-  .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-top: 28px; }
-  .stats div { background: #fff; border-radius: 12px; padding: 16px 18px; box-shadow: 0 0 0 1px rgba(15, 23, 42, .06); }
-  .stats b { display: block; font-size: 30px; font-weight: 800; letter-spacing: -.03em; }
-  .stats span { font-size: 13.5px; color: #5a626b; font-weight: 600; }
-
-  /* 미리보기 스타일 · 테마 (모든 제품 미리보기와 체험 링크에 같이 적용) */
-  .ctl { position: sticky; top: 0; z-index: 10; background: rgba(243, 244, 246, .92); backdrop-filter: saturate(1.4) blur(10px); border-bottom: 1px solid rgba(15, 23, 42, .06); margin-top: 32px; }
-  .ctl .w { display: flex; align-items: center; gap: 12px; height: 60px; }
-  .ctl .lb { font-size: 13.5px; font-weight: 700; color: #5a626b; }
-  .seg { display: inline-flex; padding: 3px; gap: 2px; border-radius: 9px; background: #e4e7eb; }
-  .seg button { height: 32px; padding: 0 14px; border-radius: 7px; font-size: 13.5px; font-weight: 700; color: #4d545c; }
-  .seg button[aria-pressed="true"] { background: #fff; color: #16181b; box-shadow: 0 1px 2px rgba(0, 0, 0, .1); }
-  .ctl .jump { margin-left: auto; display: flex; gap: 16px; font-size: 14px; font-weight: 600; color: #4d545c; }
-  .ctl .jump a:hover { color: #16181b; }
-
-  /* 사용 환경 3그룹 × 제품 2개 */
-  .grp { padding-top: 44px; scroll-margin-top: 60px; }
-  .grp-h { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; }
-  .grp-h h2 { font-size: 28px; letter-spacing: -.03em; }
-  .grp-h p { color: #4d545c; font-size: 16px; }
-  .pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; margin-top: 18px; }
+  /* 메인: 제품 미리보기 중심. 카드는 미리보기 + 이름 · 한 줄 설명 + 화살표만 둔다 */
+  .grp { padding-top: 36px; scroll-margin-top: 72px; }
+  .grp-h { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+  .grp-h h2 { font-size: 22px; letter-spacing: -.025em; }
+  .grp-h span { color: #6b737c; font-size: 14.5px; font-weight: 600; }
+  .pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; margin-top: 14px; }
   .pd { display: flex; flex-direction: column; background: #fff; border-radius: 14px; overflow: hidden; box-shadow: 0 0 0 1px rgba(15, 23, 42, .06), 0 1px 2px rgba(16, 24, 40, .05); transition: transform .2s ease, box-shadow .2s ease; }
-  .pd:hover { transform: translateY(-4px); box-shadow: 0 0 0 1px rgba(15, 23, 42, .06), 0 18px 40px rgba(16, 24, 40, .12); }
+  .pd:hover { transform: translateY(-3px); box-shadow: 0 0 0 1px rgba(15, 23, 42, .06), 0 16px 36px rgba(16, 24, 40, .12); }
   .pd:focus-visible { outline: 3px solid #256ef4; outline-offset: 4px; }
-  .pv { position: relative; height: 320px; overflow: hidden; display: flex; align-items: center; justify-content: center; gap: 18px; background: linear-gradient(160deg, #1b2130, #283143); }
-  .pv .tag { position: absolute; left: 12px; top: 12px; z-index: 5; padding: 4px 9px; border-radius: 6px; background: rgba(14, 18, 27, .88); box-shadow: 0 0 0 1px rgba(255, 255, 255, .08); font-size: 12px; font-weight: 700; letter-spacing: .04em; color: #b9cdf2; }
-  .fr { flex: none; overflow: hidden; position: relative; }
+  /* 미리보기: 여섯 장 모두 같은 높이 · 같은 배율(zoom .8), 기기 아래쪽이 카드 경계에 닿는다 */
+  .pv { position: relative; height: 256px; overflow: hidden; display: flex; align-items: center; justify-content: center; gap: 16px; background: linear-gradient(160deg, #1b2130, #283143); }
+  .pv > .fr { zoom: .8; }
+  .fr { flex: none; overflow: hidden; position: relative; margin-top: 20px; }
   .fr iframe { border: 0; transform-origin: 0 0; pointer-events: none; display: block; }
-  .mon { width: 480px; height: 300px; border-radius: 10px; box-shadow: 0 20px 48px rgba(0, 0, 0, .35), 0 0 0 1px rgba(255, 255, 255, .08); background: #fff; margin-top: 20px; }
+  .mon { width: 480px; height: 300px; border-radius: 10px; box-shadow: 0 20px 48px rgba(0, 0, 0, .35), 0 0 0 1px rgba(255, 255, 255, .08); background: #fff; }
   .mon iframe { width: 1440px; height: 900px; transform: scale(.3333); }
-  .ph { width: 146px; height: 300px; padding: 6px; background: #0f1012; border-radius: 26px; box-shadow: 0 18px 40px rgba(0, 0, 0, .35), inset 0 0 0 1px #2a2c30; margin-top: 20px; }
+  .ph { width: 146px; height: 300px; padding: 6px; background: #0f1012; border-radius: 26px; box-shadow: 0 18px 40px rgba(0, 0, 0, .35), inset 0 0 0 1px #2a2c30; }
   .ph > div { width: 134px; height: 288px; border-radius: 20px; overflow: hidden; background: #fff; }
   .ph iframe { width: 390px; height: 838px; transform: scale(.3436); }
-  .tb { width: 430px; height: 300px; padding: 9px; background: #121316; border-radius: 22px; box-shadow: 0 20px 44px rgba(0, 0, 0, .35), inset 0 0 0 1px #2a2c30; margin-top: 20px; }
+  .tb { width: 430px; height: 300px; padding: 9px; background: #121316; border-radius: 22px; box-shadow: 0 20px 44px rgba(0, 0, 0, .35), inset 0 0 0 1px #2a2c30; }
   .tb > div { width: 412px; height: 282px; border-radius: 13px; overflow: hidden; background: #fff; }
   .tb iframe { width: 1024px; height: 701px; transform: scale(.4023); }
-  .self { width: 210px; height: 300px; margin-top: 20px; }            /* 자체 단말 틀을 그리는 페이지(PDA · Kiosk)를 그대로 축소 */
+  .self { width: 210px; height: 300px; }            /* 자체 단말 틀을 그리는 페이지(PDA · Kiosk)를 그대로 축소 */
   .self iframe { width: 700px; height: 1000px; transform: scale(.3); }
   .self.l { width: 300px; height: 210px; }
   .self.l iframe { width: 1000px; height: 700px; }
-  .info { flex: 1; padding: 22px 26px 26px; display: flex; flex-direction: column; gap: 10px; }
-  .name { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-  .name b { font-size: 24px; letter-spacing: -.02em; }
-  .name span { font-size: 14.5px; font-weight: 600; color: #6b737c; }
-  .st { margin-left: auto; font-style: normal; font-size: 12px; font-weight: 800; padding: 4px 9px; border-radius: 6px; white-space: nowrap; }
-  .st.done { background: #eaf6ec; color: #1d7531; }
-  .st.new { background: #fff5db; color: #8a5c00; }
-  .info p { color: #4d545c; min-height: 72px; }
-  .traits { display: flex; flex-wrap: wrap; gap: 6px; }
-  .traits span { font-size: 12.5px; font-weight: 600; padding: 4px 10px; color: #3b4148; background: #f1f3f5; border-radius: 6px; }
-  .cta { margin-top: auto; padding-top: 8px; }
-  .cta span { display: inline-flex; align-items: center; gap: 8px; min-height: 46px; padding: 0 20px; font-size: 15px; font-weight: 700; color: #fff; background: #1e2124; border-radius: 8px; }
-  .cta svg { width: 18px; height: 18px; transition: transform .2s; }
-  .pd:hover .cta svg { transform: translateX(3px); }
-
-  /* 공통 디자인 시스템 */
-  .sys { padding-top: 64px; }
-  .sys > h2 { font-size: 32px; letter-spacing: -.035em; }
-  .sys > p { margin-top: 8px; color: #4d545c; font-size: 16px; max-width: 760px; }
-  .styles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; margin-top: 22px; }
-  .sty { background: #fff; border-radius: 14px; overflow: hidden; box-shadow: 0 0 0 1px rgba(15, 23, 42, .06); }
-  .sty-h { padding: 22px 26px 6px; }
-  .sty-h b { font-size: 22px; letter-spacing: -.02em; }
-  .sty-h span { margin-left: 8px; color: #6b737c; font-weight: 600; }
-  .sty-h p { margin-top: 6px; color: #4d545c; }
-  .sty .traits { padding: 8px 26px 0; }
-  .spec { display: grid; grid-template-columns: 1fr 1fr; gap: 0; margin-top: 18px; }
-  /* 견본: 요소에 data-d · data-t 를 달면 그 안은 공통 토큰의 해당 조합 값이 된다 (.dp-scope) */
-  .dp-scope { background: var(--bg); color: var(--tx); padding: 18px; display: grid; gap: 12px; font-size: 13px; }
-  .dp-scope .ic { width: 20px; height: 20px; }
-  .sp-bar { display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 12px; background: var(--top); color: var(--top-tx); border-radius: var(--r-c); font-weight: 700; }
-  .sp-bar .ic { color: var(--top-tx2); } .sp-bar .sp { flex: 1; }
-  .sp-card { background: var(--sf); border-radius: var(--r-p); box-shadow: var(--sh); padding: 12px; display: grid; gap: 10px; }
-  .sp-row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
-  .sp-btn { height: 32px; padding: 0 12px; border-radius: var(--r-c); font-weight: 700; display: inline-flex; align-items: center; gap: 6px; background: var(--sf); color: var(--tx); box-shadow: inset 0 0 0 1px var(--lnin); }
-  .sp-btn.p { background: var(--brb); color: var(--on-br); box-shadow: none; }
-  .sp-btn .ic { width: 16px; height: 16px; }
-  .sp-in { height: 32px; border-radius: var(--r-c); border: 1px solid var(--lnin); background: var(--sf); padding: 0 10px; display: flex; align-items: center; color: var(--tx3); flex: 1; min-width: 0; }
-  .sp-chip { height: 22px; padding: 0 8px; border-radius: var(--r-pill); font-size: 11.5px; font-weight: 800; display: inline-flex; align-items: center; }
-  .sp-chip.ok { background: var(--ok-s); color: var(--ok); } .sp-chip.warn { background: var(--warn-s); color: var(--warn); } .sp-chip.bad { background: var(--bad-s); color: var(--bad); } .sp-chip.br { background: var(--br-s); color: var(--br); }
-  .sp-ics { display: flex; gap: 12px; color: var(--br); }
-  .sp-sw { display: flex; gap: 4px; } .sp-sw i { width: 22px; height: 22px; border-radius: var(--r-xs); box-shadow: inset 0 0 0 1px var(--ln); }
-  .sp-lbl { font-size: 11.5px; font-weight: 700; color: var(--tx3); letter-spacing: .02em; }
-
-  .arch { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 24px; margin-top: 24px; }
-  .box { background: #fff; border-radius: 14px; padding: 22px 26px; box-shadow: 0 0 0 1px rgba(15, 23, 42, .06); }
-  .box h3 { font-size: 18px; letter-spacing: -.02em; }
-  .box > p { margin-top: 6px; color: #4d545c; font-size: 14.5px; }
-  .tok { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
-  .tok span { font-size: 13px; font-weight: 700; padding: 6px 11px; border-radius: 6px; background: #eef3fe; color: #0b50d0; }
-  .diff { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 13.5px; }
-  .diff th, .diff td { text-align: left; padding: 9px 8px; border-top: 1px solid #eceef0; vertical-align: top; }
-  .diff th { color: #5a626b; font-weight: 700; font-size: 12.5px; border-top: 0; }
-  .diff td:first-child { font-weight: 700; white-space: nowrap; }
-
-  .note { padding-top: 36px; padding-bottom: 48px; display: grid; gap: 6px; font-size: 13.5px; color: #6b737c; }
-  .note b { color: #3b4148; font-weight: 600; }
-
-  @media (max-width: 960px) {
-    .w { padding: 0 20px; }
-    .hero h1 { font-size: 36px; }
-    .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .pair, .styles, .arch { grid-template-columns: 1fr; }
-    .ctl .jump { display: none; }
-    .ctl .w { height: auto; padding-top: 10px; padding-bottom: 10px; flex-wrap: wrap; }
-  }
+  .cap { display: flex; align-items: center; gap: 12px; padding: 14px 16px 14px 20px; }
+  .cap > div { min-width: 0; display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+  .cap b { font-size: 18px; letter-spacing: -.02em; white-space: nowrap; }
+  .cap span { font-size: 14px; color: #6b737c; }
+  .cap em { font-style: normal; font-size: 12px; font-weight: 700; color: #5a626b; padding: 1px 7px; border-radius: 6px; box-shadow: inset 0 0 0 1px #d6dade; white-space: nowrap; }
+  .go { margin-left: auto; flex: none; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: #f1f3f5; color: #1e2124; transition: background .2s, color .2s; }
+  .go svg { width: 18px; height: 18px; transition: transform .2s; }
+  .pd:hover .go { background: #1e2124; color: #fff; }
+  .pd:hover .go svg { transform: translateX(2px); }
+  @media (max-width: 960px) { .pair { grid-template-columns: 1fr; } }
   @media (max-width: 560px) {
-    .pv { height: 260px; }
-    .pv > .fr, .pv > div:not(.tag) { transform: scale(.8); }
-    .spec { grid-template-columns: 1fr; }
+    .pv { height: 212px; }
+    .pv > .fr { zoom: .66; }
+    .cap { padding: 12px 12px 12px 16px; }
+    .cap b { font-size: 17px; }
   }
 </style>
 </head>
-<body>
-<header class="w top">
-  <a class="brand" href="index.html"><i aria-hidden="true">D</i>DevPack Experience</a>
-</header>
+<body class="site">
+<header class="hd"><div class="w hd-in">
+  <a class="brand" href="index.html"><i aria-hidden="true">D</i><span>DevPack Experience</span></a>
+  <nav class="gnav" aria-label="메뉴"><a href="index.html" aria-current="page">Experience</a><a href="design-system.html">Design System</a><a href="about.html">About</a></nav>
+</div></header>
 
-<section class="w hero">
-  <p class="eyebrow">DevPack Experience · 멀티 디바이스 디자인 시스템</p>
-  <h1>One System.<br>Six Experiences.</h1>
-  <p>하나의 디자인 토큰과 컴포넌트로 사무실 PC부터 현장 PDA, 셀프서비스 Kiosk까지 여섯 가지 제품을 만들었습니다. 같은 가상 데이터로 메뉴를 열고, 조회하고, 입력하고, 스캔해 보세요. 엔터프라이즈 디자인 시스템 설계 경험을 바탕으로 만든 개인 포트폴리오용 웹 쇼케이스이며, 회사 공식 서비스가 아니고 실제 서버나 하드웨어와 연결되지 않습니다.</p>
-  <div class="stats" aria-label="구성">
-    <div><b>3</b><span>사용 환경</span></div><div><b>6</b><span>제품 유형</span></div><div><b>2</b><span>디자인 스타일 · A KRDS · B Rounded</span></div><div><b>2</b><span>컬러 테마 · White · Black</span></div>
+<section class="w intro">
+  <p class="eyebrow">멀티 디바이스 디자인 시스템</p>
+  <h1>One System. Six Experiences.</h1>
+  <p>사무실 PC부터 현장 PDA, 셀프서비스 Kiosk까지. 하나의 디자인 시스템으로 만든 여섯 가지 업무 제품을 골라 바로 체험해 보세요.</p>
+  <div class="pick" role="group" aria-label="디자인과 테마 — 미리보기와 체험 화면에 함께 적용">
+    <div class="pick-g" role="group" aria-label="디자인 스타일">
+      <button type="button" class="opt" data-k="d" data-v="a" aria-pressed="true"><span class="dp-scope mini" data-d="a" data-cur="t" aria-hidden="true"><span>조회</span></span><span><b>A · <span class="long">KRDS </span>Angular</b><small>각진 형태 · 정보 밀도</small></span></button>
+      <button type="button" class="opt" data-k="d" data-v="b" aria-pressed="false"><span class="dp-scope mini" data-d="b" data-cur="t" aria-hidden="true"><span>조회</span></span><span><b>B · <span class="long">Apple </span>Rounded</b><small>둥근 형태 · 여백 중심</small></span></button>
+    </div>
+    <span class="div" aria-hidden="true"></span>
+    <div class="pick-g" role="group" aria-label="테마">
+      <button type="button" class="opt" data-k="t" data-v="white" aria-pressed="true"><span class="sw white" aria-hidden="true"><svg class="ic"><use href="#a-sun"/></svg></span><span><b>White</b><small>밝은 화면</small></span></button>
+      <button type="button" class="opt" data-k="t" data-v="black" aria-pressed="false"><span class="sw black" aria-hidden="true"><svg class="ic"><use href="#a-moon"/></svg></span><span><b>Black</b><small>어두운 화면</small></span></button>
+    </div>
   </div>
 </section>
 
-<div class="ctl" role="region" aria-label="미리보기 설정"><div class="w">
-  <span class="lb">미리보기</span>
-  <div class="seg" role="group" aria-label="디자인 스타일"><button type="button" data-k="d" data-v="a" aria-pressed="true">A · KRDS Angular</button><button type="button" data-k="d" data-v="b" aria-pressed="false">B · Apple Rounded</button></div>
-  <div class="seg" role="group" aria-label="테마"><button type="button" data-k="t" data-v="white" aria-pressed="true">White</button><button type="button" data-k="t" data-v="black" aria-pressed="false">Black</button></div>
-  <nav class="jump" aria-label="바로가기"><a href="#desktop">Desktop</a><a href="#handheld">Handheld</a><a href="#touch">Touch</a><a href="#system">디자인 시스템</a></nav>
-</div></div>
-
 <main>
   <section class="w grp" id="desktop" aria-labelledby="g1">
-    <div class="grp-h"><h2 id="g1">Desktop Experience</h2><p>기업 업무 · 사무 환경 — 넓은 화면, 높은 정보 밀도, 키보드 · 마우스</p></div>
+    <div class="grp-h"><h2 id="g1">Desktop</h2><span>사무 환경 · 키보드와 마우스</span></div>
     <div class="pair">
-      <a class="pd" data-href="pc.html?m=mdi" href="pc.html?m=mdi" aria-label="PC MDI 체험하기">
-        <div class="pv"><span class="tag">PC / MDI</span><div class="fr mon" aria-hidden="true"><iframe data-src="pc.html?m=mdi&sc=0&open=emp,code,msg&s=emp" title="PC MDI 미리보기" tabindex="-1" loading="lazy"></iframe></div></div>
-        <div class="info">
-          <div class="name"><b>PC / MDI</b><span>여러 업무를 탭으로</span><em class="st done">대표 업무 구현</em></div>
-          <p>상단 대메뉴 · 메뉴 트리 · 업무 탭(최대 10개). 여러 화면을 동시에 열어 두고 오가도 조회 조건과 입력이 탭마다 그대로 남습니다.</p>
-          <div class="traits"><span>다중 업무 탭</span><span>탭별 상태 유지</span><span>조건 · 그리드 · 상세</span><span>1280 · 1440 · 1920</span></div>
-          <div class="cta"><span>PC / MDI 체험하기 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13m-5-6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div>
-        </div>
+      <a class="pd" data-href="pc.html?m=mdi" href="pc.html?m=mdi" aria-label="PC / MDI 체험하기">
+        <div class="pv"><div class="fr mon" aria-hidden="true"><iframe data-src="pc.html?m=mdi&sc=0&open=emp,code,msg&s=emp" title="PC MDI 미리보기" tabindex="-1" loading="lazy"></iframe></div></div>
+        <div class="cap"><div><b>PC / MDI</b><span>여러 업무를 탭으로 열어 두고 오가는 업무 시스템</span></div><i class="go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h13m-5-6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></i></div>
       </a>
-      <a class="pd" data-href="pc.html?m=sdi" href="pc.html?m=sdi" aria-label="PC SDI 체험하기">
-        <div class="pv"><span class="tag">PC / SDI</span><div class="fr mon" aria-hidden="true"><iframe data-src="pc.html?m=sdi&sc=0" title="PC SDI 미리보기" tabindex="-1" loading="lazy"></iframe></div></div>
-        <div class="info">
-          <div class="name"><b>PC / SDI</b><span>한 화면씩, 웹처럼</span><em class="st done">대표 업무 구현</em></div>
-          <p>상단 메뉴 · 전체 메뉴(메가메뉴) · 지역 메뉴. 한 번에 한 업무를 페이지로 보고, 화면마다 주소가 있어 뒤로 · 앞으로 이동합니다.</p>
-          <div class="traits"><span>단일 업무 페이지</span><span>메가메뉴</span><span>화면별 주소</span><span>1280 · 1440 · 1920</span></div>
-          <div class="cta"><span>PC / SDI 체험하기 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13m-5-6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div>
-        </div>
+      <a class="pd" data-href="pc.html?m=sdi" href="pc.html?m=sdi" aria-label="PC / SDI 체험하기">
+        <div class="pv"><div class="fr mon" aria-hidden="true"><iframe data-src="pc.html?m=sdi&sc=0" title="PC SDI 미리보기" tabindex="-1" loading="lazy"></iframe></div></div>
+        <div class="cap"><div><b>PC / SDI</b><span>한 화면씩 웹처럼 이동하는 업무 시스템</span></div><i class="go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h13m-5-6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></i></div>
       </a>
     </div>
   </section>
 
   <section class="w grp" id="handheld" aria-labelledby="g2">
-    <div class="grp-h"><h2 id="g2">Handheld Experience</h2><p>이동 업무 · 산업 현장 — 한 손 조작, 짧은 작업 단위, 현장 가독성</p></div>
+    <div class="grp-h"><h2 id="g2">Handheld</h2><span>이동 · 현장 업무 · 한 손 조작</span></div>
     <div class="pair">
       <a class="pd" data-href="experience.html?device=mobile" href="experience.html?device=mobile" aria-label="Mobile 체험하기">
-        <div class="pv"><span class="tag">MOBILE</span>
+        <div class="pv">
           <div class="fr ph" aria-hidden="true"><div><iframe data-src="app.html?s=home&still=1" title="Mobile 홈 미리보기" tabindex="-1" loading="lazy"></iframe></div></div>
           <div class="fr ph" aria-hidden="true"><div><iframe data-src="app.html?s=list&still=1" title="Mobile 목록 미리보기" tabindex="-1" loading="lazy"></iframe></div></div></div>
-        <div class="info">
-          <div class="name"><b>Mobile</b><span>업무 앱</span><em class="st done">v8 완성</em></div>
-          <p>대시보드 · 조회 조건 · 목록 · 상세 · 입력 팝업을 휴대폰 화면 6종과 세로 · 가로 방향에서 확인합니다. 실제 DevPack Mobile 메뉴 구성을 따랐습니다.</p>
-          <div class="traits"><span>휴대폰 6종</span><span>세로 · 가로</span><span>템플릿 01–07</span><span>바텀시트 · 토스트</span></div>
-          <div class="cta"><span>Mobile 체험하기 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13m-5-6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div>
-        </div>
+        <div class="cap"><div><b>Mobile</b><span>휴대폰 업무 앱 · 조회와 승인</span></div><i class="go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h13m-5-6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></i></div>
       </a>
-      <a class="pd" data-href="pda.html" href="pda.html" aria-label="PDA 체험하기">
-        <div class="pv"><span class="tag">PDA</span>
+      <a class="pd" data-href="pda.html" href="pda.html" aria-label="PDA 체험하기 — 신규 설계 프로토타입">
+        <div class="pv">
           <div class="fr self" aria-hidden="true"><iframe data-src="pda.html?fresh&sc=0" title="PDA 작업 현황 미리보기" tabindex="-1" loading="lazy"></iframe></div>
           <div class="fr self" aria-hidden="true"><iframe data-src="pda.html?fresh&sc=0&s=in&doc=IN-1208-01&scan=3" title="PDA 입고 스캔 미리보기" tabindex="-1" loading="lazy"></iframe></div></div>
-        <div class="info">
-          <div class="name"><b>PDA</b><span>현장 물류 단말</span><em class="st new">신규 설계 · 납품 실적 아님</em></div>
-          <p>물리 SCAN 버튼으로 연속 스캔하고 수량을 입력합니다. 입고 검수 · 위치 순 피킹 · 블라인드 재고 조사에서 성공 · 오류를 색 · 문구 · 소리로 구분합니다.</p>
-          <div class="traits"><span>바코드 스캔 시연</span><span>숫자 키패드</span><span>작업 상태 유지</span><span>360 · 480 · 720px</span></div>
-          <div class="cta"><span>PDA 체험하기 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13m-5-6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div>
-        </div>
+        <div class="cap"><div><b>PDA</b><span>바코드 스캔 현장 물류 단말</span><em>신규 설계 프로토타입</em></div><i class="go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h13m-5-6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></i></div>
       </a>
     </div>
   </section>
 
   <section class="w grp" id="touch" aria-labelledby="g3">
-    <div class="grp-h"><h2 id="g3">Touch Experience</h2><p>대형 터치 · 셀프서비스 환경 — 큰 터치 영역, 단계별 흐름, 처음 쓰는 사람</p></div>
+    <div class="grp-h"><h2 id="g3">Touch</h2><span>대형 터치 · 셀프서비스</span></div>
     <div class="pair">
       <a class="pd" data-href="experience.html?device=tablet" href="experience.html?device=tablet" aria-label="Tablet 체험하기">
-        <div class="pv"><span class="tag">TABLET</span><div class="fr tb" aria-hidden="true"><div><iframe data-src="app.html?s=list&still=1" title="Tablet 미리보기" tabindex="-1" loading="lazy"></iframe></div></div></div>
-        <div class="info">
-          <div class="name"><b>Tablet</b><span>넓은 업무 화면</span><em class="st done">v8 완성</em></div>
-          <p>태블릿 8종 화면 크기와 세로 · 가로. 왼쪽 메뉴를 펼치고 접으며 조회 조건 · 표 · 입력 팝업이 넓은 화면에서 어떻게 놓이는지 봅니다.</p>
-          <div class="traits"><span>태블릿 8종</span><span>메뉴 펼침 · 접힘</span><span>목록 + 상세 나란히</span><span>세로 · 가로</span></div>
-          <div class="cta"><span>Tablet 체험하기 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13m-5-6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div>
-        </div>
+        <div class="pv"><div class="fr tb" aria-hidden="true"><div><iframe data-src="app.html?s=list&still=1" title="Tablet 미리보기" tabindex="-1" loading="lazy"></iframe></div></div></div>
+        <div class="cap"><div><b>Tablet</b><span>넓은 화면의 태블릿 업무 앱</span></div><i class="go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h13m-5-6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></i></div>
       </a>
-      <a class="pd" data-href="kiosk.html" href="kiosk.html" aria-label="Kiosk 체험하기">
-        <div class="pv"><span class="tag">KIOSK</span>
+      <a class="pd" data-href="kiosk.html" href="kiosk.html" aria-label="Kiosk 체험하기 — 신규 설계 프로토타입">
+        <div class="pv">
           <div class="fr self" aria-hidden="true"><iframe data-src="kiosk.html?sc=0&r=p" title="Kiosk 세로형 미리보기" tabindex="-1" loading="lazy"></iframe></div>
           <div class="fr self l" aria-hidden="true"><iframe data-src="kiosk.html?sc=0&r=l&flow=cert&step=1&demo" title="Kiosk 가로형 미리보기" tabindex="-1" loading="lazy"></iframe></div></div>
-        <div class="info">
-          <div class="name"><b>Kiosk</b><span>무인 셀프서비스</span><em class="st new">신규 설계 · 납품 실적 아님</em></div>
-          <p>방문 접수 · 예약 확인 · 증명서 발급 · 신청 내역을 단계별로 처리합니다. 화면 키패드와 한글 자판, 큰 글씨 · 고대비, 미사용 시 개인정보를 지우고 처음으로 돌아갑니다.</p>
-          <div class="traits"><span>단계 표시</span><span>화면 키패드 · 한글 자판</span><span>접근성 모드</span><span>세로 · 가로 · 소형</span></div>
-          <div class="cta"><span>Kiosk 체험하기 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13m-5-6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div>
-        </div>
+        <div class="cap"><div><b>Kiosk</b><span>무인 셀프서비스 단말</span><em>신규 설계 프로토타입</em></div><i class="go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h13m-5-6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></i></div>
       </a>
-    </div>
-  </section>
-
-  <section class="w sys" id="system" aria-labelledby="g4">
-    <h2 id="g4">공통 디자인 시스템</h2>
-    <p>두 가지 디자인 스타일과 두 가지 테마를 여섯 제품이 함께 씁니다. 스타일 · 테마는 같은 이름의 토큰 값만 바꾸고, 제품은 화면 구성과 입력 방식만 따로 가집니다. 아래 견본은 실제 공통 토큰 파일로 그렸습니다.</p>
-    <div class="styles">
-      <article class="sty">
-        <div class="sty-h"><b>KRDS Angular</b><span>A</span><p>각진 형태와 명확한 정보 구조. 1px 구분선과 차콜 셸, 업무 중심 정렬과 높은 정보 밀도. KRDS 기반 색 · 간격.</p></div>
-        <div class="traits"><span>반경 2 · 4 · 6px</span><span>그림자 없음 · 1px 선</span><span>Material Symbols Outlined</span><span>Pretendard</span></div>
-        <div class="spec" data-spec="a"></div>
-      </article>
-      <article class="sty">
-        <div class="sty-h"><b>Apple Rounded</b><span>B</span><p>부드러운 라운드와 면 · 여백 중심 구성. 밝은 셸과 옅은 그림자, 직관적인 위계와 정제된 인터랙션. Apple 시스템 색.</p></div>
-        <div class="traits"><span>반경 6 · 10 · 16 · 22px</span><span>면 + 옅은 그림자</span><span>Phosphor 아이콘</span><span>Pretendard</span></div>
-        <div class="spec" data-spec="b"></div>
-      </article>
-    </div>
-    <div class="arch">
-      <div class="box">
-        <h3>공통으로 관리하는 것</h3>
-        <p>토큰 파일 하나(<code>dp-tokens.css</code>)와 체험 막대(<code>dp-shell.js</code>)를 PC · PDA · Kiosk가 같이 읽습니다. Mobile · Tablet은 v8 A/B 테마 파일을 그대로 두고, 같은 색 값을 공통 토큰으로 옮겼습니다.</p>
-        <div class="tok"><span>Color Tokens</span><span>Typography</span><span>Spacing</span><span>Radius</span><span>Iconography</span><span>Button</span><span>Input</span><span>Grid</span><span>Modal</span><span>Toast</span><span>Navigation</span><span>상태 표시</span></div>
-      </div>
-      <div class="box">
-        <h3>제품마다 다른 것</h3>
-        <p>24개 조합(6 제품 × 2 스타일 × 2 테마)을 따로 만들지 않고, 제품은 아래만 가집니다.</p>
-        <table class="diff">
-          <thead><tr><th>제품</th><th>Layout · Density</th><th>Input Method</th><th>업무 흐름</th></tr></thead>
-          <tbody>
-            <tr><td>PC / MDI</td><td>고정 앱 · 트리 + 탭 · 고밀도</td><td>키보드 · 마우스</td><td>여러 업무 동시 · 탭별 상태</td></tr>
-            <tr><td>PC / SDI</td><td>페이지 스크롤 · 메가메뉴</td><td>키보드 · 마우스</td><td>한 업무씩 · 주소 이동</td></tr>
-            <tr><td>Mobile</td><td>단일 열 · 바텀시트</td><td>터치 · 엄지</td><td>짧은 조회 · 승인</td></tr>
-            <tr><td>PDA</td><td>단말 틀 · 하단 동작 막대</td><td>스캔 버튼 · 숫자 키패드</td><td>연속 스캔 · 작업 상태 유지</td></tr>
-            <tr><td>Tablet</td><td>사이드바 + 목록 · 상세</td><td>터치 · 가로 세로</td><td>넓은 화면 조회 · 입력</td></tr>
-            <tr><td>Kiosk</td><td>큰 글자 · 단계 막대</td><td>화면 키패드 · 한글 자판</td><td>단계별 · 시간 초과 시 초기화</td></tr>
-          </tbody>
-        </table>
-      </div>
     </div>
   </section>
 </main>
 
-<footer class="w note">
-  <span><b>개인 포트폴리오용 인터랙티브 쇼케이스입니다.</b> 기존 엔터프라이즈 디자인 시스템 설계 경험을 바탕으로 만들었으며 회사 공식 서비스가 아닙니다. 브라우저에서만 동작하며 실제 서버 · DB · 스캐너 · 프린터 · 결제 단말과 연동하지 않습니다.</span>
-  <span><b>모든 데이터는 가상입니다.</b> 화면의 회사 · 사람 · 상품 · 금액 · 바코드는 시연용으로 만든 값입니다.</span>
-  <span><b>PC / MDI · SDI · Mobile · Tablet</b> — 실제 DevPack 메뉴 구성을 참고해 다시 만든 디자인 검토용 HTML입니다. 실제 납품 화면이나 Nexacro 구현 결과가 아닙니다. PC는 대표 업무 6종과 대시보드를 구현했고 그 밖의 메뉴는 구조만 보여 줍니다.</span>
-  <span><b>PDA · Kiosk</b> — 이번에 새로 설계한 확장 제품군이며 납품 실적이 아닙니다. 실제 스캐너 · 프린터 · 결제 · 기기와 연동하지 않습니다.</span>
-  <span>실제 기기가 아닌 브라우저에서 확인했습니다. 각 체험 화면 위쪽 막대에서 제품 · 스타일 · 테마 · 해상도 · 업무를 바꿀 수 있습니다.</span>
-</footer>
+<footer class="foot"><div class="w">
+  <span>개인 포트폴리오용 인터랙티브 쇼케이스입니다. 모든 데이터는 가상이며 회사 공식 서비스가 아닙니다.</span>
+  <nav aria-label="더 보기"><a href="design-system.html">Design System</a><a href="about.html">About</a></nav>
+</div></footer>
 
 <script src="assets/icons-a.js"></script>
 <script src="assets/icons-b.js"></script>
-<script>
-(() => {
-  const st = { d: 'a', t: 'white' };
-  try { st.d = localStorage.getItem('dp-exp-d') === 'b' ? 'b' : 'a'; st.t = localStorage.getItem('dp-exp-t') === 'black' ? 'black' : 'white'; } catch (e) { /* 저장 불가 */ }
-  // 두 아이콘 세트는 기호 id 가 같으므로 견본용으로 접두어만 바꿔 함께 둔다
-  document.body.insertAdjacentHTML('afterbegin', window.ICON_SPRITE_A.replace(/id="i-/g, 'id="a-') + window.ICON_SPRITE_B.replace(/id="i-/g, 'id="b-'));
-  const q = (u) => `${u}${u.includes('?') ? '&' : '?'}d=${st.d}&t=${st.t}`;
-  function apply(reload) {
-    document.querySelectorAll('.ctl [data-k]').forEach((b) => b.setAttribute('aria-pressed', st[b.dataset.k] === b.dataset.v));
-    document.querySelectorAll('a.pd[data-href]').forEach((a) => { a.href = q(a.dataset.href); });
-    if (reload) document.querySelectorAll('iframe[data-src]').forEach((f) => { f.src = q(f.dataset.src); });
-  }
-  document.querySelector('.ctl').addEventListener('click', (e) => {
-    const b = e.target.closest('[data-k]'); if (!b || st[b.dataset.k] === b.dataset.v) return;
-    st[b.dataset.k] = b.dataset.v; try { localStorage.setItem(`dp-exp-${b.dataset.k}`, b.dataset.v); } catch (er) { /* 저장 불가 */ } apply(true);
-  });
-  // 견본: 스타일마다 White · Black 두 칸
-  const ic = (d, n) => `<svg class="ic" aria-hidden="true"><use href="#${d}-${n}"/></svg>`;
-  document.querySelectorAll('[data-spec]').forEach((el) => {
-    const d = el.dataset.spec;
-    el.innerHTML = ['white', 'black'].map((t) => `<div class="dp-scope" data-d="${d}" data-t="${t}">
-      <span class="sp-lbl">${t === 'white' ? 'WHITE' : 'BLACK'}</span>
-      <div class="sp-bar">${ic(d, 'menu')}<span class="sp">DevPack</span>${ic(d, 'search')}${ic(d, 'bell')}</div>
-      <div class="sp-card"><div class="sp-row"><span class="sp-in">검색어 입력</span><span class="sp-btn p">${ic(d, 'search')}조회</span></div>
-        <div class="sp-row"><span class="sp-btn">${ic(d, 'add')}신규</span><span class="sp-btn">${ic(d, 'save')}저장</span></div>
-        <div class="sp-row"><span class="sp-chip ok">완료</span><span class="sp-chip warn">대기</span><span class="sp-chip bad">오류</span><span class="sp-chip br">진행</span></div></div>
-      <div class="sp-ics">${['home', 'doc', 'chart', 'inventory', 'qr', 'settings'].map((n) => ic(d, n)).join('')}</div>
-      <div class="sp-sw">${['--bg', '--sf', '--sf3', '--top', '--brb', '--ok', '--warn', '--bad'].map((v) => `<i style="background:var(${v})" title="${v}"></i>`).join('')}</div></div>`).join('');
-  });
-  apply(true);
-})();
-</script>
+<script src="assets/site.js"></script>
 </body>
 </html>

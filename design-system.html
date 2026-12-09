@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Design System — DevPack Experience</title>
+<meta name="description" content="DevPack Experience 공통 디자인 시스템 — A KRDS Angular · B Apple Rounded, White · Black, 토큰과 공통 컴포넌트">
+<link rel="stylesheet" href="assets/dp-tokens.css">
+<link rel="stylesheet" href="assets/site.css">
+<style>
+  /* 비교 카드 두 장: 머리 · 특징 · 견본 줄을 subgrid 로 맞춰 위아래 높이를 정렬한다 */
+  .cmp { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: auto auto 1fr; column-gap: 20px; margin-top: 18px; }
+  .cmp > article { grid-row: span 3; display: grid; grid-template-rows: subgrid; background: #fff; border-radius: 14px; overflow: hidden; box-shadow: 0 0 0 1px rgba(15, 23, 42, .06); }
+  .cmp .h { padding: 20px 22px 0; }
+  .cmp .h b { font-size: 20px; letter-spacing: -.02em; }
+  .cmp .h span { margin-left: 8px; color: #6b737c; font-weight: 600; }
+  .cmp .h p { margin-top: 6px; color: #4d545c; font-size: 14.5px; }
+  .cmp .chips { padding: 0 22px 18px; margin-top: 12px; align-content: start; }
+  .cmp .dp-scope { align-content: start; }
+  .pvw { height: 196px; display: grid; place-items: center; overflow: hidden; background: linear-gradient(160deg, #1b2130, #283143); }
+  .pvw .mon { width: 400px; height: 250px; overflow: hidden; border-radius: 8px; box-shadow: 0 16px 40px rgba(0, 0, 0, .35), 0 0 0 1px rgba(255, 255, 255, .08); margin-top: 40px; background: #fff; }
+  .pvw iframe { width: 1440px; height: 900px; border: 0; transform: scale(.2778); transform-origin: 0 0; pointer-events: none; }
+  .cmp .tw { display: grid; grid-template-rows: auto 1fr; }
+
+  .ct { margin-top: 18px; overflow-x: auto; }
+  .ct .tbl td { vertical-align: middle; }
+  .cell { display: inline-flex; align-items: center; gap: 8px; padding: 0; background: none; }
+  .cell i { width: 26px; height: 26px; border-radius: 6px; box-shadow: inset 0 0 0 1px rgba(15, 23, 42, .12); }
+  .cell code, .val { font: 600 12px/1 ui-monospace, Consolas, monospace; color: #4d545c; }
+  .tbl th small { display: block; font-weight: 600; color: #8a949e; }
+
+  .typ { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; margin-top: 18px; }
+  .typ .dp-scope { border-radius: 14px; padding: 22px; gap: 10px; box-shadow: 0 0 0 1px rgba(15, 23, 42, .06); }
+  .typ .t1 { font-size: 24px; font-weight: var(--fw-h); letter-spacing: -.02em; }
+  .typ .t2 { font-size: 15px; }
+  .typ .t3 { font-size: 12.5px; color: var(--tx2); }
+  .typ .t4 { font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .typ .k { font-size: 11.5px; font-weight: 700; color: var(--tx3); letter-spacing: .02em; }
+
+  .spc { display: grid; gap: 10px; margin-top: 14px; }
+  .spc div { display: grid; grid-template-columns: 70px 50px 1fr; align-items: center; gap: 12px; }
+  .spc i { height: 22px; background: #256ef4; border-radius: 3px; }
+
+  .rad { display: inline-grid; place-items: center; width: 56px; height: 44px; padding: 0; background: none; }
+  .rad i { width: 56px; height: 44px; background: var(--brb); border-radius: var(--rv); }
+
+  .icg { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 6px; margin-top: 12px; }
+  .icg div { display: grid; justify-items: center; gap: 6px; padding: 12px 4px; border-radius: 10px; background: #f5f6f8; font-size: 11.5px; color: #5a626b; }
+  .icg .ic { width: 24px; height: 24px; color: #16181b; }
+
+  .comp { margin-top: 18px; border-radius: 14px; padding: 22px; box-shadow: 0 0 0 1px rgba(15, 23, 42, .06); grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+  .comp > div { display: grid; gap: 10px; align-content: start; }
+  .tok { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
+  .tok span { font-size: 13px; font-weight: 700; padding: 6px 11px; border-radius: 6px; background: #eef3fe; color: #0b50d0; }
+  .arch { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 20px; margin-top: 18px; }
+  @media (max-width: 960px) {
+    .cmp { grid-template-columns: 1fr; grid-template-rows: none; row-gap: 20px; }
+    .cmp > article { grid-row: auto; grid-template-rows: auto; }
+    .typ, .comp, .arch { grid-template-columns: 1fr; }
+    .icg { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  }
+</style>
+</head>
+<body class="site">
+<header class="hd"><div class="w hd-in">
+  <a class="brand" href="index.html"><i aria-hidden="true">D</i><span>DevPack Experience</span></a>
+  <nav class="gnav" aria-label="메뉴"><a href="index.html">Experience</a><a href="design-system.html" aria-current="page">Design System</a><a href="about.html">About</a></nav>
+</div></header>
+
+<section class="w intro">
+  <p class="eyebrow">Design System</p>
+  <h1>하나의 토큰, 두 가지 스타일과 테마</h1>
+  <p>여섯 제품이 같은 토큰과 컴포넌트를 씁니다. 스타일과 테마는 같은 이름의 토큰 값만 바꾸고, 제품은 화면 구성과 입력 방식만 따로 가집니다. 이 페이지의 견본은 실제 토큰 파일로 그렸습니다.</p>
+  <div class="pick" role="group" aria-label="견본에 적용할 디자인과 테마">
+    <div class="pick-g" role="group" aria-label="디자인 스타일">
+      <button type="button" class="opt" data-k="d" data-v="a" aria-pressed="true"><span class="dp-scope mini" data-d="a" data-cur="t" aria-hidden="true"><span>조회</span></span><span><b>A · <span class="long">KRDS </span>Angular</b><small>각진 형태 · 정보 밀도</small></span></button>
+      <button type="button" class="opt" data-k="d" data-v="b" aria-pressed="false"><span class="dp-scope mini" data-d="b" data-cur="t" aria-hidden="true"><span>조회</span></span><span><b>B · <span class="long">Apple </span>Rounded</b><small>둥근 형태 · 여백 중심</small></span></button>
+    </div>
+    <span class="div" aria-hidden="true"></span>
+    <div class="pick-g" role="group" aria-label="테마">
+      <button type="button" class="opt" data-k="t" data-v="white" aria-pressed="true"><span class="sw white" aria-hidden="true"><svg class="ic"><use href="#a-sun"/></svg></span><span><b>White</b><small>밝은 화면</small></span></button>
+      <button type="button" class="opt" data-k="t" data-v="black" aria-pressed="false"><span class="sw black" aria-hidden="true"><svg class="ic"><use href="#a-moon"/></svg></span><span><b>Black</b><small>어두운 화면</small></span></button>
+    </div>
+  </div>
+  <nav class="subnav" aria-label="이 페이지"><a href="#style">Angular / Rounded</a><a href="#theme">White / Black</a><a href="#color">Color Tokens</a><a href="#type">Typography</a><a href="#spacing">Spacing</a><a href="#radius">Radius</a><a href="#icon">Iconography</a><a href="#comp">공통 컴포넌트</a><a href="#ux">제품별 UX 차이</a></nav>
+</section>
+
+<main>
+  <section class="w sec" id="style" aria-labelledby="h-style">
+    <h2 id="h-style">Angular / Rounded</h2>
+    <p>같은 컴포넌트를 두 가지 형태 언어로 그립니다. 견본은 위에서 고른 테마를 따릅니다.</p>
+    <div class="cmp">
+      <article>
+        <div class="h"><b>KRDS Angular</b><span>A</span><p>각진 형태와 명확한 정보 구조. 1px 구분선과 차콜 셸, 업무 중심 정렬과 높은 정보 밀도. KRDS 기반 색 · 간격.</p></div>
+        <div class="chips"><span>반경 2 · 4 · 6px</span><span>그림자 없음 · 1px 선</span><span>Material Symbols Outlined</span><span>Pretendard</span></div>
+        <div class="dp-scope" data-d="a" data-cur="t" data-spec></div>
+      </article>
+      <article>
+        <div class="h"><b>Apple Rounded</b><span>B</span><p>부드러운 라운드와 면 · 여백 중심 구성. 밝은 셸과 옅은 그림자, 직관적인 위계와 정제된 인터랙션. Apple 시스템 색.</p></div>
+        <div class="chips"><span>반경 6 · 10 · 16 · 22px</span><span>면 + 옅은 그림자</span><span>Phosphor Icons</span><span>Pretendard</span></div>
+        <div class="dp-scope" data-d="b" data-cur="t" data-spec></div>
+      </article>
+    </div>
+  </section>
+
+  <section class="w sec" id="theme" aria-labelledby="h-theme">
+    <h2 id="h-theme">White / Black</h2>
+    <p>테마는 색 토큰만 바꿉니다. 실제 PC 화면과 견본은 위에서 고른 스타일을 따릅니다.</p>
+    <div class="cmp">
+      <article>
+        <div class="h"><b>White</b><span>밝은 화면</span><p>사무실 · 밝은 실내. 흰 표면과 옅은 회색 배경, 진한 본문 글자.</p></div>
+        <div class="pvw" aria-hidden="true"><div class="mon"><iframe data-fix-t="white" title="White 테마 PC 화면" tabindex="-1" loading="lazy"></iframe></div></div>
+        <div class="dp-scope" data-t="white" data-cur="d" data-spec></div>
+      </article>
+      <article>
+        <div class="h"><b>Black</b><span>어두운 화면</span><p>어두운 현장 · 장시간 사용. 어두운 표면과 밝은 글자, 채도를 낮춘 상태 색.</p></div>
+        <div class="pvw" aria-hidden="true"><div class="mon"><iframe data-fix-t="black" title="Black 테마 PC 화면" tabindex="-1" loading="lazy"></iframe></div></div>
+        <div class="dp-scope" data-t="black" data-cur="d" data-spec></div>
+      </article>
+    </div>
+  </section>
+
+  <section class="w sec" id="color" aria-labelledby="h-color">
+    <h2 id="h-color">Color Tokens</h2>
+    <p>제품 CSS는 토큰 이름만 씁니다. 같은 이름이 네 조합에서 아래 값이 됩니다. 값은 토큰 파일에서 읽었습니다.</p>
+    <div class="box ct"><table class="tbl" id="colorTbl"></table></div>
+  </section>
+
+  <section class="w sec" id="type" aria-labelledby="h-type">
+    <h2 id="h-type">Typography</h2>
+    <p>서체는 Pretendard 하나를 씁니다(설치되지 않은 기기에서는 시스템 서체). 스타일에 따라 제목 굵기(<code>--fw-h</code>)만 다릅니다.</p>
+    <div class="typ">
+      <div class="dp-scope" data-d="a" data-cur="t" data-typ="A · KRDS Angular"></div>
+      <div class="dp-scope" data-d="b" data-cur="t" data-typ="B · Apple Rounded"></div>
+    </div>
+  </section>
+
+  <section class="w sec" id="spacing" aria-labelledby="h-spacing">
+    <h2 id="h-spacing">Spacing</h2>
+    <p>간격은 4px 단위 토큰을 씁니다. 스타일 · 테마와 관계없이 같습니다. 막대 길이는 값의 8배로 그렸습니다.</p>
+    <div class="box"><div class="spc" id="spc"></div></div>
+  </section>
+
+  <section class="w sec" id="radius" aria-labelledby="h-radius">
+    <h2 id="h-radius">Radius</h2>
+    <p>모서리는 다섯 단계 토큰이며, 형태 언어 차이가 가장 크게 드러나는 곳입니다.</p>
+    <div class="box ct"><table class="tbl" id="radTbl"></table></div>
+  </section>
+
+  <section class="w sec" id="icon" aria-labelledby="h-icon">
+    <h2 id="h-icon">Iconography</h2>
+    <p>두 아이콘 세트는 기호 이름이 같아서, 스타일을 바꾸면 화면 코드는 그대로 두고 그림만 바뀝니다.</p>
+    <div class="grid2">
+      <div class="box"><h3>A · Material Symbols Outlined</h3><div class="icg" data-icons="a"></div></div>
+      <div class="box"><h3>B · Phosphor Icons</h3><div class="icg" data-icons="b"></div></div>
+    </div>
+  </section>
+
+  <section class="w sec" id="comp" aria-labelledby="h-comp">
+    <h2 id="h-comp">공통 컴포넌트</h2>
+    <p>여섯 제품이 같은 컴포넌트를 씁니다. 위에서 고른 스타일 · 테마로 그립니다.</p>
+    <div class="dp-scope comp" data-cur data-comp></div>
+  </section>
+
+  <section class="w sec" id="ux" aria-labelledby="h-ux">
+    <h2 id="h-ux">제품별 UX 차이</h2>
+    <p>24개 조합(6 제품 × 2 스타일 × 2 테마)을 따로 만들지 않았습니다. 공통 토큰과 컴포넌트 위에서 제품은 아래만 따로 가집니다.</p>
+    <div class="arch">
+      <div class="box">
+        <h3>공통으로 관리하는 것</h3>
+        <p>토큰 파일 하나(<code>dp-tokens.css</code>)와 체험 막대(<code>dp-shell.js</code>)를 PC · PDA · Kiosk가 같이 읽습니다. Mobile · Tablet은 같은 색 값의 A/B 테마 파일을 씁니다.</p>
+        <div class="tok"><span>Color Tokens</span><span>Typography</span><span>Spacing</span><span>Radius</span><span>Iconography</span><span>Button</span><span>Input</span><span>Grid</span><span>Modal</span><span>Toast</span><span>Navigation</span><span>상태 표시</span></div>
+      </div>
+      <div class="box">
+        <h3>제품마다 다른 것</h3>
+        <table class="tbl" style="margin-top:12px">
+          <thead><tr><th>제품</th><th>Layout · Density</th><th>Input Method</th><th>업무 흐름</th></tr></thead>
+          <tbody>
+            <tr><td>PC / MDI</td><td>고정 앱 · 트리 + 탭 · 고밀도</td><td>키보드 · 마우스</td><td>여러 업무 동시 · 탭별 상태</td></tr>
+            <tr><td>PC / SDI</td><td>페이지 스크롤 · 메가메뉴</td><td>키보드 · 마우스</td><td>한 업무씩 · 주소 이동</td></tr>
+            <tr><td>Mobile</td><td>단일 열 · 바텀시트</td><td>터치 · 엄지</td><td>짧은 조회 · 승인</td></tr>
+            <tr><td>PDA</td><td>단말 틀 · 하단 동작 막대</td><td>스캔 버튼 · 숫자 키패드</td><td>연속 스캔 · 작업 상태 유지</td></tr>
+            <tr><td>Tablet</td><td>사이드바 + 목록 · 상세</td><td>터치 · 가로 세로</td><td>넓은 화면 조회 · 입력</td></tr>
+            <tr><td>Kiosk</td><td>큰 글자 · 단계 막대</td><td>화면 키패드 · 한글 자판</td><td>단계별 · 시간 초과 시 초기화</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot"><div class="w">
+  <span>개인 포트폴리오용 인터랙티브 쇼케이스입니다. 모든 데이터는 가상이며 회사 공식 서비스가 아닙니다.</span>
+  <nav aria-label="더 보기"><a href="index.html">Experience</a><a href="about.html">About</a></nav>
+</div></footer>
+
+<script src="assets/icons-a.js"></script>
+<script src="assets/icons-b.js"></script>
+<script src="assets/site.js"></script>
+<script>
+(() => {
+  const { ic, on } = window.DPSite;
+  const dOf = (el) => el.dataset.d;
+  const tokv = (el, v) => getComputedStyle(el).getPropertyValue(v).trim();
+  // 스타일 · 테마 견본 (비교 카드)
+  const spec = (d) => `<div class="sp-bar">${ic(d, 'menu')}<span class="sp">DevPack</span>${ic(d, 'search')}${ic(d, 'bell')}</div>
+    <div class="sp-card"><div class="sp-row"><span class="sp-in">검색어 입력</span><span class="sp-btn p">${ic(d, 'search')}조회</span></div>
+      <div class="sp-row"><span class="sp-btn">${ic(d, 'add')}신규</span><span class="sp-btn">${ic(d, 'save')}저장</span></div>
+      <div class="sp-row"><span class="sp-chip ok">완료</span><span class="sp-chip warn">대기</span><span class="sp-chip bad">오류</span><span class="sp-chip br">진행</span></div></div>
+    <div class="sp-ics">${['home', 'doc', 'chart', 'inventory', 'qr', 'settings'].map((n) => ic(d, n)).join('')}</div>
+    <div class="sp-sw">${['--bg', '--sf', '--sf3', '--top', '--brb', '--ok', '--warn', '--bad'].map((v) => `<i style="background:var(${v})" title="${v}"></i>`).join('')}</div>`;
+  // 공통 컴포넌트
+  const comp = (d) => `<div><span class="sp-lbl">BUTTON</span><div class="sp-row"><span class="sp-btn p">${ic(d, 'search')}조회</span><span class="sp-btn">${ic(d, 'save')}저장</span><span class="sp-btn off">비활성</span></div>
+      <span class="sp-lbl">INPUT</span><div class="sp-row"><span class="sp-in">사원명</span><span class="sp-in on">김하늘</span></div>
+      <span class="sp-lbl">상태 표시</span><div class="sp-row"><span class="sp-chip ok">완료</span><span class="sp-chip warn">대기</span><span class="sp-chip bad">오류</span><span class="sp-chip br">진행</span></div>
+      <span class="sp-lbl">TOAST</span><span class="sp-toast">${ic(d, 'check')}저장했습니다</span></div>
+    <div><span class="sp-lbl">NAVIGATION</span><div class="sp-bar">${ic(d, 'menu')}<span class="sp">업무 현황</span>${ic(d, 'search')}${ic(d, 'bell')}</div>
+      <div class="sp-tabs"><span class="on">전체 14</span><span>진행 7</span><span>완료 5</span></div>
+      <span class="sp-lbl">GRID</span><table class="sp-grid"><thead><tr><th>계약번호</th><th>거래처</th><th>상태</th></tr></thead>
+        <tbody><tr><td>C-1208-014</td><td>가온상사</td><td><span class="sp-chip br">진행</span></td></tr><tr class="sel"><td>C-1205-013</td><td>나래테크</td><td><span class="sp-chip ok">완료</span></td></tr><tr><td>C-1203-012</td><td>다온물산</td><td><span class="sp-chip warn">보류</span></td></tr></tbody></table>
+      <span class="sp-lbl">MODAL</span><div class="sp-modal"><b>변경 내용을 저장할까요?</b><p>저장하지 않고 닫으면 입력한 내용이 사라집니다.</p><div class="sp-row"><span class="sp-btn">취소</span><span class="sp-btn p">저장</span></div></div></div>`;
+  const typ = (el) => `<span class="k">${el.dataset.typ} · 제목 굵기 ${tokv(el, '--fw-h')}</span>
+    <span class="k">제목</span><div class="t1">업무 현황 12건</div>
+    <span class="k">본문</span><div class="t2">조회 조건을 입력하고 조회를 누르세요.</div>
+    <span class="k">보조</span><div class="t3">영업2팀 · 최근 접속 12-08 08:52</div>
+    <span class="k">숫자 (고정폭 숫자)</span><div class="t4">128,000,000원</div>`;
+  // 색 토큰 표 (네 조합)
+  const COMBO = [['a', 'white', 'A · White'], ['a', 'black', 'A · Black'], ['b', 'white', 'B · White'], ['b', 'black', 'B · Black']];
+  const COLORS = [['--bg', '배경'], ['--sf', '표면'], ['--sf3', '채움'], ['--ln', '구분선'], ['--tx', '본문 글자'], ['--tx2', '보조 글자'], ['--br', '강조'], ['--brb', '주 버튼'], ['--top', '상단 셸'], ['--ok', '완료'], ['--warn', '대기'], ['--bad', '오류']];
+  const colorTbl = document.getElementById('colorTbl');
+  colorTbl.innerHTML = `<thead><tr><th>토큰</th>${COMBO.map((c) => `<th>${c[2]}</th>`).join('')}</tr></thead><tbody>${COLORS.map(([v, n]) => `<tr><td>${n}<br><code class="val">${v}</code></td>${COMBO.map(([d, t]) => `<td><span class="dp-scope cell" data-d="${d}" data-t="${t}" data-v="${v}"><i style="background:var(${v})"></i><code></code></span></td>`).join('')}</tr>`).join('')}</tbody>`;
+  colorTbl.querySelectorAll('.cell').forEach((el) => { el.querySelector('code').textContent = tokv(el, el.dataset.v); });
+  // 간격
+  const spc = document.getElementById('spc'), probe = document.documentElement;
+  spc.innerHTML = ['--sp-1', '--sp-2', '--sp-3', '--sp-4', '--sp-5', '--sp-6', '--sp-8'].map((v) => `<div><code class="val">${v}</code><span class="val">${tokv(probe, v)}</span><i style="width:calc(var(${v}) * 8)"></i></div>`).join('');
+  // 반경
+  const RAD = [['--r-xs', '작은 표식 · 색 견본'], ['--r-c', '컨트롤 · 버튼 · 입력'], ['--r-p', '패널 · 카드'], ['--r-l', '큰 시트 · 모달'], ['--r-pill', '칩 · 상태 표시']];
+  const radTbl = document.getElementById('radTbl');
+  radTbl.innerHTML = `<thead><tr><th>토큰</th><th>쓰임</th><th>A · KRDS Angular</th><th>B · Apple Rounded</th></tr></thead><tbody>${RAD.map(([v, n]) => `<tr><td><code class="val">${v}</code></td><td>${n}</td>${['a', 'b'].map((d) => `<td><span class="dp-scope cell" data-d="${d}" data-t="white" data-v="${v}"><span class="rad" style="--rv:var(${v})"><i></i></span><code></code></span></td>`).join('')}</tr>`).join('')}</tbody>`;
+  radTbl.querySelectorAll('.cell').forEach((el) => { el.querySelector('code').textContent = tokv(el, el.dataset.v); });
+  // 아이콘
+  const ICONS = ['home', 'search', 'bell', 'menu', 'add', 'save', 'delete', 'edit', 'filter', 'calendar', 'chart', 'inventory', 'qr', 'settings', 'info', 'user'];
+  document.querySelectorAll('[data-icons]').forEach((el) => { el.innerHTML = ICONS.map((n) => `<div>${ic(el.dataset.icons, n)}<span>${n}</span></div>`).join(''); });
+  // 고른 스타일 · 테마가 바뀔 때마다 다시 그리는 부분
+  on((st) => {
+    document.querySelectorAll('[data-spec]').forEach((el) => { el.innerHTML = spec(dOf(el)); });
+    document.querySelectorAll('[data-comp]').forEach((el) => { el.innerHTML = comp(dOf(el)); });
+    document.querySelectorAll('[data-typ]').forEach((el) => { el.innerHTML = typ(el); });
+    document.querySelectorAll('iframe[data-fix-t]').forEach((f) => { const u = `pc.html?m=sdi&sc=0&d=${st.d}&t=${f.dataset.fixT}`; if (f.getAttribute('src') !== u) f.src = u; });
+  });
+})();
+</script>
+</body>
+</html>

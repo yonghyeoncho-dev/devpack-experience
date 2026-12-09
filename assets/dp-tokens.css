@@ -100,6 +100,9 @@ html[data-m="sdi"].sb-on { scrollbar-color: var(--sb-thumb) transparent; }
 #sc .sc-seg { flex: none; }
 #sc .sc-back { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; color: #fff; }
 #sc .sc-back .ic { width: 16px; height: 16px; }
+#sc .sc-info { flex: none; width: 30px; height: 30px; display: inline-grid; place-items: center; border-radius: 7px; color: #c9ced6; background: rgba(255, 255, 255, .08); }
+#sc .sc-info:hover { background: rgba(255, 255, 255, .14); color: #fff; }
+#sc .sc-info .ic { width: 16px; height: 16px; }
 #sc .sc-seg { display: inline-flex; background: rgba(255, 255, 255, .08); border-radius: 7px; padding: 3px; gap: 2px; }
 #sc .sc-seg a { height: 26px; padding: 0 12px; border-radius: 5px; display: inline-flex; align-items: center; font-weight: 600; color: #aeb5c0; }
 #sc .sc-seg a.on { background: #fff; color: #0b0d11; }

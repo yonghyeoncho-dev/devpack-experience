@@ -15,7 +15,9 @@ One System. Six Experiences. — 하나의 디자인 토큰 · 컴포넌트로 �
 | Handheld Experience | Mobile · PDA | `experience.html?device=mobile` · `pda.html` |
 | Touch Experience | Tablet · Kiosk | `experience.html?device=tablet` · `kiosk.html` |
 
-- `index.html` — 통합 메인 (제품 미리보기 · 공통 디자인 시스템 소개)
+- `index.html` — Experience: 6개 제품 선택 · 디자인(A/B) · 테마(White/Black) 선택
+- `design-system.html` — Design System: 스타일 · 테마 비교, 토큰, 공통 컴포넌트, 제품별 UX 차이
+- `about.html` — About: 제작 배경, 구현 · 검증 범위, 라이선스 · 면책
 - 모든 체험 화면은 주소 매개변수 `d=a|b`(A KRDS Angular · B Apple Rounded) · `t=white|black` 를 받습니다.
 - 체험 화면 위쪽 막대에서 제품 · 스타일 · 테마 · 해상도 · 업무를 바꿉니다. 스타일 · 테마를 바꿔도 화면과 입력 상태는 남습니다.
 - 공통 토큰 `assets/dp-tokens.css` · 공통 체험 막대 `assets/dp-shell.js` 를 PC · PDA · Kiosk가 함께 씁니다. Mobile · Tablet은 같은 색 값의 A/B 테마 파일을 씁니다.
