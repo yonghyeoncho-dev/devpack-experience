@@ -106,7 +106,7 @@
     } else if (MAP === 'app') {
       if (s) {
         Object.assign(v, { '--shell': s.top, '--shell-fg': s.topTx, '--shell-sub': alpha(s.topTx, 0.72), '--shell-accent': s.topSel, '--shell-press': mix(s.top, s.topTx, 0.12),
-          '--primary': s.pri, '--primary-press': s.priH, '--on-primary': onOf(s.pri), '--primary-50': s.treeOn, '--primary-text': s.priTx || safe(s.pri, s.sf), '--c1': s.pri,
+          '--primary': s.pri, '--primary-press': s.priH, '--primary-fill': s.pri, '--primary-fill-press': s.priH, '--on-primary': onOf(s.pri), '--primary-50': s.treeOn, '--primary-text': s.priTx || safe(s.pri, s.sf), '--c1': s.pri,
           '--cond-bg': s.srch, '--line-input': s.lnin, '--focus': s.focus, '--bg': s.bg, '--surface': s.sf, '--surface-2': s.sf2, '--surface-3': s.sf3,
           '--line': s.ln, '--line-2': s.sf3, '--text': s.tx, '--text-2': s.tx2, '--text-3': s.tx3, '--placeholder': s.tx3, '--link-quiet': s.tx2,
           '--success-text': s.ok, '--success-50': s.okS, '--warn-text': s.warn, '--warn-50': s.warnS, '--danger-text': s.bad, '--danger-50': s.badS, '--neutral-50': s.sf3,
@@ -116,7 +116,7 @@
       const sf = v['--surface'] || getComputedStyle(root).getPropertyValue('--surface').trim() || (dark ? '#1b1c1e' : '#ffffff');
       if (st.pr) {
         const p = st.pr;
-        Object.assign(v, { '--primary': p, '--primary-press': mix(p, '#000000', 0.16), '--on-primary': onOf(p), '--primary-text': safe(p, sf), '--primary-50': mix(p, sf, dark ? 0.8 : 0.9),
+        Object.assign(v, { '--primary': p, '--primary-press': mix(p, '#000000', 0.16), '--primary-fill': p, '--primary-fill-press': mix(p, '#000000', 0.16), '--on-primary': onOf(p), '--primary-text': safe(p, sf), '--primary-50': mix(p, sf, dark ? 0.8 : 0.9),
           '--focus': safe(p, sf), '--c1': p });
         if (!dark) { v['--hero-bg'] = p; v['--hero-fg'] = onOf(p); }
       }
