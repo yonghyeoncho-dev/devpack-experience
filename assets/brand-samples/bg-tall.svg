@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 1400" width="900" height="1400"><!-- 가상 예시 배경 (직접 그린 추상 도형 · Brand Studio 시연용) -->
+<rect width="900" height="1400" fill="#efe9ff"/>
+<circle cx="450" cy="360" r="220" fill="#c4b5fd"/>
+<circle cx="450" cy="360" r="120" fill="#8b5cf6"/>
+<path d="M0 980 220 860 450 960 680 840 900 940V1400H0z" fill="#a78bfa"/>
+<path d="M0 1120 300 1040 600 1130 900 1050V1400H0z" fill="#6d28d9"/>
+<rect x="14" y="14" width="872" height="1372" fill="none" stroke="#4c1d95" stroke-width="6"/>
+</svg>

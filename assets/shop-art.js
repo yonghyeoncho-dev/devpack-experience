@@ -29,9 +29,10 @@
         return `${shadow}<path d="M40 176 H160" stroke="#d9cfc2" stroke-width="10" stroke-linecap="round"/><path d="M48 70 H140 V140 Q140 172 108 172 H80 Q48 172 48 140 Z" fill="#f6f1ea" opacity=".85"${st}/>
           <path d="M54 92 H134 V140 Q134 164 106 164 H82 Q54 164 54 140 Z" fill="${c}" opacity=".88"/><path d="M140 88 Q168 88 166 112 Q164 134 140 132" fill="none" stroke="#e6ddd0" stroke-width="9"/>
           <path d="M112 70 V36" stroke="#c9b9a3" stroke-width="2"/><rect x="102" y="20" width="22" height="18" rx="3" fill="${PR}"${thin}/>${hl('M58 76 H70 V150 Q62 146 58 136 Z')}`; },
-      smoothie: () => `<defs>${grad('#f7a1b7', '#e45c7f')}</defs>${shadow}<rect x="104" y="6" width="10" height="80" rx="4" transform="rotate(14 108 46)" fill="#fff"${thin}/>
+      smoothie: () => { const [s1, s2, fr] = v || ['#f7a1b7', '#e45c7f', '#e23a5e'];       // 딸기(기본) · 망고 · 블루베리 등 색 변형
+        return `<defs>${grad(s1, s2)}</defs>${shadow}<rect x="104" y="6" width="10" height="80" rx="4" transform="rotate(14 108 46)" fill="#fff"${thin}/>
           <path d="M54 50 H146 L134 178 Q133 182 127 182 H73 Q67 182 66 178 Z" fill="url(#${id}g)"${st}/><path d="M54 50 Q74 30 100 44 Q126 30 146 50 Z" fill="#fff3f6"${st}/>
-          <circle cx="78" cy="38" r="9" fill="#e23a5e"${thin}/><path d="M76 30 l3 -7 4 6" fill="#3f9d4c"/>${hl('M60 58 H72 L66 168 H62 Z')}`,
+          <circle cx="78" cy="38" r="9" fill="${fr}"${thin}/><path d="M76 30 l3 -7 4 6" fill="#3f9d4c"/>${hl('M60 58 H72 L66 168 H62 Z')}`; },
       
       croissant: () => `${shadow}<path d="M22 132 Q34 70 100 66 Q166 70 178 132 Q160 150 140 132 Q128 150 100 148 Q72 150 60 132 Q40 150 22 132 Z" fill="#e0a252"${st}/>
           <path d="M60 132 Q62 96 80 80 M100 148 Q98 100 100 68 M140 132 Q138 96 120 80" fill="none" stroke="#b86f26" stroke-width="5" stroke-linecap="round"/>${hl('M52 104 Q70 78 96 74 Q76 86 64 108 Z')}`,
@@ -99,7 +100,7 @@
     return `<svg viewBox="0 0 200 200" class="art" aria-hidden="true" focusable="false">${f()}</svg>`;
   }
   function logo(kind) {
-    if (kind === 'cafe') return '<svg viewBox="0 0 48 48" class="lg" aria-hidden="true"><circle cx="24" cy="24" r="22" fill="var(--pr)"/><path d="M24 11 C14 20 14 30 24 37 C34 30 34 20 24 11 Z" fill="#fff"/><path d="M24 15 V34" stroke="var(--pr)" stroke-width="2.4" stroke-linecap="round"/></svg>';
+    if (kind === 'cafe') return '<svg viewBox="0 0 48 48" class="lg" aria-hidden="true"><rect x="2" y="2" width="44" height="44" rx="12" fill="var(--pr)"/><path d="M14 15 H34 L31.5 37 Q31.2 39 29 39 H19 Q16.8 39 16.5 37 Z" fill="var(--on-pr, #fff)"/><path d="M12 13 H36" stroke="var(--on-pr, #fff)" stroke-width="3" stroke-linecap="round"/><path d="M16 22 H32" stroke="var(--pr)" stroke-width="3"/><path d="M27 6 L25 13" stroke="var(--on-pr, #fff)" stroke-width="2.6" stroke-linecap="round"/></svg>';
     if (kind === 'food') return '<svg viewBox="0 0 48 48" class="lg" aria-hidden="true"><rect x="2" y="2" width="44" height="44" rx="10" fill="#1d1a17"/><path d="M24 7 C28 16 36 18 35 29 C34 38 28 42 24 42 C18 42 12 37 13 29 C14 22 19 21 20 14 C23 18 23 22 24 24 C26 20 25 13 24 7 Z" fill="var(--pr)"/><path d="M24 26 C27 30 29 33 28 36 C27 39 21 39 20 36 C19 33 22 31 24 26 Z" fill="#ffd43b"/></svg>';
     return '<svg viewBox="0 0 48 48" class="lg" aria-hidden="true"><rect x="2" y="2" width="44" height="44" rx="14" fill="var(--pr)"/><path d="M24 13 V35 M13 24 H35" stroke="#fff" stroke-width="6" stroke-linecap="round"/></svg>';
   }

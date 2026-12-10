@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="ko" data-d="a" data-t="white">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DevPack PC — 로그인</title>
+<script src="assets/dp-brand.js"></script>
+<script>
+  (function () { var p = new URLSearchParams(location.search), h = document.documentElement;
+    h.dataset.d = p.get('d') === 'b' ? 'b' : 'a'; h.dataset.t = p.get('t') === 'black' ? 'black' : 'white'; })();
+</script>
+<link rel="stylesheet" href="assets/dp-tokens.css">
+<script src="assets/dp-theme.js" data-map="pc"></script>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body { font-family: Pretendard, 'Malgun Gothic', sans-serif; background: var(--bg); color: var(--tx); -webkit-font-smoothing: antialiased; word-break: keep-all; }
+  .pcl { min-height: 100%; display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(440px, 1fr); }
+  /* 왼쪽: 브랜드 면. 이미지가 없으면 주요 색 면 + 안내 글, 있으면 이미지만 (글자를 이미지 위에 올리지 않는다) */
+  .pcl-art { position: relative; overflow: hidden; background: var(--top); color: var(--top-tx); display: flex; flex-direction: column; justify-content: flex-end; padding: 48px; }
+  .pcl-art::before { content: ''; position: absolute; inset: 0; background: radial-gradient(120% 80% at 0% 100%, var(--brb) 0%, transparent 62%); opacity: .55; }
+  .pcl-art-tx { position: relative; max-width: 420px; }
+  .pcl-art-tx b { display: block; font-size: 30px; line-height: 1.3; letter-spacing: -0.02em; }
+  .pcl-art-tx p { margin: 12px 0 0; font-size: 15px; line-height: 1.6; color: var(--top-tx2, rgba(255, 255, 255, .7)); }
+  .pcl-art.dpb-has-bg { background: var(--sf2); }
+  .pcl-art.dpb-has-bg::before, .pcl-art.dpb-has-bg .pcl-art-tx { display: none; }
+  /* 오른쪽: 로그인 */
+  .pcl-side { display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 40px; background: var(--sf); }
+  .pcl-card { width: 100%; max-width: 380px; display: flex; flex-direction: column; gap: 14px; }
+  .logo { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 20px; letter-spacing: -.02em; white-space: nowrap; color: var(--tx); margin-bottom: 18px; }
+  .logo .mk { width: 34px; height: 34px; border-radius: var(--r-c); background: var(--brb); color: var(--on-br); display: grid; place-items: center; font-size: 17px; font-weight: 800; }
+  .logo small { font-weight: 600; font-size: 13px; color: var(--tx3); margin-left: -4px; }
+  h1 { margin: 0; font-size: 24px; letter-spacing: -0.02em; }
+  .lead { margin: -6px 0 6px; font-size: 14px; color: var(--tx2); }
+  .f { display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600; color: var(--tx2); }
+  .f input { height: 44px; padding: 0 12px; border: 1px solid var(--lnin); border-radius: var(--r-c); background: var(--sf); color: var(--tx); font: inherit; font-size: 15px; font-weight: 400; }
+  .f input::placeholder { color: var(--tx3); }
+  .f input:hover { border-color: var(--br); }
+  .f input:focus { outline: none; border-color: var(--br); }
+  .chk { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; color: var(--tx2); cursor: pointer; }
+  .chk input { width: 18px; height: 18px; margin: 0; accent-color: var(--brb); }
+  .pri { height: 48px; margin-top: 6px; border: 1px solid var(--brb); border-radius: var(--r-c); background: var(--brb); color: var(--on-br); font: inherit; font-size: 15px; font-weight: 700; cursor: pointer; }
+  .pri:hover { background: var(--brb-h); border-color: var(--brb-h); }
+  .pri:focus-visible, .lk:focus-visible, .chk input:focus-visible { outline: 2px solid var(--br); outline-offset: 2px; }
+  .links { display: flex; justify-content: space-between; font-size: 13px; }
+  .lk { border: 0; background: none; padding: 0; color: var(--tx2); font: inherit; cursor: pointer; }
+  .lk:hover { color: var(--tx); text-decoration: underline; }
+  .foot { margin: 28px 0 0; font-size: 12px; color: var(--tx3); text-align: center; }
+  [data-d="b"] .pcl-side { background: var(--bg); }
+  [data-d="b"] .pcl-card { max-width: 400px; padding: 36px 32px 28px; background: var(--sf); border-radius: var(--r-l); box-shadow: var(--sh); }
+  [data-d="b"] .logo { flex-direction: column; align-items: flex-start; gap: 12px; }
+  [data-d="b"] .logo .mk { width: 52px; height: 52px; border-radius: 14px; font-size: 26px; }
+  [data-d="b"] .logo small { margin-left: 0; }
+  @media (max-width: 900px) { .pcl { grid-template-columns: 1fr; grid-template-rows: 220px auto; } .pcl-art { padding: 28px; } }
+</style>
+</head>
+<body>
+<main class="pcl">
+  <section class="pcl-art" data-dpb-bg aria-label="로그인 배경">
+    <div class="pcl-art-tx"><b>기업 업무를 한 곳에서</b><p>가상 데이터로 만든 디자인 검토용 화면입니다. 실제 계정 · 서버와 연결되지 않습니다.</p></div>
+  </section>
+  <section class="pcl-side">
+    <form class="pcl-card" id="f" novalidate>
+      <div class="logo" aria-label="DevPack PC"><span class="mk">D</span>DevPack <small>PC</small></div>
+      <h1>로그인</h1>
+      <p class="lead">업무 시스템에 로그인하세요</p>
+      <label class="f">아이디<input placeholder="아이디 입력" autocomplete="off"></label>
+      <label class="f">비밀번호<input type="password" placeholder="비밀번호 입력" autocomplete="off"></label>
+      <label class="chk"><input type="checkbox" checked>아이디 저장</label>
+      <button type="submit" class="pri">로그인</button>
+      <div class="links"><button type="button" class="lk">비밀번호 초기화</button><button type="button" class="lk">계정 신청</button></div>
+      <p class="foot">시연용 화면 · 실제 계정을 입력하지 마세요</p>
+    </form>
+  </section>
+</main>
+<script>
+  (function () {
+    var P = new URLSearchParams(location.search), root = document.documentElement;
+    // Brand Studio 가 디자인(A/B)을 바꾸면 다시 불러오지 않고 바꾼다 (PC 화면의 { dp: 'set' } 과 같은 형식)
+    window.addEventListener('message', function (e) {
+      if (e.origin !== location.origin) return;
+      var m = e.data; if (m && m.dp === 'set' && m.k === 'd' && (m.v === 'a' || m.v === 'b')) root.dataset.d = m.v;
+    });
+    // 로그인: 같은 설정으로 PC 대시보드로 (인증 없음)
+    document.getElementById('f').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var q = new URLSearchParams();
+      ['m', 'bs', 'emb', 'sc'].forEach(function (k) { if (P.has(k)) q.set(k, P.get(k)); });
+      if (!q.has('m')) q.set('m', 'mdi');
+      q.set('d', root.dataset.d); q.set('t', root.dataset.t); q.set('s', 'home');
+      location.href = 'pc.html?' + q.toString() + (window.DPTheme ? DPTheme.q() : '');
+    });
+  })();
+</script>
+</body>
+</html>

@@ -12,10 +12,8 @@
 
   
   const BR = {
-    cafe: { n: '하늘 로스터리', en: 'HANEUL ROASTERY', tag: '매일 볶는 원두, 천천히 내린 한 잔', kind: '카페 · 디저트', art: 'soft',
-      pr: [['#1f5c46', '포레스트'], ['#8a4b2a', '로스트 브라운'], ['#2f4f8f', '블루 에나멜'], ['#b3475b', '베리 로즈']], hero: ['ice', 'croissant', 'hot'],
-      w: { bg: '#f6f1e8', sf: '#fffdf9', sf2: '#efe6d8', tx: '#2a2118', tx2: '#6d5f50', ln: '#e3d8c6', ac: '#9a5f12', hero: '#e9dfcf' },
-      b: { bg: '#16120e', sf: '#211b15', sf2: '#2b241c', tx: '#f3ebe0', tx2: '#b5a794', ln: '#3a3128', ac: '#e0ad55', hero: '#241d16' } },
+    cafe: { n: '빅컵커피', en: 'BIGCUP COFFEE', tag: '큰 컵에 가득, 매일 마시는 커피', kind: '커피 전문점 · 가상 프랜차이즈', art: 'flat', tok: true,
+      pr: [['#256ef4', 'DevPack 기본']], hero: ['ice', 'smoothie', 'hot'], ac: ['#c2410c', '#ffa94d'] },
     food: { n: '플레임 야드', en: 'FLAME YARD', tag: '직화로 굽는 수제 버거', kind: '버거 · 패스트푸드', art: 'bold',
       pr: [['#e8590c', '플레임 오렌지'], ['#c92a2a', '칠리 레드'], ['#2b8a3e', '피클 그린'], ['#1c7ed6', '쿨 블루']], hero: ['fries', 'burger', 'soda'],
       w: { bg: '#fff7ee', sf: '#ffffff', sf2: '#ffe8cc', tx: '#1d1a17', tx2: '#6b5d52', ln: '#f0dcc6', ac: '#c23d0a', hero: '#ffe3c2' },
@@ -29,24 +27,31 @@
 
   
   const MENU = {
-    cafe: { cats: [['best', '추천'], ['coffee', '커피'], ['latte', '라떼 · 논커피'], ['tea', '티 · 스무디'], ['dessert', '디저트']],
+    cafe: { cats: [['best', '추천'], ['coffee', '커피'], ['latte', '라떼'], ['ade', '에이드'], ['smoothie', '스무디'], ['tea', '티'], ['dessert', '디저트']],
       items: [
-        ['c1', '흑임자 크림 라떼', 6300, 'best latte', ['ice', ['#5b5650', '#efe9e1', 1]], '시즌', '고소한 흑임자 크림을 올린 겨울 한정 라떼', 'latte', 'both'],
-        ['c2', '아메리카노', 4300, 'best coffee', ['hot'], 'BEST', '오늘의 원두 · 산미가 적은 다크 블렌드', 'coffee', 'both'],
-        ['c3', '카페 라떼', 4800, 'best coffee latte', ['ice', ['#9a6b45', '#f4ebdf']], '', '에스프레소와 부드러운 우유', 'latte', 'both'],
-        ['c4', '바닐라 빈 라떼', 5300, 'best coffee latte', ['ice', ['#b07d4f', '#fbf1e2']], 'BEST', '바닐라 빈 시럽을 넣은 라떼', 'latte', 'both'],
-        ['c5', '플랫 화이트', 5100, 'coffee', ['hot', ['#6b3f22', '#4a2a16', '#8a4b2a']], '', '리스트레토 두 샷과 얇은 우유 거품', 'latte', 'hot'],
-        ['c6', '콜드브루', 4900, 'coffee', ['ice', ['#3d2414', '#5a3820']], '', '14시간 저온 추출', 'coffee', 'ice'],
-        ['c7', '아인슈페너', 5800, 'coffee', ['ice', ['#3d2414', '#4f2f1a', 1]], '', '진한 커피 위 달콤한 크림', 'coffee', 'ice'],
-        ['c8', '말차 라떼', 5500, 'latte', ['ice', ['#7fa650', '#eef3e2']], '', '말차와 우유', 'latte', 'both'],
-        ['c9', '초코 라떼', 5300, 'latte', ['hot', ['#5a2f17', '#3b1d0e', '#5a2f17']], '', '다크 초콜릿 소스', 'latte', 'both'],
-        ['c10', '유자 캐모마일 티', 5800, 'best tea', ['tea', ['#f2b53a']], '시즌', '유자청과 캐모마일', 'tea', 'both'],
-        ['c11', '얼그레이 티', 4800, 'tea', ['tea', ['#b5651d']], '', '베르가못 향 홍차', 'tea', 'both'],
-        ['c12', '딸기 요거트 스무디', 6300, 'tea', ['smoothie'], 'NEW', '딸기와 플레인 요거트', 'tea', 'ice'],
-        ['c13', '버터 크루아상', 3800, 'best dessert', ['croissant'], '', '매장에서 매일 굽습니다', 'bake', ''],
-        ['c14', '바스크 치즈케이크', 6500, 'dessert', ['cake'], '', '겉은 진하게, 속은 부드럽게', 'cake', ''],
-        ['c15', '초코칩 쿠키', 2900, 'dessert', ['cookie'], '', '다크 초콜릿 청크', 'bake', ''],
-        ['c16', '블루베리 머핀', 3900, 'dessert', ['muffin'], '', '블루베리를 듬뿍', 'bake', ''],
+        ['c1', '아메리카노', 1500, 'best coffee', ['ice', ['#3d2414', '#6b4226']], 'BEST', '큰 컵에 가득 담은 데일리 블렌드', 'coffee', 'both'],
+        ['c2', '카페라떼', 2900, 'best latte', ['ice', ['#a87a52', '#f4ebdf']], '', '에스프레소와 고소한 우유', 'latte', 'both'],
+        ['c3', '바닐라라떼', 3300, 'latte', ['ice', ['#b8895c', '#fbf1e2']], '', '바닐라 시럽을 넣은 라떼', 'latte', 'both'],
+        ['c4', '헤이즐넛 아메리카노', 2000, 'coffee', ['ice', ['#4a2c18', '#7a5235']], '', '헤이즐넛 시럽 한 번', 'coffee', 'both'],
+        ['c5', '콜드브루', 2800, 'coffee', ['ice', ['#2e1a0e', '#4f2f1a']], '', '저온에서 오래 추출', 'coffee', 'ice'],
+        ['c6', '아인슈페너', 3500, 'best coffee', ['ice', ['#3d2414', '#4f2f1a', 1]], 'NEW', '진한 커피 위 달콤한 크림', 'coffee', 'ice'],
+        ['c7', '카푸치노', 2900, 'latte', ['hot', ['#8a5a36', '#6b3f22', '#c9a27a']], '', '풍성한 우유 거품', 'latte', 'hot'],
+        ['c8', '초코라떼', 3300, 'latte', ['ice', ['#5a2f17', '#e9d7c6']], '', '진한 초콜릿 소스', 'latte', 'both'],
+        ['c9', '말차라떼', 3500, 'latte', ['ice', ['#7fa650', '#eef3e2']], '', '말차와 우유', 'latte', 'both'],
+        ['c10', '레몬에이드', 3500, 'best ade', ['ice', ['#f6d32d', '#fff5b8']], 'BEST', '레몬청과 탄산수', 'ade', 'ice'],
+        ['c11', '자몽에이드', 3500, 'ade', ['ice', ['#f0627a', '#ffd3d9']], '', '자몽청과 탄산수', 'ade', 'ice'],
+        ['c12', '청포도에이드', 3500, 'ade', ['ice', ['#9fcf4a', '#e8f6c8']], '', '청포도청과 탄산수', 'ade', 'ice'],
+        ['c13', '블루레몬에이드', 3500, 'ade', ['ice', ['#3b8fe0', '#d7ecff']], 'NEW', '블루 시럽 · 레몬', 'ade', 'ice'],
+        ['c14', '딸기 요거트 스무디', 3900, 'best smoothie', ['smoothie'], '', '딸기와 플레인 요거트', 'smoothie', 'ice'],
+        ['c15', '망고 스무디', 3900, 'smoothie', ['smoothie', ['#ffd35c', '#f59f00', '#ffb000']], '', '망고 퓨레', 'smoothie', 'ice'],
+        ['c16', '블루베리 스무디', 3900, 'smoothie', ['smoothie', ['#b197fc', '#6741d9', '#4c2fa8']], '', '블루베리와 요거트', 'smoothie', 'ice'],
+        ['c17', '유자차', 2800, 'tea', ['tea', ['#f2b53a']], '', '유자청을 듬뿍', 'tea', 'both'],
+        ['c18', '캐모마일', 2500, 'tea', ['tea', ['#e8c26a']], '', '은은한 허브티', 'tea', 'both'],
+        ['c19', '복숭아 아이스티', 2500, 'best tea', ['ice', ['#f4a26b', '#ffe1c7']], 'BEST', '달콤한 복숭아 홍차', 'tea', 'ice'],
+        ['c20', '크루아상', 2500, 'dessert', ['croissant'], '', '매일 굽는 버터 크루아상', 'bake', ''],
+        ['c21', '치즈케이크', 3900, 'dessert', ['cake'], '', '진한 크림치즈', 'cake', ''],
+        ['c22', '초코칩 쿠키', 1800, 'best dessert', ['cookie'], '', '다크 초콜릿 청크', 'bake', ''],
+        ['c23', '블루베리 머핀', 2500, 'dessert', ['muffin'], '', '블루베리를 듬뿍', 'bake', ''],
       ] },
     food: { cats: [['best', '추천'], ['burger', '버거'], ['side', '사이드'], ['drink', '음료'], ['dessert', '디저트']],
       items: [
@@ -80,11 +85,11 @@
   const ITEMS = MENU.items.map(([id, n, p, cat, art, badge, d, o, temp], i) => ({ id, n, p, cat: cat.split(' '), art, badge, d, o, temp, bc: `880${String(4100 + i * 37).padStart(5, '0')}${String(10 + i).padStart(5, '0')}` }));
   const byId = (id) => ITEMS.find((x) => x.id === id);
   const art = (it, v) => A.draw(it.art[0], B.art, v !== undefined ? v : it.art[1]);
-  const CG = { temp: ['온도', [['HOT', 0], ['ICE', 0]]], size: ['사이즈', [['레귤러', 0], ['라지', 700]]], shot: ['샷', [['기본', 0], ['+1 샷', 500], ['+2 샷', 1000]]],
+  const CG = { temp: ['온도', [['HOT', 0], ['ICE', 0]]], size: ['사이즈', [['기본 20oz', 0], ['대용량 32oz', 1000]]], ice3: ['얼음', [['보통', 0], ['적게', 0], ['많이', 0]]], shot: ['샷', [['기본', 0], ['+1 샷', 500], ['+2 샷', 1000]]],
     milk: ['우유', [['우유', 0], ['오트 우유', 600], ['저지방 우유', 0]]], syrup: ['시럽', [['없음', 0], ['바닐라', 300], ['헤이즐넛', 300], ['카라멜', 300]]],
     sweet: ['당도', [['기본', 0], ['덜 달게', 0]]], warm: ['데우기', [['그대로', 0], ['따뜻하게', 0]]], fork: ['포크', [['1개', 0], ['2개', 0]]],
     rl: ['사이즈', [['보통', 0], ['라지', 700]]], sauce: ['소스', [['바비큐', 0], ['허니 머스터드', 0], ['스위트 칠리', 0]]], ice: ['얼음', [['보통', 0], ['적게', 0]]] };
-  const CO = { coffee: ['temp', 'size', 'shot', 'syrup'], latte: ['temp', 'size', 'shot', 'milk', 'syrup'], tea: ['temp', 'size', 'sweet'], bake: ['warm'], cake: ['fork'], side: ['rl'], sauce: ['sauce'], drink: ['rl', 'ice'] };
+  const CO = { coffee: ['temp', 'size', 'shot', 'syrup'], latte: ['temp', 'size', 'shot', 'milk', 'syrup'], tea: ['temp', 'size', 'sweet'], ade: ['size', 'sweet', 'ice3'], smoothie: ['size', 'sweet'], bake: ['warm'], cake: ['fork'], side: ['rl'], sauce: ['sauce'], drink: ['rl', 'ice'] };
   const SET = [['단품', 0, '버거만'], ['세트', 2600, '버거 + 사이드 + 음료'], ['라지 세트', 3400, '사이드 · 음료 라지']];
   const SIDES = [['f5', '감자튀김', 0], ['f6', '어니언 링', 600], ['f8', '콘 샐러드', 0], ['f7', '치킨 너겟 4조각', 900]];
   const DRINKS = [['f9', '콜라', 0], ['f10', '제로 콜라', 0], ['f12', '아이스티', 0], ['f11', '레모네이드', 800]];
@@ -93,34 +98,29 @@
   const COUPON = { code: '2412', off: 1000, min: 5000 };
 
   
-  const KEY = `dp-shop-pr-${BIZ}`;
   const fresh = () => ({ scr: 'attract', where: '', cat: MENU.cats[0][0], cart: [], mod: null, pay: '', order: null, lines: [], coupon: 0, bag: false, scanN: 0, idle: 0, cd: 0, cin: '' });
   const S = Object.assign(fresh(), { r: RES[P.get('r')] ? P.get('r') : 'p', big: P.has('big'), hc: P.has('hc'), low: P.has('low'), toast: '', color: B.pr[0][0], fixed: false });
-  try { const c = localStorage.getItem(KEY); if (c && /^#[0-9a-f]{6}$/i.test(c)) S.color = c; } catch (e) {  }
   const kd = document.getElementById('kd'), stage = document.getElementById('stage');
 
   
+  const TH = window.DPTheme;
   const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
   const hex = (c) => `#${c.map((x) => Math.round(Math.max(0, Math.min(255, x))).toString(16).padStart(2, '0')).join('')}`;
-  const mix = (a, b, t) => { const x = rgb(a), y = rgb(b); return hex(x.map((v, i) => v + (y[i] - v) * t)); };
-  const lum = (h) => { const [r, g, b] = rgb(h).map((v) => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }); return .2126 * r + .7152 * g + .0722 * b; };
-  const cr = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); };
+  const toHex = (c) => { if (/^#[0-9a-f]{6}$/i.test(c)) return c.toLowerCase(); const m = String(c).match(/[\d.]+/g); return m ? hex(m.slice(0, 3).map(Number)) : '#ffffff'; };
+  const tok = (k) => { const t = document.createElement('i'); t.style.color = `var(${k})`; document.body.appendChild(t); const c = getComputedStyle(t).color; t.remove(); return toHex(c); };
+  const brandColor = () => (TH && TH.st.pr) || (B.tok && TH ? TH.pri() : B.pr[0][0]);
+  let acBase = '';
   function paint() {
-    const dark = root.dataset.t === 'black', base = { ...(dark ? B.b : B.w) };
-    let pr = S.color;
+    const dark = root.dataset.t === 'black';
+    const base = B.tok ? { bg: tok('--bg'), sf: tok('--sf'), sf2: tok('--sf2'), tx: tok('--tx'), tx2: tok('--tx2'), ln: tok('--ln'), ac: B.ac[dark ? 1 : 0] } : { ...(dark ? B.b : B.w) };
     if (S.hc) { Object.assign(base, dark ? { bg: '#000000', sf: '#0b0b0b', sf2: '#1a1a1a', tx: '#ffffff', tx2: '#f0f0f0', ln: '#bdbdbd' } : { bg: '#ffffff', sf: '#ffffff', sf2: '#f1f1f1', tx: '#000000', tx2: '#1a1a1a', ln: '#3d3d3d' }); }
-    const onOf = (c) => (cr(c, '#ffffff') >= cr(c, '#111111') ? '#ffffff' : '#111111');
-    let n = 0; S.fixed = false;
-    const to = () => (S.hc ? (dark ? '#ffffff' : '#000000') : (onOf(pr) === '#ffffff' ? '#000000' : '#ffffff'));
-    while ((cr(pr, onOf(pr)) < 4.5 || (S.hc && cr(pr, base.sf) < 4.5)) && n++ < 20) { pr = mix(pr, to(), .08); S.fixed = true; }
-    let prTx = pr; n = 0; while (cr(prTx, base.sf) < 4.5 && n++ < 14) prTx = mix(prTx, dark ? '#ffffff' : '#000000', .1);   // 대표 색을 글자로 쓸 때
-    const v = { ...base, pr, 'pr-h': mix(pr, dark ? '#ffffff' : '#000000', .12), 'pr-s': mix(pr, base.sf, dark ? .8 : .88), 'on-pr': onOf(pr), 'pr-tx': prTx };
+    let pr = brandColor(), n = 0; S.color = pr; S.fixed = false;
+    while (S.hc && TH.cr(pr, base.sf) < 4.5 && n++ < 20) { pr = TH.mix(pr, dark ? '#ffffff' : '#000000', 0.08); S.fixed = true; }
+    const ac = (TH && TH.st.se) || base.ac;
+    if (TH && TH.ctx && acBase !== base.ac) { acBase = base.ac; TH.ctx({ seBase: () => acBase }); }   // 브랜드 컬러 패널의 Secondary 기본값 = 이 업종의 강조색
+    const v = { ...base, hero: B.tok ? TH.mix(pr, base.sf, dark ? 0.84 : 0.9) : base.hero, ac, 'on-ac': TH.onOf(ac),
+      pr, 'pr-h': TH.mix(pr, dark ? '#ffffff' : '#000000', 0.12), 'pr-s': TH.mix(pr, base.sf, dark ? 0.8 : 0.88), 'on-pr': TH.onOf(pr), 'pr-tx': TH.safe(pr, base.sf) };
     Object.entries(v).forEach(([k, x]) => kd.style.setProperty(`--${k}`, x));
-  }
-  function setColor(c, quiet) {
-    if (!/^#[0-9a-f]{6}$/i.test(c)) return;
-    S.color = c.toLowerCase(); try { localStorage.setItem(KEY, S.color); } catch (e) {  }
-    paint(); render(); if (!quiet && S.fixed) toast('글자가 잘 보이도록 대표 색의 밝기를 조금 보정했습니다');
   }
 
   
@@ -134,7 +134,7 @@
     return p;
   }
   function descOf(it, sel) {
-    if (BIZ === 'cafe') return (CO[it.o] || []).filter((g) => !(g === 'temp' && it.temp !== 'both')).map((g) => CG[g][1][sel[g] || 0][0]).filter((x) => !['없음', '기본', '그대로', '우유', '1개'].includes(x)).join(' · ') || (it.temp === 'ice' ? 'ICE' : it.temp === 'hot' ? 'HOT' : '');
+    if (BIZ === 'cafe') return (CO[it.o] || []).filter((g) => !(g === 'temp' && it.temp !== 'both')).map((g) => CG[g][1][sel[g] || 0][0]).filter((x) => !['없음', '기본', '그대로', '우유', '1개', '보통', '기본 20oz'].includes(x)).join(' · ') || (it.temp === 'ice' ? 'ICE' : it.temp === 'hot' ? 'HOT' : '');
     if (it.o === 'burger') return [SET[sel.set || 0][0], ...(sel.set ? [SIDES[sel.side || 0][1], DRINKS[sel.drink || 0][1]] : []), ...(sel.top || []).map((t) => TOPS[t][0])].join(' · ');
     return (CO[it.o] || []).map((g) => CG[g][1][sel[g] || 0][0]).filter((x) => !['보통'].includes(x)).join(' · ');
   }
@@ -170,8 +170,8 @@
   const card = (it) => `<button class="pc" data-a="pick" data-v="${it.id}"><div class="pa">${art(it)}${badge(it.badge)}</div><b>${esc(it.n)}</b>${BIZ === 'food' && it.o === 'burger' ? `<span class="pp">${won(it.p)}<small>세트 ${won(it.p + SET[1][1])}</small></span>` : `<span class="pp">${won(it.p)}</span>`}</button>`;
   function promoBanner() {
     if (S.cat !== 'best') return '';
-    const it = byId(BIZ === 'cafe' ? 'c1' : 'f2');
-    return `<button class="promo" data-a="pick" data-v="${it.id}"><div class="pr-tx"><small>${BIZ === 'cafe' ? '겨울 시즌 한정' : '이번 주 인기'}</small><b>${esc(it.n)}</b><span>${BIZ === 'cafe' ? esc(it.d) : '세트로 바꾸면 사이드 업그레이드 600원'}</span><em>${won(it.p)} ${I('right')}</em></div><div class="pr-art">${art(it)}</div></button>`;
+    const it = byId(BIZ === 'cafe' ? 'c13' : 'f2');
+    return `<button class="promo" data-a="pick" data-v="${it.id}"><div class="pr-tx"><small>${BIZ === 'cafe' ? '이번 주 새 메뉴' : '이번 주 인기'}</small><b>${esc(it.n)}</b><span>${BIZ === 'cafe' ? esc(it.d) : '세트로 바꾸면 사이드 업그레이드 600원'}</span><em>${won(it.p)} ${I('right')}</em></div><div class="pr-art">${art(it)}</div></button>`;
   }
   function cartList(compact) {
     if (!S.cart.length) return `<div class="empty">${I('purchase')}<b>담은 메뉴가 없습니다</b><span>메뉴를 누르면 여기에 담깁니다</span></div>`;
@@ -295,21 +295,19 @@
     const m = S.mod, body = { attract, where: () => where(false), where2: () => where(true), menu, cart: cartScr, pay: payScr, paying, done, scan: scanScr }[S.scr]();
     const modal = !m ? '' : { opt: optModal, set: setModal, up: upModal, nobc: nobcModal, cpn: cpnModal, age: ageModal, a11y: a11yModal, idle: idleModal }[m.k]();
     kd.innerHTML = `${S.scr === 'attract' ? '' : header()}<main class="sb">${S.low && S.scr !== 'attract' ? lowSp() : ''}${body}</main>${modal}${S.toast ? `<div class="toast" role="status">${I('check_circle-fill')}<span>${esc(S.toast)}</span></div>` : ''}`;
+    const mk = m ? `${m.k}|${m.id || ''}` : ''; if (mk && mk === render.last) kd.querySelectorAll('.sheet, .dim').forEach((e) => e.classList.add('still')); render.last = mk;
     strip(); fit();
   }
   function fit() { const [w, h] = RES[S.r], sw = stage.clientWidth - 48, sh = stage.clientHeight - 48; kd.style.transform = `translate(-50%, -50%) scale(${Math.min(sw / w, sh / h, 1)})`; }
   function strip() {
-    const pr = B.pr.some((x) => x[0] === S.color) ? S.color : 'custom';
     SH.strip({ prod: 'kiosk', res: Object.entries(RES).map(([k, [, , l]]) => [k, l]), resCur: S.r,
-      extra: `<label class="sc-sel"><span>업종</span><select data-sc="biz" aria-label="업종">${[['cafe', 'Cafe · 카페'], ['food', 'Restaurant · 버거'], ['retail', 'Retail · 편의점'], ['public', 'Public Service · 공공']].map(([k, l]) => `<option value="${k}"${k === BIZ ? ' selected' : ''}>${l}</option>`).join('')}</select></label>
-        <label class="sc-sel"><span>브랜드 색</span><select data-sc="color" aria-label="브랜드 대표 색">${B.pr.map(([c, l], i) => `<option value="${c}"${c === pr ? ' selected' : ''}>${l}${i ? '' : ' (기본)'}</option>`).join('')}${pr === 'custom' ? `<option value="custom" selected>직접 선택 ${S.color}</option>` : ''}</select></label>
-        <button type="button" class="sc-color dpk-sw" data-sc-pick style="--c:${S.color}" aria-haspopup="dialog" aria-expanded="${!!(window.DPPicker && DPPicker.isOpen('kiosk'))}" aria-label="대표 색 직접 고르기 — 컬러 피커" title="대표 색 직접 고르기"></button>`,
+      extra: `<label class="sc-sel"><span>업종</span><select data-sc="biz" aria-label="업종">${[['cafe', 'Cafe · 카페'], ['food', 'Restaurant · 버거'], ['retail', 'Retail · 편의점'], ['public', 'Public Service · 공공']].map(([k, l]) => `<option value="${k}"${k === BIZ ? ' selected' : ''}>${l}</option>`).join('')}</select></label>`,
       badge: '신규 설계 · 가상 브랜드', note: '모의 결제 · 실제 결제 · POS · 프린터 연동 없음',
-      on: (k, v) => { if (k === 'style') { paint(); render(); } if (k === 'res') { S.r = v; render(); } if (k === 'biz') go(v); if (k === 'color' && v !== 'custom') setColor(v); } });
+      on: (k, v) => { if (k === 'style') { paint(); render(); } if (k === 'res') { S.r = v; render(); } if (k === 'biz') go(v); } });
   }
   function go(biz) { const u = new URLSearchParams({ biz, r: S.r }); location.href = SH.href(`kiosk.html?${u}`); }
-  function toast(m) { S.toast = m; render(); clearTimeout(toast.t); toast.t = setTimeout(() => { S.toast = ''; render(); }, 2400); }
-  function reset(msg) { const keep = { r: S.r, big: S.big, hc: S.hc, low: S.low, color: S.color }; Object.assign(S, fresh(), keep); paint(); render(); if (msg) toast(msg); }
+  function toast(m) { S.toast = m; render(); clearTimeout(toast.t); toast.t = setTimeout(() => { S.toast = ''; const t = kd.querySelector('.toast'); if (t) t.remove(); }, 2400); }
+  function reset(msg) { const keep = { r: S.r, big: S.big, hc: S.hc, low: S.low }; Object.assign(S, fresh(), keep); paint(); render(); if (msg) toast(msg); }
 
   
   let payT;
@@ -356,15 +354,7 @@
 
   kd.addEventListener('click', (e) => { const el = e.target.closest('[data-a]'); if (!el || el.disabled) return; S.idle = 0; if (H[el.dataset.a]) H[el.dataset.a](el.dataset.v, el); });
   kd.addEventListener('keydown', (e) => { if ((e.key === 'Enter' || e.key === ' ') && e.target.classList.contains('attract')) { e.preventDefault(); H.start(); } });
-  const pickBtn = () => document.querySelector('#sc [data-sc-pick]');
-  document.addEventListener('click', (e) => {
-    if (!(e.target.closest && e.target.closest('#sc [data-sc-pick]'))) return;
-    const PK = window.DPPicker; if (!PK) return;
-    if (PK.isOpen('kiosk')) { PK.close(true); return; }
-    PK.open({ key: 'kiosk', anchor: pickBtn, title: '브랜드 대표 색 · 컬러 피커', value: S.color, resetLabel: '업종 기본 색 복원',
-      onInput: (c) => { S.color = c; paint(); const b = pickBtn(); if (b) b.style.setProperty('--c', c); },
-      onChange: (c) => setColor(c), onReset: () => { setColor(B.pr[0][0], true); return S.color; } });
-  });
+  if (TH) TH.on(() => { paint(); render(); });
   ['pointerdown', 'keydown'].forEach((t) => document.addEventListener(t, (e) => { if (e.target.closest && e.target.closest('#sc')) return; S.idle = 0; if (S.mod && S.mod.k === 'idle') { S.mod = null; render(); } }, true));
   setInterval(() => {
     if (root.classList.contains('no-sc')) return;   // 메인 미리보기에서는 멈춘 화면으로 둔다
@@ -377,7 +367,7 @@
   window.addEventListener('resize', fit);
   const s0 = P.get('s');
   if (P.has('demo')) {
-    if (BIZ === 'cafe') { addCart(byId('c1'), { temp: 1 }, 1); addCart(byId('c2'), { temp: 1, size: 1 }, 2); addCart(byId('c13'), { warm: 1 }, 1); S.where = 'in'; }
+    if (BIZ === 'cafe') { addCart(byId('c1'), { temp: 1, size: 1 }, 2); addCart(byId('c10'), {}, 1); addCart(byId('c14'), {}, 1); addCart(byId('c22'), {}, 1); S.where = 'in'; }
     if (BIZ === 'food') { addCart(byId('f1'), { set: 1, side: 1, drink: 3, top: [0] }, 1); addCart(byId('f2'), { set: 0, side: 0, drink: 0, top: [] }, 1); addCart(byId('f14'), {}, 1); S.where = 'out'; }
     if (BIZ === 'retail') { ['r2', 'r2', 'r6', 'r6', 'r3', 'r5', 'r1'].forEach((id) => { const i = S.lines.findIndex((l) => l.id === id); if (i >= 0) S.lines[i].qty++; else S.lines.unshift({ id, qty: 1 }); }); S.scanN = 5; }
   }

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900"><!-- 가상 예시 배경 (직접 그린 추상 도형 · Brand Studio 시연용) -->
+<defs><linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cfe6f3"/><stop offset="1" stop-color="#f4efe4"/></linearGradient></defs>
+<rect width="1600" height="900" fill="url(#s)"/>
+<circle cx="1240" cy="230" r="96" fill="#ffd98a"/>
+<path d="M0 620 280 420 520 560 820 330 1120 540 1360 420 1600 560V900H0z" fill="#7fb3c8"/>
+<path d="M0 720 360 560 640 690 980 520 1280 680 1600 600V900H0z" fill="#3f7f96"/>
+<path d="M0 820 420 720 820 800 1200 700 1600 780V900H0z" fill="#1f4f63"/>
+<rect x="16" y="16" width="1568" height="868" fill="none" stroke="#ffffff" stroke-opacity=".6" stroke-width="6"/>
+</svg>

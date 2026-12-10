@@ -68,10 +68,11 @@
   const preview = (P.get('sc') === '0' && !P.has('emb')) || P.has('still'), emb = P.has('emb');
   const tTo = (t) => (t === 'black' ? 'dark' : t === 'white' ? 'white' : '');
   const thIn = norm(P.get('th')) || (P.has('t') ? tTo(P.get('t')) : '') || (preview ? tTo(root.dataset.t) : norm(load('th')) || tTo(load('t'))) || 'white';
-  const st = { th: thIn, pr: okHex(P.has('pr') ? P.get('pr') : preview ? '' : load('pr')) };
+  const st = { th: thIn, pr: okHex(P.has('pr') ? P.get('pr') : preview ? '' : load('pr')), se: okHex(P.has('se') ? P.get('se') : preview ? '' : load('se')) };   // se: 보조 색 (차트 두 번째 계열 · Kiosk 강조) — 비우면 테마 기본
   if (!preview && !emb) {
     if (P.has('th') || P.has('t')) { save('th', st.th); save('t', THEMES[st.th].t); }
     if (P.has('pr')) save('pr', st.pr);
+    if (P.has('se')) save('se', st.se);
   }
   const shell = () => window.DPShell;
   const cur = () => THEMES[st.th].c || null;
@@ -103,6 +104,7 @@
           '--sel': on, '--tree-on': on, '--tree-on-tx': safe(p, on), '--focus': safe(p, sf), '--ch1': p, '--tab-bar': p, '--top-dot': p });
         if (s && s.gtop === s.pri) v['--gtop'] = p;
       }
+      if (st.se) v['--ch2'] = st.se;   // 보조 색: 차트 두 번째 계열
     } else if (MAP === 'app') {
       if (s) {
         Object.assign(v, { '--shell': s.top, '--shell-fg': s.topTx, '--shell-sub': alpha(s.topTx, 0.72), '--shell-accent': s.topSel, '--shell-press': mix(s.top, s.topTx, 0.12),
@@ -120,6 +122,7 @@
           '--focus': safe(p, sf), '--c1': p });
         if (!dark) { v['--hero-bg'] = p; v['--hero-fg'] = onOf(p); }
       }
+      if (st.se) v['--c2'] = st.se;   // 보조 색: 차트 두 번째 계열
     }
     return v;
   }
@@ -139,11 +142,13 @@
   function set(patch, o = {}) {
     if ('th' in patch) st.th = norm(patch.th) || st.th;
     if ('pr' in patch) st.pr = okHex(patch.pr);
+    if ('se' in patch) st.se = okHex(patch.se);
     paint(); if (shell()) shell().st.t = THEMES[st.th].t;   // 체험 막대가 다른 제품으로 넘길 밝기 값
-    if (o.save !== false) { save('th', st.th); save('t', THEMES[st.th].t); save('pr', st.pr); }
-    if (o.post !== false) document.querySelectorAll('iframe').forEach((f) => { try { f.contentWindow.postMessage({ dp: 'th', th: st.th, pr: st.pr }, '*'); } catch (e) {  } });
+    if (o.save !== false) { save('th', st.th); save('t', THEMES[st.th].t); save('pr', st.pr); save('se', st.se); }
+    if (o.post !== false) document.querySelectorAll('iframe').forEach((f) => { try { f.contentWindow.postMessage({ dp: 'th', th: st.th, pr: st.pr, se: st.se }, '*'); } catch (e) {  } });
     subs.forEach((fn) => fn(st));
     repaint();
+    if (window.DPPicker && DPPicker.sync) { DPPicker.sync('dpc', priCur()); if (st.se) DPPicker.sync('dpc2', st.se); }   // 패널 HEX ↔ 열린 컬러 피커
   }
   function onShell(k) {
     if (k === 't') { const t = (shell() ? shell().st.t : root.dataset.t) === 'black' ? 'dark' : 'white'; if (THEMES[st.th].t !== THEMES[t].t || THEMES[st.th].g !== 'base') { st.th = t; save('th', st.th); } }
@@ -151,10 +156,10 @@
   }
   window.addEventListener('message', (e) => {
     const m = e.data; if (!m || !m.dp) return;
-    if (m.dp === 'th') set({ th: m.th, pr: m.pr }, { save: false });
+    if (m.dp === 'th') set({ th: m.th, pr: m.pr, ...('se' in m ? { se: m.se } : {}) }, { save: false });   // se 를 보내지 않는 쪽(Brand Studio)은 보조 색을 건드리지 않는다
     if (m.dp === 'thUp' && MAP === 'host') { st.th = norm(m.th) || st.th; save('th', st.th); save('t', THEMES[st.th].t); subs.forEach((fn) => fn(st)); repaint(); }   // 앱 안에서 밝게/어둡게를 직접 바꿈
   });
-  const q = () => `&th=${st.th}${st.pr ? `&pr=${st.pr.slice(1)}` : ''}`;
+  const q = () => `&th=${st.th}${st.pr ? `&pr=${st.pr.slice(1)}` : ''}${st.se ? `&se=${st.se.slice(1)}` : ''}`;
   let ctx = { d: () => (shell() ? shell().st.d : root.dataset.d), setD: (v) => shell() && shell().choose('d', v), prod: '' };
   const mounts = [];
   const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -167,28 +172,44 @@
   const pv = (k) => { const s = THEMES[k].c || BASE_PV[k];
     return `<span class="dpc-pv" aria-hidden="true" style="--p-top:${s.top};--p-menu:${s.topTx};--p-on:${s.topSel};--p-line:${s.topLine && s.topLine !== 'transparent' ? s.topLine : s.top};--p-rail:${s.rail};--p-railon:${s.railOn};--p-lnb:${s.lnb};--p-tree:${s.treeOn};--p-frame:${s.bg};--p-body:${s.sf};--p-srch:${s.srch};--p-srchln:${s.srchLn};--p-gh:${s.gh};--p-gtop:${s.gtop};--p-sel:${s.sel};--p-pri:${s.pri};--p-crud:${s.crud};--p-crudln:${s.crudLn || s.crud};--p-ln:${s.ln}">
       <i class="t"><i></i><i></i><i class="on"></i></i><i class="r"><i></i></i><i class="n"><i></i></i><i class="b"><i class="s"></i><i class="bt"><i></i><i></i><i class="p"></i></i><i class="g"></i><i class="sl"></i></i></span>`; };
-  const SCOPE = [['mdi', 'PC MDI · SDI', '전체 토큰'], ['lab', 'Template Lab', '전체 토큰'], ['mobile', 'Mobile · Tablet', '전체 토큰'], ['pda', 'PDA', 'LCD 업무 화면 · 단말 외형 유지'], ['kiosk', 'Kiosk', '업종 브랜드 색 유지 · 적용 안 함']];
+  const SCOPE = [['mdi', 'PC MDI · SDI'], ['lab', 'Template Lab'], ['mobile', 'Mobile · Tablet'], ['pda', 'PDA (LCD 업무 화면)'], ['kiosk', 'Kiosk (상품 이미지 · 결제 수단 · 상태 색은 유지)']];
+  const REC = [['#1d4f8a', 'Navy'], ['#0f766e', 'Teal']];
+  const SE_DEF = '#f08c00';
   const sw = (k) => `<i class="dpc-dot" aria-hidden="true" style="--a:${THEMES[k].sw[0]};--b:${THEMES[k].sw[1]}"></i>`;
+  function derive(p) {
+    const dark = THEMES[st.th].t === 'black', sf = (cur() && cur().sf) || (getComputedStyle(root).getPropertyValue(MAP === 'app' ? '--surface' : '--sf').trim()) || (dark ? '#1b1c1e' : '#ffffff');
+    const ok = /^#[0-9a-f]{6}$/i.test(sf) ? sf : (dark ? '#1b1c1e' : '#ffffff');
+    return [['Primary', p, '주요 버튼 · 선택 표시'], ['Hover · Active', mix(p, '#000000', 0.16), '마우스 올림 · 누름'], ['Selected', mix(p, ok, dark ? 0.8 : 0.88), '선택한 행 · 메뉴 바탕'],
+      ['Subtle', mix(p, ok, 0.8), '옅은 강조 바탕'], ['Focus · Border', safe(p, ok), '초점 테두리 · 강조 글자'], ['On Primary', onOf(p), '주요 색 위 글자']];
+  }
+  const seBase = () => {
+    if (ctx.seBase) { const v = okHex(ctx.seBase()); if (v) return v; }
+    let d = document; if (MAP === 'host') { try { const f = document.querySelector('iframe'); d = (f && f.contentDocument) || d; } catch (e) {  } }
+    const k = MAP === 'pc' ? '--ch2' : '--c2', v = getComputedStyle(d.documentElement).getPropertyValue(k).trim();
+    return okHex(v) || SE_DEF;
+  };
+  const priBase = () => { const s = cur(); return s ? s.pri : (st.th === 'dark' ? (ctx.d() === 'b' ? '#0a84ff' : '#2f6fe4') : (ctx.d() === 'b' ? '#0071e3' : '#256ef4')); };
   function html() {
-    const d = ctx.d(), s = cur();
-    const priNow = st.pr || (s ? s.pri : (getComputedStyle(root).getPropertyValue(MAP === 'app' ? '--primary' : '--brb').trim() || '#256ef4'));
-    const on = onOf(priNow), c1 = cr(priNow, on);
-    const note = st.pr ? `사용자 지정 컬러 적용 중 · 버튼 글자 ${on === '#ffffff' ? '흰색' : '검정'} 자동 · 대비 ${c1.toFixed(1)}:1` : `${NAME[st.th]} 기본 주요 색 · 버튼 글자 대비 ${c1.toFixed(1)}:1`;
+    const d = ctx.d(), priNow = st.pr || priBase(), on = onOf(priNow), c1 = cr(priNow, on);
     const p0 = typeof ctx.prod === 'function' ? ctx.prod() : ctx.prod, prod = p0 === 'sdi' ? 'mdi' : p0 === 'tablet' ? 'mobile' : p0;
-    const gn = GROUPS.find((x) => x[0] === THEMES[st.th].g);
-    return `<div class="dpc-h"><b>사용자 지정 컬러</b><button type="button" class="dpc-x" data-dpc-a="close" aria-label="사용자 지정 컬러 닫기" title="닫기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
+    const field = (k, c, label) => `<div class="dpc-pick"><button type="button" class="dpk-sw" data-dpc-a="${k === 'se' ? 'pickSe' : 'pick'}" style="--c:${c}" aria-haspopup="dialog" aria-expanded="${!!(window.DPPicker && DPPicker.isOpen(k === 'se' ? 'dpc2' : 'dpc'))}" aria-label="${label} 컬러 피커 열기" title="컬러 피커"></button><label><span>HEX</span><input type="text" value="${c.replace('#', '').toUpperCase()}" maxlength="7" spellcheck="false" data-dpc-in="${k === 'se' ? 'sehex' : 'hex'}" aria-label="${label} HEX 직접 입력"></label></div>`;
+    const tok = derive(priNow).map(([n, c, u]) => `<li><i style="background:${c}"></i><b>${n}</b><code>${c.toUpperCase()}</code><span>${u}</span></li>`).join('');
+    const bs = ctx.bsLink === false ? '' : `<a class="dpc-bs" href="brand-studio.html?d=${d}&t=${THEMES[st.th].t}">로고 · 기업명까지 입혀 보기 <b>Brand Studio</b> <span aria-hidden="true">→</span></a>`;
+    return `<div class="dpc-h"><b>브랜드 컬러</b></div>
     <div class="dpc-b">
-      <div class="dpc-now">${pv(st.th)}<p><small>선택한 테마 · ${esc(gn[1])}</small><b>${sw(st.th)}${NAME[st.th]}</b><span>테마는 위쪽 툴바의 원형 단추로 바꿉니다. 여기서는 이 테마의 주요 색만 개인화합니다.</span></p></div>
-      <section><h4><span class="dpc-no">1</span>주요 색 <small>${st.pr ? '사용자 지정' : `${NAME[st.th]} 기본`}</small></h4>
-        <div class="dpc-sw" role="group" aria-label="컬러 프리셋">${PRESETS.map(([c, n]) => `<button type="button" data-dpc-a="pr" data-v="${c}" style="--c:${c}" aria-pressed="${st.pr === c}" title="${esc(n)} ${c.toUpperCase()}" aria-label="${esc(n)} ${c}"></button>`).join('')}</div>
-        <div class="dpc-pick"><button type="button" class="dpk-sw" data-dpc-a="pick" style="--c:${priNow}" aria-haspopup="dialog" aria-expanded="${!!(window.DPPicker && DPPicker.isOpen('dpc'))}" aria-label="컬러 피커 열기 — 색 영역 · 색상 막대 · HEX · RGB" title="컬러 피커"></button><label><span>HEX</span><input type="text" value="${priNow.replace('#', '').toUpperCase()}" maxlength="7" spellcheck="false" data-dpc-in="hex" aria-label="주요 색 HEX 직접 입력"></label></div>
-        <p class="dpc-note">${esc(note)}</p>
-        <button type="button" class="dpc-btn" data-dpc-a="prReset"${st.pr ? '' : ' disabled'}>${NAME[st.th]} 기본 색 복원</button>
+      <div class="dpc-cur"><small>현재 테마</small><b>${sw(st.th)}${d === 'b' ? 'B · Rounded' : 'A · KRDS'} · ${NAME[st.th]}</b><span>스타일 · 테마는 위쪽 툴바에서 바꿉니다</span></div>
+      <section><h4>Primary <span>주 색상</span><small>${st.pr ? '사용자 지정' : '테마 기본'}</small></h4>
+        ${field('pr', priNow, 'Primary 주 색상')}
+        <p class="dpc-note dpc-ok">주요 버튼 · 선택 표시 · 메뉴 강조 · 버튼 글자 ${on === '#ffffff' ? '흰색' : '검정'} 자동 (대비 ${c1.toFixed(1)}:1)</p>
       </section>
-      <section><h4><span class="dpc-no">2</span>적용 범위</h4><ul class="dpc-scope">${SCOPE.map(([k, n, x]) => `<li class="${k === prod ? 'cur' : ''}${k === 'kiosk' ? ' off' : ''}"><b>${n}</b><span>${x}</span></li>`).join('')}</ul>
-        <p class="dpc-note">테마 7종은 색 토큰 전체(헤더 · 메뉴 · 탭 · 조회 조건 · 버튼 · 입력 · 그리드 · 팝업 · 메시지 · 상태)를 바꾸는 완성된 전환이고, 사용자 지정 컬러는 선택한 테마의 주요 색만 바꿉니다. 모서리 · 아이콘 · 밀도는 스타일(A/B)을 따릅니다.</p>
-        <p class="dpc-note">${RULE}</p></section>
-      <section><h4><span class="dpc-no">3</span>전체 설정 초기화</h4><button type="button" class="dpc-btn wide" data-dpc-a="reset">A · White · 기본 색으로 되돌리기</button></section>
+      <section><h4>Secondary <span>보조 색상</span><small>${st.se ? '사용자 지정' : '테마 기본'}</small></h4>
+        ${field('se', st.se || seBase(), 'Secondary 보조 색상')}
+        <p class="dpc-note">차트 두 번째 계열${prod === 'kiosk' ? ' · Kiosk 배지 · 강조' : ''}에만 씁니다</p>
+      </section>
+      <details class="dpc-more"><summary>자동으로 만드는 색</summary><ul class="dpc-tok">${tok}</ul><p class="dpc-note">Hover · Selected · Focus 같은 상태 색은 주요 색에서 자동으로 만들고, 밝은 색 · 어두운 색이어도 글자 대비를 맞춥니다. 성공 · 경고 · 오류 색은 바뀌지 않습니다.</p></details>
+      <button type="button" class="dpc-btn wide" data-dpc-a="prReset"${st.pr || st.se ? '' : ' disabled'}>기본 색으로 되돌리기 <small>테마는 그대로</small></button>
+      <details class="dpc-more"><summary>적용 범위</summary><ul class="dpc-scope">${SCOPE.map(([k, n]) => `<li class="${k === prod ? 'cur' : ''}"><b>${n}</b></li>`).join('')}</ul><p class="dpc-note">한 번 고른 색은 모든 기기에 함께 적용되고 이 브라우저에 저장됩니다. ${RULE}</p></details>
+      ${bs}
     </div>`;
   }
   function repaint() {
@@ -213,9 +234,31 @@
     const pop = GROUPS.map(([g, gn]) => `<p>${gn}</p>${inG(g).map((k) => `<button type="button" data-thb-th="${k}" aria-pressed="${st.th === k}">${sw(k)}<span>${NAME[k]}</span></button>`).join('')}`).join('');
     return `<div class="thb" data-ab="${o.ab ? 1 : 0}" role="group" aria-label="스타일 · 테마 7종 · 사용자 지정 컬러">${ab}<div class="thb-row">${dots}</div>
       <div class="thb-fold"><button type="button" class="thb-cur" data-thb-fold aria-expanded="false" aria-haspopup="true" aria-label="테마 고르기 · 현재 ${NAME[st.th]}">${sw(st.th)}<span>${NAME[st.th]}</span>${CHEV}</button><div class="thb-pop" role="group" aria-label="테마 7종" hidden>${pop}</div></div>
-      <button type="button" class="thb-pick" data-thb-pick aria-pressed="${pickOn()}" title="사용자 지정 컬러 — 컬러 피커 · HEX" aria-label="사용자 지정 컬러 — 컬러 피커 · HEX · 기본 색 복원">${PICK}${st.pr ? `<i class="thb-pr" style="--c:${st.pr}" aria-hidden="true"></i>` : ''}</button></div>`;
+      <button type="button" class="thb-pick" data-thb-pick aria-pressed="${pickOn()}" title="브랜드 컬러 — 컬러 피커 · HEX" aria-label="브랜드 컬러 — 컬러 피커 · HEX · 기본 색 복원">${PICK}${st.pr ? `<i class="thb-pr" style="--c:${st.pr}" aria-hidden="true"></i>` : ''}</button></div>`;
   }
+  
+  const HD_W = 20, HD_H = 56;
+  const ARR = (open) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${open ? 'M9 5l7 7-7 7' : 'M15 5l-7 7 7 7'}" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  let tab = null;
+  function paintTab() {
+    if (!mounts.length || root.classList.contains('no-sc')) { if (tab) tab.hidden = true; return; }
+    if (!tab) {
+      tab = document.createElement('button'); tab.type = 'button'; tab.className = 'dpc-hd'; tab.setAttribute('aria-controls', document.getElementById('dpc') ? 'dpc' : (mounts[0].id || ''));
+      tab.addEventListener('click', () => { if (ctx.onPick) ctx.onPick(); else toggle(); paintBars(); });
+      document.body.appendChild(tab);
+    }
+    const open = pickOn(), fx = document.getElementById('dpc');
+    tab.hidden = false; tab.classList.toggle('open', open); tab.setAttribute('aria-expanded', String(open));
+    const t = open ? '브랜드 컬러 패널 접기' : '브랜드 컬러 패널 펼치기';
+    if (tab.title !== t) { tab.title = t; tab.setAttribute('aria-label', t); tab.innerHTML = ARR(open); }
+    const top = ctx.hdTop ? ctx.hdTop() : fx ? parseFloat(getComputedStyle(fx).top) || 0 : 0;
+    const edge = open ? (ctx.hdEdge ? ctx.hdEdge() : fx ? innerWidth - fx.offsetWidth : innerWidth) : innerWidth;
+    const right = open ? Math.max(0, Math.min(innerWidth - edge - HD_W / 2, innerWidth - HD_W)) : 0;
+    tab.style.right = `${right}px`; tab.style.top = `${Math.round(top + (innerHeight - top - HD_H) / 2)}px`;
+  }
+  window.addEventListener('resize', () => paintTab());
   function paintBars() {
+    paintTab();
     document.querySelectorAll('.thb').forEach((el) => {
       const a = document.activeElement, keep = a && el.contains(a) ? ['thbTh', 'thbD', 'thbPick', 'thbFold'].find((k) => k in a.dataset) : null, kv = keep ? a.dataset[keep] : '';
       const t = document.createElement('div'); t.innerHTML = bar({ ab: el.dataset.ab === '1' }); const n = t.firstElementChild;
@@ -261,31 +304,38 @@
       const a = b.dataset.dpcA, v = b.dataset.v;
       if (a === 'close') { toggle(false); if (ctx.onClose) ctx.onClose(); return; }
       if (a === 'pick') { pick(); return; }
+      if (a === 'pickSe') { pick('se'); return; }
       if (a === 'd') { if (ctx.d() !== v) ctx.setD(v); repaint(); }
       if (a === 'th') set({ th: v });
       if (a === 'pr') set({ pr: v });
-      if (a === 'prReset') set({ pr: '' });
+      if (a === 'prReset') set({ pr: '', se: '' });   // 사용자 지정 색만 초기화 · 테마 유지
       if (a === 'reset') { if (ctx.d() !== 'a') ctx.setD('a'); set({ th: 'white', pr: '' }); }
     });
     el.addEventListener('input', (e) => {
       const i = e.target.dataset && e.target.dataset.dpcIn; if (!i) return;
       const c = okHex(e.target.value); if (!c) return;
-      if (i === 'hex' && e.target.value.replace('#', '').length === 6) set({ pr: c });
+      if (e.target.value.replace('#', '').length === 6) set(i === 'sehex' ? { se: c } : { pr: c });
     });
-    el.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.dataset && e.target.dataset.dpcIn === 'hex') { const c = okHex(e.target.value); if (c) set({ pr: c }); } });
+    el.addEventListener('keydown', (e) => { const i = e.key === 'Enter' && e.target.dataset && e.target.dataset.dpcIn; if (i === 'hex' || i === 'sehex') { const c = okHex(e.target.value); if (c) set(i === 'sehex' ? { se: c } : { pr: c }); } });
   }
   const priCur = () => { const s = cur(); return st.pr || (s ? s.pri : (getComputedStyle(root).getPropertyValue(MAP === 'app' ? '--primary' : '--brb').trim() || '#256ef4')); };
-  function pick() {
+  function pick(which) {
     const PK = window.DPPicker; if (!PK) return;
+    if (which === 'se') {
+      if (PK.isOpen('dpc2')) { PK.close(true); return; }
+      PK.open({ key: 'dpc2', anchor: () => document.querySelector('.dpc [data-dpc-a="pickSe"]'), title: 'Secondary 보조 색상 · 컬러 피커', value: st.se || seBase(), resetLabel: '테마 기본 색',
+        onInput: (c) => set({ se: c }, { save: false }), onChange: (c) => set({ se: c }), onReset: () => { set({ se: '' }); return seBase(); } });
+      return;
+    }
     if (PK.isOpen('dpc')) { PK.close(true); return; }
-    PK.open({ key: 'dpc', anchor: () => document.querySelector('.dpc [data-dpc-a="pick"]'), title: '주요 색 · 컬러 피커', value: priCur(), resetLabel: `${NAME[st.th]} 기본 색`,
+    PK.open({ key: 'dpc', anchor: () => document.querySelector('.dpc [data-dpc-a="pick"]'), title: 'Primary 주 색상 · 컬러 피커', value: priCur(), resetLabel: `${NAME[st.th]} 기본 색`,
       onInput: (c) => set({ pr: c }, { save: false }), onChange: (c) => set({ pr: c }), onReset: () => { set({ pr: '' }); return priCur(); } });
   }
   function mount(el, o = {}) {
     Object.assign(ctx, o);
     if (!el) {
       if (root.classList.contains('no-sc')) return null;   // 미리보기 · 해상도 틀 안쪽에는 패널을 두지 않는다
-      el = document.createElement('aside'); el.className = 'dpc dpc-fixed'; el.id = 'dpc'; el.setAttribute('aria-label', '사용자 지정 컬러');
+      el = document.createElement('aside'); el.className = 'dpc dpc-fixed'; el.id = 'dpc'; el.setAttribute('aria-label', '브랜드 컬러');
       document.body.appendChild(el);
       let open = load(ctx.dpcKey || 'dpc'); open = open === null ? (ctx.dpcDefault ?? false) : open === '1';   // 처음엔 닫힘 (컬러 피커로 필요할 때만 연다) · 페이지마다 따로 기억할 때 dpcKey
       if (P.get('dpc')) open = P.get('dpc') === '1';
@@ -299,9 +349,10 @@
     open = typeof open === 'boolean' ? open : !root.classList.contains('dpc-on');
     root.classList.toggle('dpc-on', open); save(ctx.dpcKey || 'dpc', open ? '1' : '0'); repaint();
     window.dispatchEvent(new Event('resize'));
-    if (open) { const f = document.querySelector('#dpc button'); if (f) f.focus({ preventScroll: true }); }
+    setTimeout(() => window.dispatchEvent(new Event('resize')), 240);   // 밀어내는 화면(넓은 창)은 슬라이드가 끝난 뒤 크기를 다시 잰다
   }
 
   paint();
-  window.DPTheme = { st, SPEC: THEMES, THEMES, ORDER, NAME, GROUPS, PRESETS, RULE, set, onShell, q, mount, toggle, repaint, sw, bar, fold, paintBars, on: (fn) => subs.push(fn), cr, safe, onOf, mix };
+  const setCtx = (o) => { Object.assign(ctx, o); repaint(); };   // 제품이 패널에 값을 알려 줄 때 (Kiosk 보조 색 기본값 등)
+  window.DPTheme = { ctx: setCtx, st, SPEC: THEMES, THEMES, ORDER, NAME, GROUPS, PRESETS, REC, RULE, derive, pri: () => st.pr || priBase(), set, onShell, q, mount, toggle, repaint, sw, bar, fold, paintBars, on: (fn) => subs.push(fn), cr, safe, onOf, mix };
 })();

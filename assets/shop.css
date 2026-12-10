@@ -20,9 +20,8 @@ html[data-t="black"] #kd.shop { --sd: 0 0 0 1px rgba(255, 255, 255, .06); }
 .bt2 > .cb-go { flex: 2; }
 #kd.shop .mock { display: flex; align-items: center; justify-content: center; gap: .35em; font-size: .52em; color: var(--tx2); }
 #kd.shop .mock .ic { width: 1.25em; height: 1.25em; }
-.bdg { position: absolute; left: .45em; top: .45em; padding: .15em .55em; border-radius: var(--r1); background: var(--ac); color: #fff; font-size: .46em; font-weight: 800; letter-spacing: .02em; font-style: normal; }
+.bdg { position: absolute; left: .45em; top: .45em; padding: .15em .55em; border-radius: var(--r1); background: var(--ac); color: var(--on-ac, #fff); font-size: .46em; font-weight: 800; letter-spacing: .02em; font-style: normal; }
 .bdg.hot { background: var(--pr); color: var(--on-pr); }
-html[data-t="black"] .bdg:not(.hot):not(.age) { color: #1a1a1a; }
 .bdg.age { background: #c92a2a; }
 .bdg.sm { position: static; font-size: .9em; padding: .05em .45em; vertical-align: .05em; }
 .op-h .bdg { position: static; display: inline-block; margin-top: .5em; font-size: .56em; }
@@ -263,7 +262,7 @@ html[data-t="black"] .rli .dc, html[data-t="black"] .rr.dc b { color: #ff8787; }
 @keyframes fd { from { opacity: 0; } }
 .sheet { position: absolute; left: 0; right: 0; bottom: 0; z-index: 21; max-height: 88%; overflow-y: auto; display: flex; flex-direction: column; gap: .9em; padding: 1.4em 1.4em 1.6em; background: var(--sf); border-radius: var(--r3) var(--r3) 0 0; box-shadow: 0 -.4em 2em rgba(0, 0, 0, .25); animation: up .25s ease-out; }
 @keyframes up { from { transform: translateY(30%); opacity: 0; } }
-#kd.r-l .sheet, .sheet.age, .sheet.idle { left: 50%; right: auto; bottom: auto; top: 50%; width: 40em; max-width: calc(100% - 4em); border-radius: var(--r3); transform: translate(-50%, -50%); animation: zm .22s ease-out; }
+.sheet.still, .dim.still { animation: none !important; }   #kd.r-l .sheet, .sheet.age, .sheet.idle { left: 50%; right: auto; bottom: auto; top: 50%; width: 40em; max-width: calc(100% - 4em); border-radius: var(--r3); transform: translate(-50%, -50%); animation: zm .22s ease-out; }
 @keyframes zm { from { transform: translate(-50%, -46%); opacity: 0; } }
 #kd.low.r-l .sheet, #kd.low .sheet.age, #kd.low .sheet.idle { top: auto; bottom: 1.4em; transform: translateX(-50%); animation: none; }
 .op-h { display: flex; justify-content: space-between; gap: 1em; align-items: flex-start; }
@@ -360,16 +359,18 @@ html[data-t="black"] .age-i { background: #3a2410; color: #ffa94d; }
 #kd.shop .toast .ic { width: 1.4em; height: 1.4em; color: #69db7c; flex: none; }
 @keyframes tst { from { transform: translate(-50%, .6em); opacity: 0; } }
 
-.biz-cafe .sh-h .brand b, .biz-cafe .att-tx h1, .biz-cafe h2, .biz-cafe .promo b, .biz-cafe .op-h b, .biz-cafe .done .no { font-family: 'Noto Serif KR', 'Nanum Myeongjo', Batang, 'AppleMyungjo', serif; font-weight: 800; letter-spacing: -.02em; }
-.biz-cafe .att-tx h1 { font-size: 2.6em; }
-.biz-cafe .sh-h { background: var(--bg); }
-.biz-cafe .cats { background: var(--bg); }
-.biz-cafe .cats button { background: transparent; border: .08em solid var(--ln); }
-.biz-cafe .cats button[aria-pressed="true"] { border-color: var(--pr); background: var(--pr); color: var(--on-pr); }
+.biz-cafe .att-tx h1 { font-size: 2.6em; font-weight: 900; letter-spacing: -.03em; }
+.biz-cafe .sh-h .brand b, .biz-cafe h2, .biz-cafe .promo b, .biz-cafe .op-h b, .biz-cafe .done .no { font-weight: 900; letter-spacing: -.02em; }
+.biz-cafe .sh-h { background: var(--sf); }
+.biz-cafe .cats { background: var(--sf); }
+.biz-cafe:not(.r-l) .cats { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: .3em; padding: .6em .9em .7em; }
+.biz-cafe:not(.r-l) .cats button { min-height: 3.4em; padding: 0 .2em; border-radius: var(--r1); font-size: .7em; background: var(--sf2); }
+.biz-cafe .cats button[aria-pressed="true"] { background: var(--pr); color: var(--on-pr); }
 .biz-cafe .pc { border-color: transparent !important; }
 .biz-cafe .pc .pa { background: var(--hero); }
+.biz-cafe .pc .pp { font-size: .78em; font-weight: 900; }
 .biz-cafe .promo { background: linear-gradient(120deg, var(--pr), var(--pr-h)); }
-html[data-d="b"] .biz-cafe .pc .pa { border-radius: 50% 50% var(--r2) var(--r2) / 40% 40% var(--r2) var(--r2); }
+html[data-d="b"] .biz-cafe .pc .pa { border-radius: var(--r2); }
 
 .biz-food .sh-h { background: #1d1a17; color: #fff4e6; border-bottom: .18em solid var(--pr); }
 .biz-food .sh-h .brand small { color: #c2b2a1; }

@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="240" height="240"><!-- 가상 예시 로고 (Brand Studio 시연용 · 실제 기업 아님) -->
+<circle cx="60" cy="60" r="56" fill="#f5c400"/>
+<circle cx="60" cy="60" r="22" fill="#7a4a00"/>
+<g stroke="#7a4a00" stroke-width="8" stroke-linecap="round"><path d="M60 18v10M60 92v10M18 60h10M92 60h10M30 30l7 7M83 83l7 7M30 90l7-7M83 37l7-7"/></g>
+</svg>

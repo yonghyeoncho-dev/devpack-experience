@@ -10,23 +10,89 @@
   
   const PCRES = [['fit', '창 맞춤'], ['1280x800', '1280×800'], ['1440x900', '1440×900'], ['1920x1080', '1920×1080']];
   const TPL = [['home', '대시보드'], ['emp', '직원관리'], ['code', '공통코드'], ['msg', '메시지 팝업'], ['quote', '조건 + 리스트'], ['prod', '조건 + 리스트 + 탭'], ['guide', '디자인 가이드']];
-  const NARROW = window.innerWidth < 900 && !P.has('emb');
-  const resNow = PCRES.some((r) => r[0] === P.get('res')) ? P.get('res') : (NARROW ? '1280x800' : 'fit');
+  
+  const MT = [['A', '상단 + 세로 드롭다운'], ['B', '상단 2줄 (하위 메뉴 가로 줄)'], ['C', '상단 + 왼쪽 트리'], ['D', '상단 + 계단식 팝업 (왼쪽 메뉴 없음)'], ['E', '왼쪽 아이콘 막대 + 팝업 트리 (상단 메뉴 없음)'], ['F', '상단 + 전체 폭 메가 메뉴']];
+  const mtOk = (v) => (MT.some((m) => m[0] === v) ? v : '');
+  const mtLoad = () => { let v = P.get('mt'); if (v === null) { try { v = localStorage.getItem('dp-exp-mt'); } catch (e) { v = ''; } } return mtOk(String(v || '').toUpperCase()); };
+  const mtSave = (v) => { try { localStorage.setItem('dp-exp-mt', v); } catch (e) {  } };
+  const mtName = (v) => (v ? `유형 ${v} · ${MT.find((m) => m[0] === v)[1]}` : '쇼케이스 기본 · 상단 + 아이콘 줄 + 트리');
+  const mtBar = (cur) => (MODE !== 'mdi' ? '' : `<div class="sc-mt" role="group" aria-label="메뉴 유형 (기존 DevPack 메뉴 옵션)"><span class="sc-mt-l">메뉴</span>${[['', '기본'], ...MT.map(([k]) => [k, k])].map(([k, l]) => `<button type="button" data-mt="${k}" aria-pressed="${k === cur}" title="${mtName(k)}" aria-label="메뉴 ${mtName(k)}">${l}</button>`).join('')}<b class="sc-mt-now" aria-live="polite">${cur ? MT.find((m) => m[0] === cur)[1] : '쇼케이스 기본'}</b></div>`);
+  const NARROW = window.innerWidth < (MODE === 'mdi' ? 1200 : 900) && !P.has('emb');
+  const requestedRes = PCRES.some(([key]) => key === P.get('res')) ? P.get('res') : null;
+  let resNow = requestedRes || (NARROW ? '1280x800' : 'fit');
+  const inlineMDI = MODE === 'mdi' && !P.has('emb') && (!requestedRes || requestedRes === 'fit');
+  function setResolution(value) {
+    resNow = value;
+    const url = new URL(location.href);
+    url.searchParams.set('res', value);
+    history.replaceState(history.state, '', url);
+  }
   const resHref = (v, keep) => { const q = new URLSearchParams(location.search); ['res', 'emb', 'sc', 'd', 't'].forEach((k) => q.delete(k)); Object.entries(keep || {}).forEach(([k, x]) => q.set(k, x)); if (v !== 'fit' || NARROW) q.set('res', v); return SH.href(`pc.html?${q}`) + location.hash; };
   const BADGE = '대표 업무 6종 + 대시보드 · 그 밖의 메뉴는 구조만';
   const NOTE = '가상 데이터 · 디자인 검토용 HTML 재구성 (실제 납품 · Nexacro 화면 아님)';
-  if (resNow !== 'fit' && !P.has('emb')) {
+  const scrollPositions = new WeakMap();
+  function keepWorkspaceScroll(workspace, resize) {
+    const positions = Array.from(workspace?.querySelectorAll('.wa, .gd-wrap, .tree-l, .tabs') || [], (element) => {
+      const { scrollTop, scrollLeft } = element;
+      const prior = scrollPositions.get(element);
+      return {
+        element,
+        top: prior?.appliedTop === scrollTop ? prior.top : scrollTop,
+        left: prior?.appliedLeft === scrollLeft ? prior.left : scrollLeft,
+      };
+    });
+    resize();
+    for (const position of positions) {
+      const { element, top, left } = position;
+      element.scrollTop = top;
+      element.scrollLeft = left;
+      scrollPositions.set(element, { ...position, appliedTop: element.scrollTop, appliedLeft: element.scrollLeft });
+    }
+  }
+  if (resNow !== 'fit' && !P.has('emb') && !inlineMDI) {
     const [w, h] = resNow.split('x').map(Number), q = new URLSearchParams(location.search); q.delete('res'); q.set('sc', '0'); q.set('emb', '1'); q.set('d', SH.st.d); q.set('t', SH.st.t);
     root.classList.add('pc-framed');
     app.innerHTML = `<div class="pc-stage"><iframe id="dp-frame" title="PC 화면 ${w}×${h}" src="pc.html?${q}${location.hash}" style="width:${w}px;height:${h}px"></iframe><span class="pc-size">${w}×${h} · 창에 맞춰 축소</span></div>`;
     const fr = document.getElementById('dp-frame'), stg = app.firstElementChild;
-    const fit = () => { fr.style.transform = `translate(-50%, -50%) scale(${Math.min((stg.clientWidth - 48) / w, (stg.clientHeight - 56) / h, 1)})`; };
-    window.addEventListener('resize', fit); fit();
-    let tplCur = P.get('s') || (location.hash.slice(2) || 'home');
-    const paint = () => SH.strip({ prod: MODE, res: PCRES, resCur: resNow, tpl: TPL, tplCur, badge: BADGE, note: NOTE,
-      on: (k, v) => { if (k === 'res') location.href = resHref(v); if (k === 'tpl') { tplCur = v; fr.contentWindow.postMessage({ dp: 'tpl', v }, '*'); } } });
+    const sizeLabel = stg.querySelector('.pc-size');
+    const fit = () => {
+      const fixed = resNow !== 'fit';
+      const width = fixed ? Number(resNow.split('x')[0]) : Math.max(1200, stg.clientWidth);
+      const height = fixed ? Number(resNow.split('x')[1]) : Math.max(1, stg.clientHeight - 56);
+      const scale = Math.max(0.01, Math.min((stg.clientWidth - 48) / width, (stg.clientHeight - 56) / height, 1));
+      keepWorkspaceScroll(MODE === 'mdi' ? fr.contentDocument?.getElementById('app') : null, () => {
+        fr.style.width = `${width}px`;
+        fr.style.height = `${height}px`;
+      });
+      fr.style.transform = `translate(-50%, -50%) scale(${scale})`;
+      fr.title = `PC ?? ${width}?${height}`;
+      sizeLabel.textContent = fixed ? fr.title + ' ? ?? ?? ??' : '? ??';
+    };
+    new ResizeObserver(fit).observe(stg); fit();
+    let tplCur = P.get('s') || (location.hash.slice(2) || 'home'), mtCur = mtLoad();
+    const paint = () => SH.strip({ prod: MODE, res: PCRES, resCur: resNow, tpl: TPL, tplCur, badge: BADGE, note: NOTE, extra: mtBar(mtCur),
+      on: (k, v) => { if (k === 'res') { if (MODE === 'mdi') { setResolution(v); fit(); } else location.href = resHref(v); } if (k === 'tpl') { tplCur = v; fr.contentWindow.postMessage({ dp: 'tpl', v }, '*'); } } });
     paint();
+    document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('#sc [data-mt]'); if (!b) return; mtCur = mtOk(b.dataset.mt); mtSave(mtCur); fr.contentWindow.postMessage({ dp: 'mt', v: mtCur }, '*'); paint(); const f = document.querySelector(`#sc [data-mt="${mtCur}"]`); if (f) f.focus(); });
     return;
+  }
+  if (inlineMDI) {
+    app.classList.add('pc-inline-mdi');
+    new ResizeObserver(fitMDI).observe(app);
+  }
+  function fitMDI() {
+    const availableWidth = app.clientWidth;
+    const toolbarHeight = document.getElementById('sc').getBoundingClientRect().height;
+    const availableHeight = Math.max(1, window.innerHeight - toolbarHeight);
+    const fixed = resNow !== 'fit';
+    const width = fixed ? Number(resNow.split('x')[0]) : Math.max(1200, availableWidth);
+    const scale = Math.max(0.01, Math.min(availableWidth / width, fixed ? availableHeight / Number(resNow.split('x')[1]) : 1, 1));
+    const height = fixed ? Number(resNow.split('x')[1]) : availableHeight / scale;
+    keepWorkspaceScroll(app, () => {
+      app.style.setProperty('--mdi-width', `${width}px`);
+      app.style.setProperty('--mdi-height', `${height}px`);
+      app.style.setProperty('--mdi-scale', scale);
+    });
   }
   const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const I = (n, c = '') => `<svg class="ic ${c}" aria-hidden="true"><use href="#i-${n}"/></svg>`;
@@ -65,7 +131,8 @@
   
   const DEF_TOP = '템플릿';
   const S = { t: root.dataset.t, top: DEF_TOP, tree: P.get('tree') !== '0', rail: 'menu', closed: new Set(), um: P.has('um'), q: '', qOpen: false, tl: false,
-    tabs: [], act: 'home', home: null, mega: P.get('mega') || '', dlg: null, pop: null, sdiKey: 'home', sdiSt: null };
+    tabs: [], act: 'home', home: null, mega: P.get('mega') || '', dlg: null, pop: null, sdiKey: 'home', sdiSt: null,
+    mt: mtLoad(), drop: P.get('drop') || '', grp: '', lw: false, ep: P.get('ep') || '' };   // 메뉴 유형 · 열린 드롭다운(A · D · F) · 고른 중메뉴(A · B) · 홈에서 왼쪽 메뉴 표시(C 등) · E 팝업 트리
   const favs = new Set(['emp']);
 
   
@@ -271,11 +338,14 @@
   
   function strip() {
     const k = MODE === 'sdi' ? S.sdiKey : S.act, tpl = TPL.some((x) => x[0] === k) ? TPL : [['', '— 그 밖의 메뉴 —'], ...TPL];
-    SH.strip({ prod: MODE, res: PCRES, resCur: resNow, tpl, tplCur: TPL.some((x) => x[0] === k) ? k : '', badge: BADGE, note: NOTE,
+    SH.strip({ prod: MODE, res: PCRES, resCur: resNow, tpl, tplCur: TPL.some((x) => x[0] === k) ? k : '', badge: BADGE, note: NOTE, extra: mtBar(S.mt),
       on: (kind, v) => {
         if (kind === 'style') { S.t = root.dataset.t; render(); }
         if (kind === 'tpl' && v) openTab(v);
-        if (kind === 'res') location.href = resHref(v, MODE === 'mdi' ? { open: S.tabs.map((x) => x.key).join(','), s: S.act } : {});
+        if (kind === 'res') {
+          if (inlineMDI) { setResolution(v); fitMDI(); }
+          else location.href = resHref(v);
+        }
       } });
   }
   const modeHref = (m, k) => SH.href(m === 'sdi' ? `pc.html?m=sdi` : `pc.html?m=mdi${k && k !== 'home' ? `&open=${encodeURIComponent(k)}&s=${encodeURIComponent(k)}` : ''}`) + (m === 'sdi' ? `#/${encodeURIComponent(k)}` : '');
@@ -302,17 +372,51 @@
         : `<div class="tree-h"><h2>${S.top}</h2></div><div class="tree-l">${tg[2].map(([g, items]) => { const cl = S.closed.has(g); return `<button class="tg${cl ? ' cl' : ''}" data-a="tg" data-v="${esc(g)}" aria-expanded="${!cl}">${I('down')}${esc(g)}</button>${cl ? '' : items.map((n) => `<button class="ti${n === actItemName ? ' on' : ''}" data-a="go" data-v="${esc(keyOfName(n))}"><span>${esc(n)}</span>${IMPL[n] ? '<i class="re" title="다시 만든 화면"></i>' : ''}</button>`).join('')}`; }).join('')}</div>
           <div class="tree-f"><i class="re"></i>다시 만든 화면 · 나머지는 구성만 표시</div>
           <div class="tree-x"><b>혁신 업무 템플릿 <small>신규 제안</small></b>${[['portlet', 'IN01 포틀릿 워크스페이스'], ['inbox', 'IN02 통합 업무 인박스'], ['exception', 'IN03 예외 중심 업무'], ['process', 'IN04 프로세스 내비게이터'], ['context', 'IN06 컨텍스트 워크스페이스']].map(([k, n]) => `<a href="template-lab.html?dv=pc#${k}">${n}${I('right')}</a>`).join('')}<span>DevPack 메뉴가 아닌 연구 시제품 · Template Lab</span></div>`;
-    const st = cur(), key = S.act, sc = scrOf(key);
-    app.innerHTML = `<div class="mdi"><header class="tp"><div class="logo"><span class="mk">D</span>DevPack <small>PC</small></div>
-      <nav class="tp-nav" aria-label="대메뉴">${TREE.map(([n]) => `<button type="button" class="${S.top === n ? 'on' : ''}" data-a="top" data-v="${n}">${n}</button>`).join('')}</nav>
+    const st = cur(), key = S.act, sc = scrOf(key), mt = S.mt;
+    
+    const it0 = pathOf(key), grp = S.grp || (it0 && it0.top === S.top ? it0.g : '');
+    const leftOn = key !== 'home' || S.lw;
+    const re = (n) => (IMPL[n] ? '<i class="re" title="다시 만든 화면"></i>' : '');
+    const itemBtn = (n, cls = 'ti') => `<button type="button" class="${cls}${n === actItemName ? ' on' : ''}" data-a="go" data-v="${esc(keyOfName(n))}"><span>${esc(n)}</span>${re(n)}</button>`;
+    const groupTree = (groups, pfx = '') => groups.map(([g, items]) => { const cl = S.closed.has(pfx + g); return `<button type="button" class="tg${cl ? ' cl' : ''}" data-a="tg" data-v="${esc(pfx + g)}" aria-expanded="${!cl}">${I('down')}${esc(g)}</button>${cl ? '' : items.map((n) => itemBtn(n)).join('')}`; }).join('');
+    const treeFoot = '<div class="tree-f"><i class="re"></i>다시 만든 화면 · 나머지는 구성만 표시</div>';
+    const subOf = (top) => TREE.find(([n]) => n === top)[2];
+    let nav, row2 = '', left, mega = '';
+    if (!mt) {
+      nav = TREE.map(([n]) => `<button type="button" class="${S.top === n ? 'on' : ''}" data-a="top" data-v="${n}">${n}</button>`).join('');
+      left = `<nav class="rail" aria-label="메뉴 종류">${[['menu', 'menu', '메뉴'], ['fav', 'star', '즐겨찾기'], ['recent', 'recent', '열린 화면']].map(([k, ic, l]) => `<button type="button" class="${S.rail === k && S.tree ? 'on' : ''}" data-a="rail" data-v="${k}" aria-label="${l}" title="${l}">${I(ic)}</button>`).join('')}<span class="sp"></span>
+          <button type="button" data-a="treeTog" aria-label="${S.tree ? '메뉴 접기' : '메뉴 펼치기'}" title="${S.tree ? '메뉴 접기' : '메뉴 펼치기'}">${I(S.tree ? 'sidebar' : 'sidebar_open')}</button></nav>
+        <aside class="tree${S.tree ? '' : ' off'}" aria-label="메뉴 트리">${treeHtml}</aside>`;
+    } else if (mt === 'E') {
+      nav = '';
+      const pop = S.ep === 'fav'
+        ? `<div class="tree-h"><h2>즐겨찾기 <small>${favs.size}개</small></h2></div><div class="tree-l">${[...favs].map((k) => `<button type="button" class="ti" data-a="go" data-v="${esc(k)}" style="padding-left:12px">${I('star-fill')}<span>${esc((pathOf(k) || {}).n || scrOf(k).t)}</span></button>`).join('') || '<div class="tree-empty">즐겨찾기한 화면이 없습니다.</div>'}</div>`
+        : `<div class="tree-h"><h2>전체 메뉴</h2></div><div class="tree-l mt-full">${TREE.map(([n, , groups]) => { const cl = S.closed.has(`T:${n}`); return `<button type="button" class="tg mt-t0${cl ? ' cl' : ''}" data-a="tg" data-v="T:${esc(n)}" aria-expanded="${!cl}">${I('down')}${esc(n)}</button>${cl ? '' : `<div class="mt-t1">${groupTree(groups, `${n}/`)}</div>`}`; }).join('')}</div>${treeFoot}`;
+      left = `<nav class="rail mt-erail" aria-label="왼쪽 메뉴 막대">${[['menu', 'menu', '전체 메뉴'], ['fav', 'star', '즐겨찾기']].map(([k, ic, l]) => `<button type="button" class="${S.ep === k ? 'on' : ''}" data-a="erail" data-v="${k}" aria-label="${l}" title="${l}" aria-expanded="${S.ep === k}">${I(ic)}</button>`).join('')}</nav>
+        ${S.ep ? `<aside class="mt-ep mt-pop" aria-label="${S.ep === 'fav' ? '즐겨찾기' : '전체 메뉴'}">${pop}</aside>` : ''}`;
+    } else {
+      const act = mt === 'A' || mt === 'D' || mt === 'F' ? 'drop' : 'top';
+      nav = TREE.map(([n, , groups]) => {
+        let dd = '';
+        if (S.drop === n && mt === 'A') dd = `<div class="pop mt-dd mt-pop" role="menu" aria-label="${esc(n)} 하위 메뉴">${groups.map(([g]) => `<button type="button" role="menuitem" class="${g === grp && S.top === n ? 'on' : ''}" data-a="mtGrp" data-v="${esc(`${n}|${g}`)}">${esc(g)}</button>`).join('')}</div>`;
+        if (S.drop === n && mt === 'D') dd = `<div class="pop mt-pp mt-pop" role="menu" aria-label="${esc(n)} 하위 메뉴"><ul>${groups.map(([g, items]) => `<li><button type="button" class="mt-pg" role="menuitem" aria-haspopup="true">${esc(g)}${I('right')}</button><ul class="pop mt-pp2" role="menu" aria-label="${esc(g)}">${items.map((x) => `<li>${itemBtn(x, 'mt-pi')}</li>`).join('')}</ul></li>`).join('')}</ul></div>`;
+        return `<div class="tpi"><button type="button" class="${S.top === n ? 'on' : ''}${S.drop === n ? ' open' : ''}" data-a="${act}" data-v="${n}"${act === 'drop' ? ` aria-haspopup="true" aria-expanded="${S.drop === n}"` : ''}>${n}</button>${dd}</div>`;
+      }).join('');
+      if (mt === 'B') row2 = `<nav class="tp2" aria-label="${esc(S.top)} 하위 메뉴">${subOf(S.top).map(([g]) => `<button type="button" class="${g === grp ? 'on' : ''}" data-a="mtGrp" data-v="${esc(`${S.top}|${g}`)}">${esc(g)}</button>`).join('')}</nav>`;
+      if (mt === 'F' && S.drop) { const groups = subOf(S.drop); mega = `<div class="mt-mega mt-pop" role="menu" aria-label="${esc(S.drop)} 전체 메뉴"><div class="mega-t"><h3>${esc(S.drop)}</h3><p>${groups.reduce((s, g) => s + g[1].length, 0)}개 메뉴 · 점 표시는 다시 만든 화면</p></div><div class="mega-c">${groups.map(([g, items]) => `<div><h4>${esc(g)}</h4>${items.map((n) => `<button type="button" data-a="go" data-v="${esc(keyOfName(n))}">${esc(n)}${re(n)}</button>`).join('')}</div>`).join('')}</div></div>`; }
+      const ab = mt === 'A' || mt === 'B';
+      const body = ab && grp ? `<div class="tree-h"><h2>${esc(grp)} <small>${esc(S.top)}</small></h2></div><div class="tree-l mt-flat">${subOf(S.top).find(([g]) => g === grp)[1].map((n) => itemBtn(n)).join('')}</div>`
+        : `<div class="tree-h"><h2>${esc(S.top)}</h2></div><div class="tree-l">${groupTree(subOf(S.top))}</div>`;
+      left = mt === 'D' ? '' : `<aside class="tree${leftOn ? '' : ' off'}" aria-label="왼쪽 메뉴" aria-hidden="${!leftOn}"${leftOn ? '' : ' inert'}>${body}${treeFoot}</aside>`;
+    }
+    app.innerHTML = `<div class="mdi mt-${mt || '0'}"><header class="tp"><div class="logo"><span class="mk">D</span>DevPack <small>PC</small></div>
+      <nav class="tp-nav" aria-label="대메뉴">${nav}</nav>
       <div class="tp-r"><div class="tp-srch">${I('search')}<input class="in" id="q" value="${esc(S.q)}" placeholder="메뉴 검색" aria-label="메뉴 검색" autocomplete="off">${searchRes()}</div>
         <button class="ib" data-a="theme" data-v="${S.t === 'white' ? 'black' : 'white'}" aria-label="${S.t === 'white' ? '블랙 테마로' : '화이트 테마로'}">${I(S.t === 'white' ? 'moon' : 'sun')}</button>
         <button class="ib" data-a="toast" data-v="새 알림 2건 (시연)" aria-label="알림">${I('bell')}<span class="dot"></span></button>
         <button class="um-btn" data-a="um" aria-haspopup="menu" aria-expanded="${S.um}"><span class="av">${DP.user.initial}</span><b>${DP.user.name}</b><small>${DP.user.title}</small>${I('down')}</button></div>
-      ${S.um ? userMenu() : ''}</header>
-      <div class="bd"><nav class="rail" aria-label="메뉴 종류">${[['menu', 'menu', '메뉴'], ['fav', 'star', '즐겨찾기'], ['recent', 'recent', '열린 화면']].map(([k, ic, l]) => `<button type="button" class="${S.rail === k && S.tree ? 'on' : ''}" data-a="rail" data-v="${k}" aria-label="${l}" title="${l}">${I(ic)}</button>`).join('')}<span class="sp"></span>
-          <button type="button" data-a="treeTog" aria-label="${S.tree ? '메뉴 접기' : '메뉴 펼치기'}" title="${S.tree ? '메뉴 접기' : '메뉴 펼치기'}">${I(S.tree ? 'sidebar' : 'sidebar_open')}</button></nav>
-        <aside class="tree${S.tree ? '' : ' off'}" aria-label="메뉴 트리">${treeHtml}</aside>
+      ${S.um ? userMenu() : ''}</header>${row2}${mega}
+      <div class="bd">${left}
         <section class="wk"><div class="tbar"><button class="tb-home${key === 'home' ? ' on' : ''}" data-a="tab" data-v="home" aria-label="홈" title="홈">${I(key === 'home' ? 'home-fill' : 'home')}</button>
           <div class="tabs" role="tablist" id="tabs">${S.tabs.map((t) => `<div class="tab${t.key === key ? ' on' : ''}" role="tab" aria-selected="${t.key === key}" data-a="tab" data-v="${esc(t.key)}" title="${esc(titleOf(t.key))}">${t.dirty || t.isNew ? '<i class="dirty" title="저장하지 않은 변경"></i>' : ''}<span>${esc(titleOf(t.key))}</span><button class="x" data-a="tabx" data-v="${esc(t.key)}" aria-label="${esc(titleOf(t.key))} 닫기">${I('close')}</button></div>`).join('')}</div>
           <div class="tb-tools"><button class="ib" data-a="tscroll" data-v="-1" aria-label="이전 탭">${I('chevron_left')}</button><button class="ib" data-a="tscroll" data-v="1" aria-label="다음 탭">${I('right')}</button>
@@ -325,11 +429,11 @@
   const titleOf = (key) => (pathOf(key) || {}).n || scrOf(key).t;
   function openTab(key) {
     if (MODE === 'sdi') { location.hash = `#/${encodeURIComponent(key)}`; return; }
-    S.qOpen = false; S.um = false; S.tl = false;
-    if (key === 'home') { saveScroll(); S.act = 'home'; render(); return; }
+    S.qOpen = false; S.um = false; S.tl = false; S.drop = ''; S.ep = '';
+    if (key === 'home') { saveScroll(); S.act = 'home'; S.lw = false; render(); return; }
     let t = S.tabs.find((x) => x.key === key);
     if (!t) { if (S.tabs.length >= 10) { toast('이 시연에서는 탭을 10개까지 엽니다. 안 쓰는 탭을 닫아 주세요'); return; } t = newSt(key); S.tabs.push(t); }
-    saveScroll(); S.act = key; const it = pathOf(key); if (it) S.top = it.top; render();
+    saveScroll(); S.act = key; const it = pathOf(key); if (it) S.top = it.top; S.grp = ''; render();
   }
   const saveScroll = () => { const wa = document.getElementById('wa'), st = cur(); if (wa && st) st.scroll = wa.scrollTop; };
   function closeTab(key) {
@@ -402,7 +506,10 @@
       if (!S.tabs.length) return; if (d) { S.dlg = { title: '모든 탭을 닫을까요?', msg: `저장하지 않은 탭 ${d}개의 입력 내용이 사라집니다.`, ok: '모두 닫기', act: run }; renderLayer(); } else run(); },
     tscroll: (v) => { const t = document.getElementById('tabs'); t.scrollBy({ left: +v * 240, behavior: 'smooth' }); },
     tl: () => { S.tl = !S.tl; S.um = false; render(); },
-    top: (v) => { S.top = v; S.rail = 'menu'; S.tree = true; render(); },
+    top: (v) => { S.top = v; S.rail = 'menu'; S.tree = true; S.grp = ''; if (S.mt === 'C') S.lw = true; render(); },
+    drop: (v) => { S.drop = S.drop === v ? '' : v; S.um = false; S.tl = false; render(); const b = app.querySelector(`.tpi [data-v="${v}"]`); if (b) b.focus(); },
+    mtGrp: (v) => { const [t, g] = v.split('|'); S.top = t; S.grp = g; S.lw = true; S.drop = ''; render(); },
+    erail: (v) => { S.ep = S.ep === v ? '' : v; S.um = false; S.tl = false; render(); },
     rail: (v) => { if (S.rail === v && S.tree) S.tree = false; else { S.rail = v; S.tree = true; } render(); },
     treeTog: () => { S.tree = !S.tree; render(); },
     tg: (v) => { if (S.closed.has(v)) S.closed.delete(v); else S.closed.add(v); render(); },
@@ -462,7 +569,8 @@
 
   document.addEventListener('click', (e) => {
     const el = e.target.closest('[data-a]');
-    if (!el) { if (S.um || S.tl || S.qOpen) { const keep = e.target.closest('.pop, #q'); if (!keep) { S.um = false; S.tl = false; S.qOpen = false; render(); } } return; }
+    if (!el) { if (S.um || S.tl || S.qOpen || S.drop || S.ep) { const keep = e.target.closest('.pop, #q, .mt-pop, #sc'); if (!keep) { S.um = false; S.tl = false; S.qOpen = false; S.drop = ''; S.ep = ''; render(); } } return; }
+    if ((S.drop || S.ep) && !el.closest('.mt-pop') && !['drop', 'erail'].includes(el.dataset.a)) { S.drop = ''; S.ep = ''; }
     if (el.tagName === 'A') return;
     const a = el.dataset.a; if (!H[a]) return;
     if (a === 'tab' && e.target.closest('.x')) return;
@@ -479,12 +587,19 @@
   });
   document.addEventListener('change', (e) => { if (e.target.matches('select[data-d], input[type="radio"][data-d], input[type="date"][data-d]')) { const st = cur(); st.form[e.target.dataset.d] = e.target.value; markDirty(st); } });
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') { if (S.dlg) H.dlgNo(); else if (S.pop) H.mclose(); else if (S.mega || S.um || S.tl || S.qOpen) { S.mega = ''; S.um = false; S.tl = false; S.qOpen = false; render(); } return; }
+    if (e.key === 'Escape') { if (S.dlg) H.dlgNo(); else if (S.pop) H.mclose(); else if (S.mega || S.um || S.tl || S.qOpen || S.drop || S.ep) { const f = S.drop; S.mega = ''; S.um = false; S.tl = false; S.qOpen = false; S.drop = ''; S.ep = ''; render(); const b = f && app.querySelector(`.tpi [data-v="${f}"]`); if (b) b.focus(); } return; }
     if (e.key === 'Enter' && e.target.matches('.cnd .in')) { e.preventDefault(); H.search(); }
     if (e.key === 'Enter' && e.target.id === 'q') { const b = app.querySelector('.srch-res button'); if (b) b.click(); }
   });
   const sbT = new WeakMap();
   document.addEventListener('scroll', (e) => { const el = e.target === document ? root : e.target; if (!el.classList) return; el.classList.add('sb-on'); clearTimeout(sbT.get(el)); sbT.set(el, setTimeout(() => el.classList.remove('sb-on'), 900)); }, true);
+  function setMt(v) {
+    v = mtOk(v); mtSave(v); if (v === S.mt || MODE !== 'mdi') return;
+    saveScroll(); S.mt = v; S.drop = ''; S.ep = ''; S.grp = ''; S.lw = false; render();
+    toast(`메뉴 ${mtName(v)}`);
+  }
+  document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('#sc [data-mt]'); if (!b) return; setMt(b.dataset.mt); const f = document.querySelector(`#sc [data-mt="${S.mt}"]`); if (f) f.focus(); });
+  window.addEventListener('message', (e) => { const m = e.data; if (m && m.dp === 'mt') setMt(m.v); });
 
   
   S.home = { id: 0, key: 'home' };

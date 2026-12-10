@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="ko" data-d="a" data-t="white">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DevPack Brand Studio — 기업 브랜드 미리보기</title>
+<script>
+  // 이 페이지와 체험 화면은 Experience 의 일반 설정(localStorage dp-*)을 쓰지 않는다 — 미리보기가 사용자의 스타일 · 테마 선택을 덮어쓰지 않게.
+  // 브랜드 설정은 「이 브라우저에 저장」을 누를 때만 따로(dpbs-v1) 저장한다.
+  (function () {
+    try {
+      var ls = window.localStorage, set = Storage.prototype.setItem, del = Storage.prototype.removeItem;
+      Storage.prototype.setItem = function (k, v) { if (this === ls && /^dp-/.test(k)) return undefined; return set.call(this, k, v); };
+      Storage.prototype.removeItem = function (k) { if (this === ls && /^dp-/.test(k)) return undefined; return del.call(this, k); };
+    } catch (e) { /* 저장소를 쓸 수 없는 환경 */ }
+    var t = ''; try { t = localStorage.getItem('dp-sc-theme') || ''; } catch (e) {}
+    document.documentElement.dataset.t = t === 'black' ? 'black' : 'white';
+  })();
+</script>
+<link rel="stylesheet" href="assets/dp-custom.css">
+<link rel="stylesheet" href="assets/dp-gnb.css">
+<script src="assets/dp-gnb.js"></script>
+<script src="assets/dp-picker.js"></script>
+<script src="assets/dp-theme.js" data-map="host"></script>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  html[data-t="white"] { --bg: #eceef1; --panel-t: #16181b; --panel-2: #5a626b; --panel-3: #8a949e; --hover: rgba(0, 0, 0, .05); --on: #fff; --on-sh: 0 1px 3px rgba(16, 24, 40, .1); --line: #dcdfe3; --field: #fff; --ok: #1b7a3a; --bad: #c0281a; color-scheme: light; --sb-thumb: rgba(15, 23, 42, .26); }
+  html[data-t="black"] { --bg: #0d0e10; --panel-t: #eceef0; --panel-2: #a2a7ad; --panel-3: #6f757c; --hover: rgba(255, 255, 255, .06); --on: #1d1f22; --on-sh: none; --line: #26282b; --field: #17181a; --ok: #6fcf8b; --bad: #ff8a80; color-scheme: dark; --sb-thumb: rgba(255, 255, 255, .26); }
+  html { --acc: #256ef4; --acc-t: #0b50d0; --r: 6px; }
+  html[data-t="black"] { --acc-t: #84a9f2; }
+  body { font-family: Pretendard, 'Malgun Gothic', sans-serif; background: var(--bg); color: var(--panel-t); -webkit-font-smoothing: antialiased; word-break: keep-all; overflow: hidden; }
+  button, input, select { font: inherit; color: inherit; }
+  :focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
+
+  /* 1줄: 메뉴 · 제목 · 기기 */
+  .bar { height: 56px; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 16px; padding: 0 20px; }
+  .gnb-slot { justify-self: start; display: flex; align-items: center; gap: 12px; }
+  .gnb-slot .note { font-size: 12.5px; color: var(--panel-3); }
+  .pick { display: flex; padding: 3px; gap: 2px; background: var(--hover); border-radius: calc(var(--r) + 3px); }
+  .pick button { min-height: 38px; display: inline-flex; align-items: center; gap: 6px; padding: 0 14px; border: 0; background: none; font-size: 14px; font-weight: 600; color: var(--panel-2); cursor: pointer; border-radius: var(--r); white-space: nowrap; }
+  .pick button svg { width: 18px; height: 18px; }
+  .pick button[aria-pressed="true"] { background: var(--on); color: var(--panel-t); box-shadow: var(--on-sh); }
+  .pick.sm button { min-height: 32px; padding: 0 12px; font-size: 13px; }
+  .bar .right { justify-self: end; font-size: 12.5px; color: var(--panel-3); text-align: right; line-height: 1.4; }
+
+  /* 2줄: 해상도 · 회전 · 배율 */
+  .tools { height: 52px; display: flex; align-items: center; justify-content: center; gap: 10px; padding: 0 20px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  .tools .lbl { font-size: 12px; font-weight: 700; color: var(--panel-3); }
+  .preset { min-height: 36px; min-width: 220px; padding: 0 10px; border: 1px solid var(--line); background: var(--field); border-radius: var(--r); font-size: 13px; font-weight: 600; cursor: pointer; }
+  .tbtn { min-height: 36px; display: inline-flex; align-items: center; gap: 6px; padding: 0 12px; border: 1px solid var(--line); background: var(--field); border-radius: var(--r); font-size: 13px; font-weight: 600; color: var(--panel-2); cursor: pointer; white-space: nowrap; }
+  .tbtn:hover { color: var(--panel-t); }
+  .tbtn:disabled { opacity: .45; cursor: default; }
+  .tbtn svg { width: 17px; height: 17px; }
+  .now { min-width: 128px; text-align: center; font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .now small { display: block; font-size: 11px; font-weight: 600; color: var(--panel-3); }
+  .sep { width: 1px; height: 24px; background: var(--line); }
+  .custom { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; color: var(--panel-3); }
+  .custom input { width: 68px; min-height: 36px; padding: 0 8px; border: 1px solid var(--line); background: var(--field); border-radius: var(--r); font-size: 13px; font-variant-numeric: tabular-nums; }
+  @media (max-width: 1180px) { .custom, .tools .sep.c { display: none; } }
+
+  .wrap { height: calc(100% - 108px); display: grid; grid-template-columns: 200px minmax(0, 1fr) 340px; gap: 0 16px; padding: 0 16px; }   /* 바로가기 칸을 줄여 미리보기를 넓게 */
+  .side { min-height: 0; overflow-y: auto; padding: 14px 4px 20px; scrollbar-width: thin; scrollbar-color: var(--sb-thumb) transparent; }
+  .nav-h { font-size: 13px; font-weight: 700; color: var(--panel-3); margin: 0 0 6px; letter-spacing: .02em; }
+  .scr { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 1px; }
+  .scr button { width: 100%; min-height: 40px; display: flex; align-items: center; gap: 10px; padding: 0 12px; border: 0; background: none; font-size: 14px; font-weight: 600; color: var(--panel-2); text-align: left; cursor: pointer; border-radius: var(--r); }
+  .scr button:hover { background: var(--hover); color: var(--panel-t); }
+  .scr button small { margin-left: auto; font-size: 12px; font-weight: 500; color: var(--panel-3); white-space: nowrap; }
+  .scr button[aria-current="true"] { background: var(--on); color: var(--panel-t); box-shadow: var(--on-sh); }
+  .scr button[aria-current="true"] small { color: var(--acc-t); }
+  .grp { margin: 14px 0 4px; padding: 0 12px; font-size: 12px; font-weight: 700; color: var(--panel-3); }
+  .help { margin: 22px 0 0; padding-top: 14px; border-top: 1px solid var(--line); font-size: 13px; line-height: 1.6; color: var(--panel-3); }
+  .help b { color: var(--panel-2); }
+
+  /* 가운데: 실제 체험 화면 (기기 틀 하나) */
+  .stage { min-width: 0; min-height: 0; overflow: auto; display: flex; padding: 16px 8px; }
+  .devbox { position: relative; flex: none; margin: auto; }
+  .dev { position: absolute; left: 0; top: 0; background: #0f1012; transform-origin: 0 0; box-shadow: 0 40px 80px rgba(0, 0, 0, .25), 0 0 0 1px #2a2c30 inset; }
+  .dev iframe { border: 0; display: block; background: #fff; }
+  .dev.k-pc { padding: 10px; border-radius: 14px; }
+  .dev.k-pc iframe { border-radius: 4px; }
+  .dev.k-mobile { padding: 12px; border-radius: 54px; }
+  .dev.k-mobile iframe { border-radius: 42px; }
+  .dev.k-tablet { padding: 22px; border-radius: 40px; }
+  .dev.k-tablet iframe { border-radius: 18px; }
+
+  /* 오른쪽: 브랜드 설정 */
+  .side-r { padding-top: 10px; }
+  .bs-h { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin: 0 0 4px; }
+  .bs-h b { font-size: 17px; }
+  .bs-h small { font-size: 12px; color: var(--panel-3); }
+  .bs-lead { margin: 0 0 10px; font-size: 12.5px; line-height: 1.55; color: var(--panel-2); }
+  .quick { padding: 10px 12px; border-radius: var(--r); background: var(--on); box-shadow: var(--on-sh), inset 0 0 0 1px var(--line); }
+  .quick > span { display: block; margin-bottom: 6px; font-size: 12px; font-weight: 700; color: var(--panel-3); }
+  h3.st { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; font-size: 14px; }
+  h3.st i { width: 20px; height: 20px; border-radius: 50%; display: inline-grid; place-items: center; font-style: normal; font-size: 11px; font-weight: 800; background: var(--panel-t); color: var(--bg); }
+  .sl { display: block; margin: 10px 0 6px; font-size: 12.5px; font-weight: 700; color: var(--panel-2); }
+  .lpv { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 8px; }
+  .lpv:empty { display: block; height: 52px; border: 1px dashed var(--line); border-radius: var(--r); }
+  .lpv:empty::before { content: attr(data-empty); display: grid; place-items: center; height: 100%; font-size: 12px; color: var(--panel-3); }
+  .lpv div { height: 56px; display: grid; place-items: center; padding: 8px; border-radius: var(--r); position: relative; }
+  .lpv div.l { background: #ffffff; box-shadow: inset 0 0 0 1px #dcdfe3; } .lpv div.d { background: #1e2124; }
+  .lpv img { max-width: 100%; max-height: 100%; object-fit: contain; }
+  .lpv small { position: absolute; left: 6px; bottom: 3px; font-size: 10px; color: #8a949e; }
+  .state button { margin-left: 6px; border: 0; background: none; padding: 0; color: var(--acc-t); font: inherit; font-weight: 700; text-decoration: underline; cursor: pointer; }
+  .sbtn:disabled { opacity: .45; cursor: default; }
+  .sec { padding: 14px 0; border-bottom: 1px solid var(--line); }
+  .sec:last-child { border-bottom: 0; }
+  .sec > label, .sec > .lb { display: block; margin: 0 0 8px; font-size: 13px; font-weight: 700; color: var(--panel-2); }
+  .in { width: 100%; height: 38px; padding: 0 10px; border: 1px solid var(--line); background: var(--field); border-radius: var(--r); font-size: 14px; }
+  .in:focus { outline: none; border-color: var(--acc); }
+  .row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .sbtn { min-height: 32px; padding: 0 10px; border: 1px solid var(--line); background: var(--field); border-radius: var(--r); font-size: 12.5px; font-weight: 600; color: var(--panel-2); cursor: pointer; }
+  .sbtn:hover { color: var(--panel-t); border-color: var(--panel-3); }
+  .sbtn.pri { background: var(--panel-t); border-color: var(--panel-t); color: var(--bg); }
+  .tx { margin: 6px 0 0; font-size: 12px; line-height: 1.5; color: var(--panel-3); }
+  .file { position: relative; display: inline-flex; }
+  .file input { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; }
+  .file input:focus-visible + span { outline: 2px solid var(--acc); outline-offset: 2px; }
+  .pv { display: flex; align-items: center; justify-content: center; height: 64px; margin-top: 8px; padding: 6px; border: 1px dashed var(--line); border-radius: var(--r); background: repeating-conic-gradient(rgba(127, 127, 127, .12) 0 25%, transparent 0 50%) 0 0 / 12px 12px; }
+  .pv img { max-height: 100%; max-width: 100%; object-fit: contain; }
+  .pv.bg { height: 96px; }
+  .pv:empty::before { content: attr(data-empty); font-size: 12px; color: var(--panel-3); }
+  .sw { display: flex; flex-wrap: wrap; gap: 6px; }
+  .sw button { width: 28px; height: 28px; padding: 0; border: 0; border-radius: 50%; background: var(--c); cursor: pointer; box-shadow: inset 0 0 0 1px rgba(127, 127, 127, .35); }
+  .sw button[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--panel-t); }
+  .sw-l { margin: 10px 0 6px; font-size: 12px; font-weight: 600; color: var(--panel-3); }
+  .cin { display: grid; grid-template-columns: auto 1.6fr repeat(3, 1fr); gap: 6px; align-items: end; margin-top: 10px; }
+  .cin label { display: grid; gap: 2px; min-width: 0; font-size: 11px; font-weight: 700; color: var(--panel-3); }
+  .cin input { width: 100%; min-width: 0; height: 32px; padding: 0 6px; border: 1px solid var(--line); background: var(--field); border-radius: var(--r); font-size: 13px; font-variant-numeric: tabular-nums; }
+  .cin input[aria-invalid="true"] { border-color: var(--bad); }
+  .ctr { margin: 10px 0 0; padding: 0; list-style: none; display: grid; gap: 6px; font-size: 12.5px; }
+  .ctr li { display: flex; align-items: center; gap: 8px; }
+  .ctr .chip { flex: none; min-width: 52px; padding: 3px 8px; border-radius: 4px; font-weight: 700; text-align: center; font-size: 12px; }
+  .ctr .r { margin-left: auto; font-variant-numeric: tabular-nums; font-weight: 700; }
+  .ctr .ok { color: var(--ok); } .ctr .bad { color: var(--bad); }
+  .state { font-size: 12px; color: var(--panel-3); min-height: 18px; margin-top: 6px; }
+  details.dt { margin-top: 4px; }
+  details.dt summary { cursor: pointer; font-size: 13px; font-weight: 700; color: var(--panel-2); padding: 6px 0; }
+  .tbl { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 6px; }
+  .tbl th, .tbl td { padding: 6px 4px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+  .tbl th { font-weight: 700; color: var(--panel-3); }
+  .tbl code { font-size: 11.5px; }
+  .tag { display: inline-block; padding: 1px 6px; border-radius: 4px; font-size: 11px; font-weight: 700; white-space: nowrap; background: var(--hover); }
+  .tag.k1 { color: #0b7a3a; } .tag.k2 { color: #8a5a00; } .tag.k3 { color: #0b50d0; } .tag.k4 { color: #6d28d9; } .tag.k5 { color: var(--panel-3); }
+  html[data-t="black"] .tag.k1 { color: #6fcf8b; } html[data-t="black"] .tag.k2 { color: #f2c46b; } html[data-t="black"] .tag.k3 { color: #84a9f2; } html[data-t="black"] .tag.k4 { color: #c4b5fd; }
+  .dot { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -2px; margin-right: 4px; box-shadow: inset 0 0 0 1px rgba(127, 127, 127, .35); }
+  pre.cmd { margin: 8px 0 0; padding: 8px; border-radius: var(--r); background: var(--hover); font-size: 11.5px; white-space: pre-wrap; word-break: break-all; }
+  @media (max-width: 1279px) { .wrap { grid-template-columns: 200px minmax(0, 1fr) 320px; gap: 0 12px; padding: 0 12px; } .bar .right { display: none; } }
+  /* 좁은 화면(휴대폰 등): 한 줄씩 쌓는다 — 체험 화면 → 브랜드 설정 순서. 바로가기는 숨긴다 */
+  @media (max-width: 900px) {
+    body { overflow: auto; }
+    .bar { height: auto; grid-template-columns: 1fr; justify-items: start; padding: 10px 12px; gap: 8px; }
+    .pick { flex-wrap: wrap; }
+    .tools { height: auto; flex-wrap: wrap; padding: 8px 12px; }
+    .preset { min-width: 0; }
+    .wrap { height: auto; display: block; padding: 0 12px; }
+    .side-l { display: none; }
+    .stage { height: 70vh; }
+    .side-r { overflow: visible; }
+  }
+</style>
+</head>
+<body>
+<header class="bar">
+  <div class="gnb-slot"><span data-gnb-slot="bs" data-lg></span></div>
+  <div class="pick" id="pickDev" role="group" aria-label="기기 · 화면 구조">
+    <button type="button" data-dev="pc-mdi">PC · MDI</button><button type="button" data-dev="pc-sdi">PC · SDI</button>
+    <button type="button" data-dev="mobile">Mobile</button><button type="button" data-dev="tablet">Tablet</button>
+  </div>
+  <p class="right">가상 데이터 · 이미지는 이 브라우저 안에서만 처리<br>Experience 설정과 따로 보관</p>
+</header>
+<div class="tools" role="toolbar" aria-label="화면 크기">
+  <label class="lbl" for="preset">해상도</label>
+  <select class="preset" id="preset"></select>
+  <button type="button" class="tbtn" id="rotate" aria-label="화면 방향 바꾸기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v4h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="orient">세로</span></button>
+  <span class="now" id="now" aria-live="polite"></span>
+  <span class="sep"></span>
+  <div class="pick sm" id="zoomPick" role="group" aria-label="표시 배율"><button type="button" data-zoom="fit">Fit</button><button type="button" data-zoom="100">100%</button></div>
+  <span class="sep c"></span>
+  <form class="custom" id="custom" aria-label="사용자 지정 크기" novalidate><span>사용자 지정</span><input id="cw" type="number" aria-label="너비"><span>×</span><input id="ch" type="number" aria-label="높이"><button type="submit" class="tbtn">적용</button></form>
+</div>
+<div class="wrap">
+  <aside class="side side-l" aria-label="화면 바로가기">
+    <p class="nav-h">화면 바로가기</p>
+    <div id="scr"></div>
+    <p class="help"><b>바로 반영</b> — 다시 로그인하지 않고, 보던 화면 · 열린 탭 · 입력 내용이 그대로 남습니다.</p>
+  </aside>
+  <div class="stage" id="stage">
+    <div class="devbox" id="devbox"><div class="dev" id="dev"><iframe id="fr" title="브랜드를 입힌 체험 화면"></iframe></div></div>
+  </div>
+  <aside class="side side-r" aria-label="브랜드 설정">
+    <div class="bs-h"><b>브랜드 설정</b><small>미리보기 · 저장은 선택</small></div>
+    <p class="bs-lead">로고 · 기업명 · 로그인 배경 · 색을 한 번에 입혀 봅니다. 색만 바꿀 때는 각 체험 화면의 「브랜드 컬러」 패널을 쓰세요.</p>
+    <div class="quick"><span>빠른 시작 · 가상 예시 (직접 그린 로고 · 실제 기업 아님)</span>
+      <div class="row" id="samples">
+        <button type="button" class="sbtn" data-sample="aurora">오로라물산</button>
+        <button type="button" class="sbtn" data-sample="vellora">VELLORA</button>
+        <button type="button" class="sbtn" data-sample="haeon">해온푸드</button>
+      </div>
+    </div>
+
+    <div class="sec">
+      <h3 class="st"><i>1</i>기업 정보</h3>
+      <label for="inName" class="sl" style="margin-top:0">기업명</label>
+      <input class="in" id="inName" maxlength="30" placeholder="예: 가상기업 (비우면 DevPack)" autocomplete="off">
+      <span class="sl">로고</span>
+      <div class="row">
+        <span class="file"><input type="file" id="inLogo" accept="image/png,image/jpeg,image/webp,image/svg+xml" aria-label="로고 파일 고르기"><span class="sbtn" style="display:inline-flex;align-items:center">파일 고르기</span></span>
+        <button type="button" class="sbtn" id="logoDel">로고 지우기</button>
+      </div>
+      <div class="lpv" id="logoPv" data-empty="로고 없음 — 기업명 첫 글자를 마크로 씁니다"></div>
+      <p class="tx" id="logoTx">PNG · JPG · WebP · SVG · 10MB · 8192px 이하. 이 브라우저 안에서만 읽고 줄입니다 (서버 전송 없음).</p>
+    </div>
+
+    <div class="sec">
+      <h3 class="st"><i>2</i>브랜드 컬러</h3>
+      <div class="row">
+        <button type="button" class="dpk-sw" id="btnPick" aria-label="컬러 피커 열기" title="컬러 피커"></button>
+        <button type="button" class="sbtn" id="colDef">디자인 기본색</button>
+        <span class="tx" id="colTx" style="margin:0"></span>
+      </div>
+      <div class="cin">
+        <span></span>
+        <label>HEX<input id="inHex" maxlength="7" spellcheck="false" autocomplete="off"></label>
+        <label>R<input id="inR" type="number" min="0" max="255"></label>
+        <label>G<input id="inG" type="number" min="0" max="255"></label>
+        <label>B<input id="inB" type="number" min="0" max="255"></label>
+      </div>
+      <div id="exWrap" hidden><p class="sw-l">로고에서 찾은 색 (픽셀 빈도 규칙 계산)</p><div class="sw" id="exSw"></div></div>
+      <p class="sw-l">추천</p><div class="sw" id="preSw"></div>
+      <ul class="ctr" id="ctr" aria-label="대비"></ul>
+    </div>
+
+    <div class="sec">
+      <h3 class="st"><i>3</i>로그인 배경</h3>
+      <div class="row">
+        <span class="file"><input type="file" id="inBg" accept="image/png,image/jpeg,image/webp,image/svg+xml" aria-label="배경 파일 고르기"><span class="sbtn" style="display:inline-flex;align-items:center">파일 고르기</span></span>
+        <button type="button" class="sbtn" data-bgs="wide">가로형 예시</button><button type="button" class="sbtn" data-bgs="tall">세로형 예시</button>
+        <button type="button" class="sbtn" id="bgDel">지우기</button>
+      </div>
+      <div class="pv bg" id="bgPv" data-empty="배경 없음 — 주요 색 면을 씁니다"></div>
+      <p class="tx" id="bgTx" role="status"></p>
+      <div class="row" style="margin-top:8px"><span class="tx" style="margin:0">맞춤</span>
+        <div class="pick sm" id="pickFit" role="group" aria-label="배경 맞춤"><button type="button" data-fit="contain">잘림 없음</button><button type="button" data-fit="cover">채우기</button></div></div>
+      <p class="tx">잘림 없음: 이미지 전체가 보이고 빈 곳은 같은 이미지를 흐리게 채웁니다. 글자는 이미지 위에 올리지 않습니다.</p>
+    </div>
+
+    <div class="sec">
+      <h3 class="st"><i>4</i>스타일</h3>
+      <div class="row">
+        <div class="pick sm" id="pickD" role="group" aria-label="디자인"><button type="button" data-d="a">A · Angular</button><button type="button" data-d="b">B · Rounded</button></div>
+        <div class="pick sm" id="pickT" role="group" aria-label="밝기"><button type="button" data-t="white">White</button><button type="button" data-t="black">Black</button></div>
+      </div>
+    </div>
+
+    <div class="sec">
+      <h3 class="st">보관 · 초기화</h3>
+      <div class="row">
+        <button type="button" class="sbtn pri" id="btnSave">이 브라우저에 저장</button>
+        <button type="button" class="sbtn" id="btnLoad">불러오기</button>
+        <button type="button" class="sbtn" id="btnReset">기본값으로 되돌리기</button>
+      </div>
+      <p class="state" id="saveTx" role="status"></p>
+      <p class="tx" id="savedTx"></p>
+    </div>
+
+    <div class="sec">
+      <details class="dt" id="detail"><summary>상세 — 토큰 · Nexacro XCSS 내보내기 범위</summary>
+        <table class="tbl"><thead><tr><th>토큰</th><th>값</th><th>쓰는 곳</th></tr></thead><tbody id="tokBody"></tbody></table>
+        <p class="sw-l" style="margin-top:14px">항목별 Nexacro 반영 방법</p>
+        <table class="tbl"><thead><tr><th>항목</th><th>분류</th><th>비고</th></tr></thead><tbody id="mapBody"></tbody></table>
+        <p class="tx">XCSS 생성기는 연구 저장소에만 있습니다 (공개판에 포함하지 않음). 아래 명령으로 만든 XCSS 는 「검증된 범위의 적용 후보」이며, 납품용 완성 테마가 아닙니다.</p>
+        <pre class="cmd" id="cmd"></pre>
+      </details>
+    </div>
+  </aside>
+</div>
+<script>
+(() => {
+  const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];
+  const P = new URLSearchParams(location.search), html = document.documentElement, f = $('#fr'), T = window.DPTheme;
+  const ORIGIN = location.origin, KEY = 'dpbs-v1';
+  const okHex = (v) => { v = String(v || '').trim().replace(/^#/, ''); return /^[0-9a-f]{6}$/i.test(v) ? '#' + v.toLowerCase() : ''; };
+  const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+  const hex = (a) => '#' + a.map((v) => Math.round(Math.max(0, Math.min(255, v))).toString(16).padStart(2, '0')).join('');
+  const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+  /* ---------- 상태 (이 페이지 안에서만. Experience 설정과 별개) ---------- */
+  const DEF = { name: '', logo: '', ar: 1, lum: undefined, ex: [], color: '', bg: '', fit: 'contain', d: 'a', t: 'white' };
+  const S = { ...DEF, d: P.get('d') === 'b' ? 'b' : 'a', t: P.get('t') === 'black' ? 'black' : 'white' };
+  const devQ = P.get('device');
+  const V = { dev: ['pc-mdi', 'pc-sdi', 'mobile', 'tablet'].includes(devQ) ? devQ : 'pc-mdi', zoom: 'fit',
+    size: { pc: [1440, 900], mobile: [390, 844], tablet: [1180, 820] }, scr: { pc: 'login', app: 'login' }, src: '' };
+  const PRESETS = {
+    pc: [['Laptop', 1280, 800], ['HD', 1366, 768], ['Desktop', 1440, 900], ['Full HD', 1920, 1080]],
+    mobile: [['Compact', 360, 800], ['Small', 375, 667], ['Standard', 390, 844], ['Modern', 393, 852], ['Large', 412, 915], ['Extra Large', 430, 932]],
+    tablet: [['Compact Tablet', 768, 1024], ['Medium Tablet', 820, 1180], ['Landscape Tablet', 1024, 768], ['Wide Tablet', 1180, 820], ['Wide Business', 1280, 800], ['Extra Large Tablet', 1366, 1024]],
+  };
+  const kind = () => (V.dev.startsWith('pc') ? 'pc' : V.dev);
+  const isPc = () => kind() === 'pc';
+  const SCR = {
+    pc: [['', [['login', '로그인', '배경 · 로고'], ['home', '대시보드', '첫 화면']]], ['대표 업무 화면', [['emp', '직원관리'], ['code', '공통코드'], ['quote', '조건 + 리스트'], ['prod', '조건 + 리스트 + 탭'], ['msg', '메시지 팝업']]]],
+    app: [['', [['login', '로그인', '배경 띠 · 로고'], ['home', '홈 대시보드']]], ['대표 업무 화면', [['list', '계약 현황', '카드 · 표'], ['form', '계약 상세', '탭 · 입력'], ['t02', '사원 권한 승인'], ['t04', '견적 현황 조회'], ['cal', '캘린더']]]],
+  };
+
+  /* ---------- 체험 화면 주소 · 메시지 ---------- */
+  const th = () => (S.t === 'black' ? 'dark' : 'white');
+  const thQ = () => `&t=${S.t}&th=${th()}${S.color ? '&pr=' + S.color.slice(1) : ''}`;
+  function srcOf() {
+    const base = `d=${S.d}${thQ()}&bs=1&emb=1&sc=0`;
+    if (isPc()) {
+      const m = V.dev === 'pc-sdi' ? 'sdi' : 'mdi', s = V.scr.pc;
+      if (s === 'login') return `pc-login.html?m=${m}&${base}`;
+      return m === 'sdi' ? `pc.html?m=sdi&${base}#/${s}` : `pc.html?m=mdi&${base}${s !== 'home' ? `&open=${s}&s=${s}` : ''}`;
+    }
+    return `app.html?${base}&s=${V.scr.app}`;
+  }
+  const post = (m) => { try { f.contentWindow.postMessage(m, ORIGIN); } catch (e) { /* 불러오는 중 */ } };
+  const brandMsg = () => ({ dp: 'brand', b: { name: S.name, logo: S.logo, ar: S.ar, lum: S.lum, bg: S.bg, fit: S.fit } });
+  const sendBrand = () => post(brandMsg());
+  const sendTheme = () => { if (isPc()) post({ dp: 'set', k: 't', v: S.t }); else post({ dpTheme: S.t }); post({ dp: 'th', th: th(), pr: S.color }); };
+  const sendStyle = () => { if (isPc()) post({ dp: 'set', k: 'd', v: S.d }); else post({ dpSet: { d: S.d } }); };
+  function load(force) {
+    const src = srcOf();
+    if (!force && src === V.src) return;
+    V.src = src; f.src = src;
+  }
+  // 체험 화면이 준비되면(처음 · 화면 이동으로 새 페이지) 지금 브랜드 · 색을 넘긴다
+  window.addEventListener('message', (e) => {
+    if (e.origin !== ORIGIN || e.source !== f.contentWindow) return;
+    const m = e.data || {};
+    if (m.dp === 'brandReady') {
+      sendBrand();
+      // 화면 안에서 로그인 → 대시보드로 넘어간 경우: 지금 화면 표시를 따라간다
+      if (isPc()) { const p = m.href || ''; V.scr.pc = /pc-login/.test(p) ? 'login' : (new URLSearchParams(p.split('?')[1] || '').get('s') || V.scr.pc); V.src = p.split('/').pop(); paintScr(); }
+    }
+    if (m.dpState && !isPc()) { V.scr.app = m.dpState.s; paintScr(); }
+  });
+
+  /* ---------- 왼쪽: 화면 바로가기 ---------- */
+  function paintScr() {
+    const k = isPc() ? 'pc' : 'app', cur = V.scr[k];
+    $('#scr').innerHTML = SCR[k].map(([g, items]) => `${g ? `<p class="grp">${g}</p>` : ''}<ul class="scr">${items.map(([s, l, sub]) =>
+      `<li><button type="button" data-s="${s}" aria-current="${s === cur}">${l}${sub ? `<small>${sub}</small>` : ''}</button></li>`).join('')}</ul>`).join('');
+  }
+  $('#scr').addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-s]'); if (!b) return;
+    const s = b.dataset.s;
+    if (isPc()) {
+      const inLogin = /pc-login/.test(V.src);
+      V.scr.pc = s;
+      if (s === 'login' || inLogin) load(); else if (s !== 'home') post({ dp: 'tpl', v: s }); else post({ dp: 'tpl', v: 'home' });   // 열어 둔 탭 · 입력은 그대로 (MDI 는 탭을 더한다)
+    } else { V.scr.app = s; post({ dpGo: s }); }
+    paintScr();
+  });
+
+  /* ---------- 가운데: 기기 · 해상도 ---------- */
+  const cur = () => V.size[kind()];
+  const presetOf = ([w, h]) => PRESETS[kind()].find(([, pw, ph]) => pw === w && ph === h) || PRESETS[kind()].find(([, pw, ph]) => pw === h && ph === w);
+  function paintDevice() {
+    const [w, h] = cur(), land = w > h, k = kind();
+    $$('#pickDev button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.dev === V.dev));
+    $$('#zoomPick button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.zoom === V.zoom));
+    $('#preset').innerHTML = PRESETS[k].map(([n, pw, ph]) => `<option value="${pw}x${ph}"${pw === w && ph === h ? ' selected' : ''}>${n} · ${pw} × ${ph}</option>`).join('')
+      + (PRESETS[k].some(([, pw, ph]) => pw === w && ph === h) ? '' : `<option selected value="${w}x${h}">${(presetOf([w, h]) || ['사용자 지정'])[0]} (회전) · ${w} × ${h}</option>`);
+    $('#rotate').disabled = k === 'pc'; $('#orient').textContent = land ? '가로' : '세로';
+    $('#cw').value = w; $('#ch').value = h; [['#cw', 0], ['#ch', 1]].forEach(([x, i]) => { $(x).min = LIM[k][i][0]; $(x).max = LIM[k][i][1]; });
+    $('#dev').className = `dev k-${k}`;
+    f.style.width = w + 'px'; f.style.height = h + 'px';
+    history.replaceState(null, '', `?d=${S.d}&t=${S.t}&device=${V.dev}`);
+    paintScr(); fit();
+    if (!isPc()) post({ dpResize: 1 });
+  }
+  function fit() {
+    const box = $('#devbox'), dev = $('#dev'), stage = $('#stage');
+    const [w, h] = cur(), pad = { pc: 10, mobile: 12, tablet: 22 }[kind()], W = w + pad * 2, H = h + pad * 2;
+    const z = V.zoom === '100' ? 1 : Math.min(1, (stage.clientWidth - 16) / W, (stage.clientHeight - 32) / H);
+    dev.style.transform = `scale(${z})`; box.style.width = W * z + 'px'; box.style.height = H * z + 'px';
+    const p = presetOf([w, h]);
+    $('#now').innerHTML = `${w} × ${h}<small>${p ? p[0] : '사용자 지정'} · ${Math.round(z * 100)}%</small>`;
+  }
+  $('#pickDev').addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if (!b || b.dataset.dev === V.dev) return;
+    const was = kind(); V.dev = b.dataset.dev;
+    paintDevice();
+    if (was === 'mobile' && kind() === 'tablet' || was === 'tablet' && kind() === 'mobile') return;   // 같은 앱: 크기만 바꾼다 (화면 · 입력 유지)
+    load();
+  });
+  $('#zoomPick').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { V.zoom = b.dataset.zoom; paintDevice(); } });
+  $('#preset').addEventListener('change', (e) => { V.size[kind()] = e.target.value.split('x').map(Number); paintDevice(); });
+  $('#rotate').addEventListener('click', () => { const [w, h] = cur(); V.size[kind()] = [h, w]; paintDevice(); });
+  // 사용자 지정 크기 (디자인 검토용 논리 크기. PC 너비 1024~2560 · 높이 600~1600, Mobile · Tablet 320~1600). 범위 밖 값은 가까운 끝값으로
+  const LIM = { pc: [[1024, 2560], [600, 1600]], mobile: [[320, 1600], [320, 1600]], tablet: [[320, 1600], [320, 1600]] };
+  const clampK = (n, i) => { const [lo, hi] = LIM[kind()][i]; return Math.max(lo, Math.min(hi, Math.round(+n) || lo)); };
+  $('#custom').addEventListener('submit', (e) => { e.preventDefault(); V.size[kind()] = [clampK($('#cw').value, 0), clampK($('#ch').value, 1)]; paintDevice(); });
+  window.addEventListener('resize', fit);
+
+  /* ---------- 오른쪽: 브랜드 설정 ---------- */
+  const priBase = () => (S.d === 'b' ? (S.t === 'black' ? '#0a84ff' : '#0071e3') : (S.t === 'black' ? '#2f6fe4' : '#256ef4'));
+  const priNow = () => S.color || priBase();
+  function paintColor() {
+    const c = priNow();
+    $('#btnPick').style.setProperty('--c', c);
+    if (document.activeElement !== $('#inHex')) { $('#inHex').value = c.toUpperCase(); $('#inHex').removeAttribute('aria-invalid'); }
+    rgb(c).forEach((v, i) => { const el = $(['#inR', '#inG', '#inB'][i]); if (document.activeElement !== el) el.value = v; });
+    $('#colTx').textContent = S.color ? '사용자 지정' : `${S.d.toUpperCase()} 디자인 기본색`;
+    $$('#preSw button, #exSw button').forEach((b) => b.setAttribute('aria-pressed', String(!!S.color && b.dataset.c === S.color)));
+    $('#exWrap').hidden = !S.ex.length;
+    // 대비: 주요 색 위 글자(자동으로 흰색 · 검정 중 고름) · 면 위의 강조 글자(부족하면 자동 보정)
+    if (T) {
+      const sf = S.t === 'black' ? '#1b1c1e' : '#ffffff', on = T.onOf(c), r1 = T.cr(c, on), lk = T.safe(c, sf), r2 = T.cr(lk, sf);
+      const ok = (r, n) => `<span class="r ${r >= n ? 'ok' : 'bad'}">${r.toFixed(2)} : 1 ${r >= n ? '통과' : '부족'}</span>`;
+      $('#ctr').innerHTML = `<li><span class="chip" style="background:${c};color:${on}">버튼</span>주요 버튼 글자 (${on === '#ffffff' ? '흰색' : '검정'} 자동)${ok(r1, 4.5)}</li>`
+        + `<li><span class="chip" style="background:${sf};color:${lk};box-shadow:inset 0 0 0 1px rgba(127,127,127,.35)">강조</span>${S.t === 'black' ? '어두운' : '흰'} 면 위 강조 글자${lk !== c ? ' (보정)' : ''}${ok(r2, 4.5)}</li>`;
+    }
+  }
+  function paintLogo() {
+    $('#logoPv').innerHTML = S.logo ? `<div class="l"><img src="${S.logo}" alt="밝은 바탕 위 로고 미리보기"><small>밝은 바탕</small></div><div class="d"><img src="${S.logo}" alt="어두운 바탕 위 로고 미리보기"><small>어두운 바탕</small></div>` : '';
+    $('#exSw').innerHTML = S.ex.map((c) => `<button type="button" data-c="${c}" style="--c:${c}" aria-label="${c}" title="${c}"></button>`).join('');
+  }
+  function paintBg() {
+    $('#bgPv').innerHTML = S.bg ? `<img src="${S.bg}" alt="배경 미리보기">` : '';
+    $$('#pickFit button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.fit === S.fit));
+  }
+  function paintStyle() {
+    $$('#pickD button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.d === S.d));
+    $$('#pickT button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.t === S.t));
+  }
+  const MAPROWS = [
+    ['주요 색 (버튼 · 선택 · 포커스 테두리)', 1, '생성기 --primary 로 바꾼 4종 테마를 WRE · NRE(N21 PC)에서 검사한 범위'],
+    ['주요 색 위 글자색 자동 (흰색 · 검정)', 1, '생성기가 대비를 계산해 color 를 정한다'],
+    ['White / Black 바탕 · 글자 · 선', 1, 'ent_a/b_white/black 4종'],
+    ['Angular / Rounded 모서리', 1, 'border-radius (테마별 값)'],
+    ['포커스 표시', 1, '테두리 색 방식 (그림자 없음 · 크기 변화 없음)'],
+    ['로고 이미지', 2, '테마 이미지 또는 ImageViewer 의 image 를 기업 파일로 교체'],
+    ['로그인 배경 이미지', 2, '이미지 파일 교체. 잘림 없음 + 흐린 채움은 이미지를 미리 합성해야 한다 (흐림 효과는 XCSS 범위 밖)'],
+    ['기업명 표시', 3, '로그인 · 머리글 Static 의 text 속성'],
+    ['창 제목 · 브라우저 제목', 4, 'Application 제목을 공통 스크립트에서 지정'],
+    ['재로그인 없이 바로 바꾸기', 5, '런타임 테마 전환은 Nexacro 에서 검증하지 않았다'],
+    ['로고 밝기에 따른 칩 바탕', 5, '로고 파일 자체에 바탕을 넣는 방식을 권장 · 미검증'],
+  ];
+  const CAT = ['', 'XCSS 적용 가능', '이미지 리소스 교체 필요', 'XFDL 속성 변경 필요', '공통 스크립트 변경 필요', '미검증'];
+  function paintDetail() {
+    const c = priNow(), sf = S.t === 'black' ? '#1b1c1e' : '#ffffff';
+    const toks = T ? [['--brb · 주요 색', c, '주요 버튼 · 선택 · 강조'], ['--on-br', T.onOf(c), '주요 색 위 글자'], ['--brb-h', T.mix(c, '#000000', 0.16), '누름 · 마우스 올림'],
+      ['--br', T.safe(c, sf), '면 위 강조 글자 · 포커스 테두리'], ['--br-s', T.mix(c, sf, S.t === 'black' ? 0.8 : 0.88), '선택 행 · 선택 메뉴 바탕']] : [];
+    $('#tokBody').innerHTML = toks.map(([k, v, n]) => `<tr><td><code>${k}</code></td><td><span class="dot" style="background:${v}"></span><code>${v}</code></td><td>${n}</td></tr>`).join('');
+    $('#mapBody').innerHTML = MAPROWS.map(([n, k, d]) => `<tr><td>${n}</td><td><span class="tag k${k}">${CAT[k]}</span></td><td>${d}</td></tr>`).join('');
+    $('#cmd').textContent = `powershell -ExecutionPolicy Bypass -File build_all.ps1 -Primary "${c}"\n(대상 테마: ent_${S.d}_${S.t})`;
+  }
+  function paintAll() { $('#inName').value = S.name; paintColor(); paintLogo(); paintBg(); paintStyle(); paintDetail(); }
+
+  /* 바꾸기: 지금 화면에 곧바로 (다시 불러오지 않음) */
+  const setColor = (c) => { S.color = c ? okHex(c) : ''; paintColor(); paintDetail(); post({ dp: 'th', th: th(), pr: S.color }); };
+  const setBrand = () => { paintLogo(); paintBg(); sendBrand(); };
+  $('#inName').addEventListener('input', (e) => { S.name = e.target.value.trim(); sendBrand(); });
+  $('#inHex').addEventListener('input', (e) => { const c = okHex(e.target.value); e.target.setAttribute('aria-invalid', String(!c)); if (c) setColor(c); });
+  $('#inHex').addEventListener('blur', () => paintColor());
+  ['#inR', '#inG', '#inB'].forEach((id) => $(id).addEventListener('input', () => {
+    const v = ['#inR', '#inG', '#inB'].map((x) => +$(x).value), bad = v.some((n) => !(n >= 0 && n <= 255) || !Number.isInteger(n));
+    ['#inR', '#inG', '#inB'].forEach((x, i) => $(x).setAttribute('aria-invalid', String(!(v[i] >= 0 && v[i] <= 255))));
+    if (!bad) setColor(hex(v));
+  }));
+  $('#colDef').addEventListener('click', () => setColor(''));
+  document.addEventListener('click', (e) => { const b = e.target.closest('.sw button[data-c]'); if (b) setColor(b.dataset.c); });
+  $('#btnPick').addEventListener('click', () => {
+    if (!window.DPPicker) return;
+    window.DPPicker.open({ key: 'bs', anchor: () => $('#btnPick'), value: priNow(), title: '브랜드 컬러', resetLabel: '디자인 기본색',
+      onInput: (c) => setColor(c), onChange: (c) => setColor(c), onReset: () => { setColor(''); return priBase(); } });
+  });
+  $('#pickD').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b || b.dataset.d === S.d) return; S.d = b.dataset.d; paintStyle(); paintColor(); paintDetail(); sendStyle(); history.replaceState(null, '', `?d=${S.d}&t=${S.t}&device=${V.dev}`); });
+  $('#pickT').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b || b.dataset.t === S.t) return; S.t = b.dataset.t; paintStyle(); paintColor(); paintDetail(); sendTheme(); history.replaceState(null, '', `?d=${S.d}&t=${S.t}&device=${V.dev}`); });
+  $('#pickFit').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; S.fit = b.dataset.fit; setBrand(); });
+
+  /* ---------- 이미지: 이 브라우저 안에서만 읽고 줄인다 ---------- */
+  const imgOf = (src) => new Promise((ok, no) => { const i = new Image(); i.onload = () => (/^data:image\/svg/.test(src) || !tooBig([i.naturalWidth, i.naturalHeight]) ? ok(i) : no(new Error('too big'))); i.onerror = no; i.src = src; });
+  const readFile = (file) => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = no; r.readAsDataURL(file); });
+  const fetchData = async (u) => readFile(await (await fetch(u)).blob());   // 같은 사이트의 예시 파일만
+  // 로고 → 색 추출: 64px 로 줄여 픽셀 빈도를 센다 (투명 · 거의 흰색 · 거의 검정 · 무채색 제외). 규칙 기반 계산이다 (Brand Studio 사전 연구 시제품과 같은 규칙).
+  function extract(img) {
+    const N = 64, cv = document.createElement('canvas'); cv.width = cv.height = N;
+    const g = cv.getContext('2d', { willReadFrequently: true }); g.drawImage(img, 0, 0, N, N);
+    const px = g.getImageData(0, 0, N, N).data, bins = new Map();
+    for (let i = 0; i < px.length; i += 4) {
+      const [r, gg, b, a] = [px[i], px[i + 1], px[i + 2], px[i + 3]];
+      if (a < 128) continue;
+      const mx = Math.max(r, gg, b), mn = Math.min(r, gg, b);
+      if (mn > 235 || mx < 25 || mx - mn < 28) continue;
+      const k = (r >> 4) << 8 | (gg >> 4) << 4 | (b >> 4), e = bins.get(k) || [0, 0, 0, 0];
+      e[0] += r; e[1] += gg; e[2] += b; e[3]++; bins.set(k, e);
+    }
+    const out = [];
+    [...bins.values()].sort((x, y) => y[3] - x[3]).forEach((e) => {
+      const c = hex([e[0] / e[3], e[1] / e[3], e[2] / e[3]]);
+      if (out.length < 5 && out.every((o) => rgb(o).reduce((s, v, i) => s + Math.abs(v - rgb(c)[i]), 0) > 60)) out.push(c);
+    });
+    return out;
+  }
+  // 로고: 투명 여백을 잘라 내고 긴 변 480px 이하 PNG 로. 가로/세로 비(ar)와 평균 밝기(lum)를 잰다
+  function prepLogo(img) {
+    const w0 = img.naturalWidth || 240, h0 = img.naturalHeight || 240, sc = Math.min(1, 960 / Math.max(w0, h0));
+    const a = document.createElement('canvas'); a.width = Math.max(1, Math.round(w0 * sc)); a.height = Math.max(1, Math.round(h0 * sc));
+    const g = a.getContext('2d', { willReadFrequently: true }); g.drawImage(img, 0, 0, a.width, a.height);
+    const d = g.getImageData(0, 0, a.width, a.height).data;
+    let x0 = a.width, y0 = a.height, x1 = -1, y1 = -1, L = 0, n = 0;
+    for (let y = 0; y < a.height; y++) for (let x = 0; x < a.width; x++) {
+      const i = (y * a.width + x) * 4; if (d[i + 3] < 16) continue;
+      if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
+      L += (0.2126 * d[i] + 0.7152 * d[i + 1] + 0.0722 * d[i + 2]) / 255; n++;
+    }
+    if (x1 < 0) return null;
+    const cw = x1 - x0 + 1, ch = y1 - y0 + 1, k = Math.min(1, 480 / Math.max(cw, ch));
+    const b = document.createElement('canvas'); b.width = Math.round(cw * k); b.height = Math.round(ch * k);
+    b.getContext('2d').drawImage(a, x0, y0, cw, ch, 0, 0, b.width, b.height);
+    return { url: b.toDataURL('image/png'), ar: +(cw / ch).toFixed(3), lum: +(L / n).toFixed(3) };
+  }
+  // 배경: 긴 변 1920px 이하 JPEG 로 줄인다 (원본 비율 유지)
+  function prepBg(img) {
+    const w0 = img.naturalWidth || 1600, h0 = img.naturalHeight || 900, k = Math.min(1, 1920 / Math.max(w0, h0));
+    const c = document.createElement('canvas'); c.width = Math.round(w0 * k); c.height = Math.round(h0 * k);
+    const g = c.getContext('2d'); g.fillStyle = '#ffffff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height);
+    return c.toDataURL('image/jpeg', 0.86);
+  }
+  // 받는 파일: PNG · JPG · WebP · SVG, 10MB 이하. SVG 는 <img> 로만 읽어 캔버스에서 PNG/JPEG 로 바꾸므로 그 안의 스크립트 · 외부 주소는 실행 · 요청되지 않는다
+  const MAXF = 10 * 1024 * 1024, OKTYPE = /^image\/(png|jpeg|webp|svg\+xml)$/;
+  // 디코딩 자원 제한: 파일 머리(PNG · JPEG · WebP)에서 가로 · 세로를 먼저 읽어, 압축은 작지만 펼치면 거대한 이미지는 그리기 전에 거절한다
+  const MAXSIDE = 8192, MAXPX = 40e6;
+  async function headDims(file) {
+    if (!/png|jpeg|webp/.test(file.type)) return null;
+    const b = new Uint8Array(await file.slice(0, 256 * 1024).arrayBuffer()), u16 = (i) => (b[i] << 8) | b[i + 1], le16 = (i) => b[i] | (b[i + 1] << 8), le24 = (i) => b[i] | (b[i + 1] << 8) | (b[i + 2] << 16);
+    if (b[0] === 0x89 && b[1] === 0x50 && b.length >= 24) return [(b[16] << 24 | b[17] << 16 | b[18] << 8 | b[19]) >>> 0, (b[20] << 24 | b[21] << 16 | b[22] << 8 | b[23]) >>> 0];
+    if (b[0] === 0xff && b[1] === 0xd8) { for (let i = 2; i + 9 < b.length;) { if (b[i] !== 0xff) { i++; continue; } const m = b[i + 1]; if (m >= 0xc0 && m <= 0xcf && ![0xc4, 0xc8, 0xcc].includes(m)) return [u16(i + 7), u16(i + 5)]; if (m === 0xd8 || m === 0x01 || (m >= 0xd0 && m <= 0xd7)) { i += 2; continue; } i += 2 + u16(i + 2); } return null; }
+    if (String.fromCharCode(...b.slice(0, 4)) === 'RIFF' && String.fromCharCode(...b.slice(8, 12)) === 'WEBP') { const c = String.fromCharCode(...b.slice(12, 16));
+      if (c === 'VP8 ') return [le16(26) & 0x3fff, le16(28) & 0x3fff];
+      if (c === 'VP8L') return [1 + (((b[22] & 0x3f) << 8) | b[21]), 1 + (((b[24] & 0x0f) << 10) | (b[23] << 2) | ((b[22] & 0xc0) >> 6))];
+      if (c === 'VP8X') return [1 + le24(24), 1 + le24(27)]; }
+    return null;
+  }
+  const tooBig = (d) => !!d && (d[0] > MAXSIDE || d[1] > MAXSIDE || d[0] * d[1] > MAXPX);
+  const bigMsg = (d) => `이미지가 너무 큽니다 (${d[0]} × ${d[1]}px). 가로 · 세로 ${MAXSIDE}px · ${MAXPX / 1e6 | 0}백만 화소 이하로 줄여 주세요.`;
+  async function takeLogo(dataUrl, label) {
+    try {
+      const img = await imgOf(dataUrl), L = prepLogo(img);
+      if (!L) { $('#logoTx').textContent = `${label} · 보이는 픽셀이 없는 이미지입니다.`; return; }
+      Object.assign(S, { logo: L.url, ar: L.ar, lum: L.lum, ex: extract(img) });
+      $('#logoTx').textContent = `${label} · 가로/세로 ${L.ar} (${L.ar >= 1.8 ? '가로형 — 마크와 이름 자리에 표시' : '정사각형에 가까움 — 마크 자리에 표시'}) · ${S.ex.length ? `색 ${S.ex.length}개 찾음 → 첫 색을 브랜드 컬러로` : '유채색을 찾지 못함 — 견본이나 HEX 로 고르세요'}`;
+      if (S.ex.length) S.color = S.ex[0];
+      paintColor(); paintDetail(); setBrand(); post({ dp: 'th', th: th(), pr: S.color });
+    } catch (e) { $('#logoTx').textContent = `${label} · 이미지를 읽지 못했습니다.`; }
+  }
+  async function takeBg(dataUrl, label) { try { const img = await imgOf(dataUrl); S.bg = prepBg(img); $('#bgTx').textContent = `${label} · ${img.naturalWidth || '?'} × ${img.naturalHeight || '?'} (원본 비율 유지)`; setBrand(); } catch (e) { $('#bgTx').textContent = `${label} · 이미지를 읽지 못했습니다. 지금 배경은 그대로 둡니다.`; } }
+  $('#inLogo').addEventListener('change', async (e) => { const file = e.target.files[0]; e.target.value = ''; if (!file) return; if (!OKTYPE.test(file.type) || file.size > MAXF) { $('#logoTx').textContent = 'PNG · JPG · WebP · SVG 이미지(10MB 이하)만 고를 수 있습니다.'; return; } const dm = await headDims(file).catch(() => null); if (tooBig(dm)) { $('#logoTx').textContent = bigMsg(dm); return; } takeLogo(await readFile(file), file.name); });
+  $('#inBg').addEventListener('change', async (e) => { const file = e.target.files[0]; e.target.value = ''; if (!file) return; if (!OKTYPE.test(file.type) || file.size > MAXF) { $('#bgTx').textContent = 'PNG · JPG · WebP · SVG 이미지(10MB 이하)만 고를 수 있습니다.'; return; } const dm = await headDims(file).catch(() => null); if (tooBig(dm)) { $('#bgTx').textContent = bigMsg(dm); return; } takeBg(await readFile(file), file.name); });
+  $('#logoDel').addEventListener('click', () => { Object.assign(S, { logo: '', ar: 1, lum: undefined, ex: [] }); $('#logoTx').textContent = '로고를 지웠습니다. 브랜드 컬러는 그대로 둡니다.'; paintColor(); setBrand(); });
+  $('#bgDel').addEventListener('click', () => { S.bg = ''; $('#bgTx').textContent = ''; setBrand(); });
+  const SAMPLES = { aurora: ['오로라물산', 'assets/brand-samples/mark-teal.svg'], vellora: ['VELLORA', 'assets/brand-samples/wordmark-blue.svg'], haeon: ['해온푸드', 'assets/brand-samples/mark-yellow.svg'] };
+  $('#samples').addEventListener('click', async (e) => {
+    const b = e.target.closest('[data-sample]'); if (!b) return;
+    const [n, u] = SAMPLES[b.dataset.sample]; S.name = n; $('#inName').value = n;
+    takeLogo(await fetchData(u), `가상 예시 ${n}`);
+  });
+  document.addEventListener('click', async (e) => { const b = e.target.closest('[data-bgs]'); if (b) takeBg(await fetchData(`assets/brand-samples/bg-${b.dataset.bgs}.svg`), b.textContent); });
+
+  /* ---------- 보관: 이 브라우저(localStorage dpbs-v1)에만 ---------- */
+  const say = (t) => { $('#saveTx').textContent = t; };
+  const savedNow = () => { try { return JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (err) { return null; } };
+  // 저장 상태 표시: 저장한 설정이 있으면 이름 · 시각, 없으면 불러오기 단추를 끈다
+  function paintSaved() {
+    const d = savedNow(); $('#btnLoad').disabled = !d;
+    $('#savedTx').textContent = d ? `이 브라우저에 저장한 설정: ${d.name || 'DevPack'}${d.at ? ` · ${d.at}` : ''} (서버 저장 없음)` : '저장한 설정 없음 — 저장하지 않으면 창을 닫을 때 사라집니다 (서버 저장 없음)';
+  }
+  $('#btnSave').addEventListener('click', () => {
+    const at = new Date().toLocaleString('ko-KR', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+    const data = { v: 1, at, name: S.name, logo: S.logo, ar: S.ar, lum: S.lum, ex: S.ex, color: S.color, bg: S.bg, fit: S.fit, d: S.d, t: S.t };
+    try { localStorage.setItem(KEY, JSON.stringify(data)); say(`저장함 · ${at}`); }
+    catch (err) { try { localStorage.setItem(KEY, JSON.stringify({ ...data, bg: '' })); say(`저장함 · ${at} (배경 이미지는 저장 공간이 모자라 빼고 저장)`); } catch (er2) { say('저장하지 못했습니다 (브라우저 저장 공간).'); } }
+    paintSaved();
+  });
+  function restore(d) {
+    Object.assign(S, { ...DEF, name: String(d.name || '').slice(0, 30), logo: /^data:image\//.test(d.logo || '') ? d.logo : '', ar: +d.ar || 1, lum: d.lum === undefined ? undefined : +d.lum,
+      ex: Array.isArray(d.ex) ? d.ex.map(okHex).filter(Boolean) : [], color: okHex(d.color), bg: /^data:image\//.test(d.bg || '') ? d.bg : '', fit: d.fit === 'cover' ? 'cover' : 'contain',
+      d: d.d === 'b' ? 'b' : 'a', t: d.t === 'black' ? 'black' : 'white' });
+  }
+  const applyAll = () => { paintAll(); sendStyle(); sendTheme(); sendBrand(); };
+  $('#btnLoad').addEventListener('click', () => {
+    const d = savedNow(); if (!d) { say('저장한 설정이 없습니다.'); paintSaved(); return; }
+    restore(d); applyAll(); say(`불러옴 · ${d.at || ''}`);
+  });
+  // 기본값으로 되돌리기: 바로 되돌리되, 실수로 눌렀을 때 「되돌리기 취소」로 직전 설정을 다시 살린다 (저장한 설정은 지우지 않음)
+  let undo = null;
+  $('#btnReset').addEventListener('click', () => {
+    undo = JSON.parse(JSON.stringify(S));
+    Object.assign(S, { ...DEF, d: 'a', t: 'white' }); $('#logoTx').textContent = 'PNG · JPG · WebP · SVG · 10MB · 8192px 이하. 이 브라우저 안에서만 읽고 줄입니다 (서버 전송 없음).';
+    applyAll();
+    $('#saveTx').innerHTML = '기본값으로 되돌렸습니다 (저장한 설정은 그대로)<button type="button" id="undoReset">되돌리기 취소</button>';
+  });
+  document.addEventListener('click', (e) => { if (!(e.target.closest && e.target.closest('#undoReset')) || !undo) return; restore(undo); undo = null; applyAll(); say('직전 설정으로 되돌렸습니다'); });
+
+  /* ---------- 시작 ---------- */
+  if (T) $('#preSw').innerHTML = (T.REC || T.PRESETS.slice(0, 2)).map(([c, n]) => `<button type="button" data-c="${c}" style="--c:${c}" aria-label="${n} ${c}" title="${n} ${c}"></button>`).join('');
+  paintAll(); paintSaved(); paintDevice(); load(true);
+})();
+</script>
+</body>
+</html>

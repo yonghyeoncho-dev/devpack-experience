@@ -115,6 +115,7 @@ html[data-d="b"] .dpk-in input, html[data-d="b"] .dpk-f button, html[data-d="b"]
       close();
     }, true);
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !pop.hidden) { e.preventDefault(); e.stopPropagation(); close(true); } }, true);
+    window.addEventListener('blur', () => setTimeout(() => { if (!pop.hidden && !drag && document.activeElement && document.activeElement.tagName === 'IFRAME') close(); }, 0));
     window.addEventListener('resize', place);
     window.addEventListener('scroll', (e) => { if (!pop.hidden && !pop.contains(e.target)) place(); }, true);
   }
@@ -181,6 +182,9 @@ html[data-d="b"] .dpk-in input, html[data-d="b"] .dpk-f button, html[data-d="b"]
     if (refocus && a) a.focus({ preventScroll: true });
     if (cb) cb();
   }
-
-  window.DPPicker = { open, close, isOpen: (key) => !!(pop && !pop.hidden && o && (!key || o.key === key)), dragging: () => !!drag, okHex };
+  function sync(key, c) {
+    c = okHex(c); if (!c || !pop || pop.hidden || !o || o.key !== key || drag || c === hex) return;
+    setHex(c); o.last = c; show(document.activeElement && pop.contains(document.activeElement) ? document.activeElement : null);
+  }
+  window.DPPicker = { open, close, sync, isOpen: (key) => !!(pop && !pop.hidden && o && (!key || o.key === key)), dragging: () => !!drag, okHex };
 })();
