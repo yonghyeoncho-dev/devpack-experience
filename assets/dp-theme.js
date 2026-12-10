@@ -10,7 +10,7 @@
   const cr = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
   const mix = (a, b, t) => { const x = rgb(a), y = rgb(b); return hex(x.map((v, i) => v + (y[i] - v) * t)); };
   const alpha = (h, a) => `rgba(${rgb(h).join(', ')}, ${a})`;
-  const onOf = (c) => (cr(c, '#ffffff') >= 4.5 ? '#ffffff' : cr(c, '#111111') > cr(c, '#ffffff') ? '#111111' : '#ffffff');
+  const onOf = (c) => (cr(c, '#ffffff') >= 4.5 ? '#ffffff' : cr(c, '#111111') >= 4.5 ? '#111111' : '#000000');
   const safe = (c, bg) => { const to = lum(bg) > 0.4 ? '#000000' : '#ffffff'; let x = c, n = 0; while (cr(x, bg) < 4.5 && n++ < 50) x = mix(c, to, n * 0.02); return cr(x, bg) < 4.5 ? to : x; };
   const okHex = (v) => { v = String(v || '').trim().replace(/^#/, ''); return /^[0-9a-f]{6}$/i.test(v) ? '#' + v.toLowerCase() : ''; };
 

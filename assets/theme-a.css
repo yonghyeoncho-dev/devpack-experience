@@ -45,7 +45,7 @@ html[data-d="a"][data-t="black"] {
 [data-d="a"] .hd .ibtn .dot { box-shadow: 0 0 0 2px var(--shell); }
 [data-d="a"] .hd .logo-txt { color: var(--shell-fg); }
 [data-d="a"] .hd .logo small { color: var(--shell-accent); }
-[data-d="a"] .hd .logo-mark { background: var(--primary); color: #fff; }
+[data-d="a"] .hd .logo-mark { background: var(--primary); color: var(--on-primary); }
 [data-d="a"] .hd-home { padding-left: 16px; }
 [data-d="a"] .hd-title { font-size: var(--fs-title); font-weight: 700; margin-left: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; letter-spacing: -0.01em; }
 [data-d="a"] .ibtn { border-radius: var(--r-s); color: var(--text); }
@@ -193,7 +193,7 @@ html[data-d="a"][data-t="black"] {
 [data-d="a"] .inp:disabled { background: var(--surface-2); border-color: var(--line); color: var(--text-3); }
 [data-d="a"] .has-err .inp { border: 1px solid var(--danger-text); background: var(--surface); box-shadow: inset 0 0 0 1px var(--danger-text); }
 [data-d="a"] .cb { border: 1.5px solid var(--line-input); border-radius: var(--r-xs); background: var(--surface); }
-[data-d="a"] .check input:checked + .cb { background: var(--primary); border-color: var(--primary); color: #fff; }
+[data-d="a"] .check input:checked + .cb { background: var(--primary); border-color: var(--primary); color: var(--on-primary); }
 [data-d="a"] .rd { border: 1.5px solid var(--line-input); background: var(--surface); }
 [data-d="a"] .radio input:checked + .rd { border-color: var(--primary); }
 [data-d="a"] .radio input:checked + .rd::after { content: ''; position: absolute; inset: 4px; border-radius: 50%; background: var(--primary); }
@@ -235,7 +235,7 @@ html[data-d="a"][data-t="black"] {
 [data-d="a"] .opt { border-bottom: 1px solid var(--line-2); }
 [data-d="a"] .opt.on { color: var(--primary-text); font-weight: 700; }
 [data-d="a"] .day { border-radius: var(--r-xs); }
-[data-d="a"] .day.on { background: var(--primary); color: #fff; font-weight: 700; }
+[data-d="a"] .day.on { background: var(--primary); color: var(--on-primary); font-weight: 700; }
 [data-d="a"] .dialog { background: var(--surface); border-radius: var(--r-m); }
 [data-d="a"] #toast { border-radius: var(--r-s); }
 [data-d="a"] .segc { display: flex; background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--r-s); }

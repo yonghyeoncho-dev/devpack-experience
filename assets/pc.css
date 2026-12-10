@@ -190,7 +190,7 @@ html[data-t="black"] .sel { background-image: url("data:image/svg+xml,%3Csvg xml
 .mdi { display: grid; grid-template-rows: 48px minmax(0, 1fr); height: calc(100vh - var(--sc-h)); min-width: 1200px; }
 .tp { background: var(--top); color: var(--top-tx); display: flex; align-items: center; padding-right: 12px; position: relative; z-index: 20; }
 .logo { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 16px; letter-spacing: -.02em; white-space: nowrap; }
-.logo .mk { width: 28px; height: 28px; border-radius: var(--r-c); background: var(--brb); color: #fff; display: grid; place-items: center; font-size: 14px; font-weight: 800; }
+.logo .mk { width: 28px; height: 28px; border-radius: var(--r-c); background: var(--brb); color: var(--on-br); display: grid; place-items: center; font-size: 14px; font-weight: 800; }
 .logo small { font-weight: 600; font-size: 12px; color: var(--top-tx2); margin-left: -4px; }
 .tp .logo { width: 304px; padding-left: 14px; }
 .tp-nav { display: flex; height: 100%; }
