@@ -237,9 +237,9 @@
       return `<div class="side-sec"><button type="button" class="side-top${o ? ' open' : ''}" data-act="sideTop" data-arg="${t.id}" aria-expanded="${o}">${I(t.icon)}<span>${t.name}</span>${t.src === 'n' ? '<span class="side-new" data-cap>제안</span>' : ''}${I(o ? 'up' : 'down', 'chev')}</button>
         ${o ? t.groups.map((g) => `<p class="side-g" data-cap>${g.name}</p>${g.items.map((it) => `<button type="button" class="side-i${it.key === cur ? ' cur' : ''}${it.s ? '' : ' off'}" data-act="open" data-arg="${it.key}"${it.key === cur ? ' aria-current="page"' : ''}><span>${it.n}</span>${it.s ? '' : '<small data-cap>앱</small>'}</button>`).join('')}`).join('') : ''}</div>`;
     }).join('');
-    return `${!isWide() ? '<div class="side-scrim" data-act="side"></div>' : ''}<aside class="side" aria-label="업무 메뉴"><div class="side-hd">${logo()}</div>
+    return `${!isWide() ? '<div class="side-scrim" data-act="side"></div>' : ''}<aside class="side" aria-label="업무 메뉴"><div class="side-hd">${logo()}</div><div class="side-bd">
       <button type="button" class="side-home${scr() === 'home' ? ' on' : ''}" data-act="go" data-arg="home">${I('dashboard')}<span>홈 대시보드</span></button>
-      <p class="side-h" data-cap>업무 메뉴</p>${tops}</aside>`;
+      <p class="side-h" data-cap>업무 메뉴</p>${tops}</div></aside>`;   // 로고 머리(side-hd)는 고정, 메뉴 목록(side-bd)만 스크롤 — 스크롤바가 로고 칸까지 올라오지 않는다 (2026-12-10)
   }
   const curKeyScreen = () => (itemOf(scr()) || {}).key;
 

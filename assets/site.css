@@ -9,8 +9,7 @@ body.site { font: 15px/1.55 Pretendard, 'PretendardLocal', 'Malgun Gothic', sans
 .hd-in { display: flex; align-items: center; gap: 28px; height: 60px; }
 .brand { display: inline-flex; align-items: center; gap: 10px; font-weight: 800; font-size: 17px; letter-spacing: -.01em; white-space: nowrap; }
 .brand i { width: 28px; height: 28px; display: inline-grid; place-items: center; background: #1e2124; color: #fff; font-style: normal; font-size: 15px; border-radius: 6px; }
-.gnav { display: flex; gap: 4px; }
-.gnav a { height: 36px; display: inline-flex; align-items: center; padding: 0 12px; border-radius: 8px; font-size: 14.5px; font-weight: 600; color: #5a626b; white-space: nowrap; }
+.gnav { display: flex; align-items: center; gap: 4px; flex: 1; min-width: 0; }   .gnav a { height: 36px; display: inline-flex; align-items: center; padding: 0 12px; border-radius: 8px; font-size: 14.5px; font-weight: 600; color: #5a626b; white-space: nowrap; }
 .gnav a:hover { color: #16181b; background: rgba(15, 23, 42, .05); }
 .gnav a[aria-current="page"] { color: #16181b; background: #fff; box-shadow: 0 0 0 1px rgba(15, 23, 42, .08); }
 .gnav-ddb { height: 36px; display: inline-flex; align-items: center; gap: 4px; padding: 0 8px 0 12px; border-radius: 8px; font: inherit; font-size: 14.5px; font-weight: 600; color: #5a626b; white-space: nowrap; background: none; border: 0; cursor: pointer; }
@@ -26,8 +25,7 @@ body.site { font: 15px/1.55 Pretendard, 'PretendardLocal', 'Malgun Gothic', sans
 .gnav-ddm a b { font-size: 14px; font-weight: 700; }
 .gnav-ddm a small { font-size: 12px; color: #6b737c; }
 .gnav-ddm a:hover { background: rgba(15, 23, 42, .05); }
-.gnav-ddm a[aria-current="page"] { background: #f1f5fe; box-shadow: inset 3px 0 0 #256ef4; }
-.gnav a.gnav-lab { gap: 6px; }   .gnav-lab svg { width: 16px; height: 16px; flex: none; opacity: .85; }
+.gnav-ddm a[aria-current="page"] { background: rgba(15, 23, 42, .05); }   .gnav a.gnav-lab { gap: 6px; order: 9; margin-left: auto; }   .gnav-lab svg { width: 16px; height: 16px; flex: none; opacity: .85; }
 .hd .quiet { font-size: 13.5px; color: #6b737c; }
 .hd .quiet:hover { color: #16181b; text-decoration: underline; }
 
@@ -118,14 +116,12 @@ body.site { font: 15px/1.55 Pretendard, 'PretendardLocal', 'Malgun Gothic', sans
   .gnav { order: 2; }
   .intro h1 { font-size: 26px; }
   .hd .brand span { display: inline; font-size: 16px; }
-  .gnav { width: 100%; justify-content: space-between; gap: 0; overflow-x: auto; scrollbar-width: none; }
-  .gnav::-webkit-scrollbar { display: none; }
+  .gnav { flex: none; width: 100%; justify-content: space-between; gap: 0; overflow-x: auto; scrollbar-width: none; }   .gnav::-webkit-scrollbar { display: none; }
   .gnav a { height: 34px; padding: 0 7px; font-size: 13px; }
   .gnav-ddb { height: 34px; padding: 0 4px 0 7px; font-size: 13px; }
   .sec, .site .prod { scroll-margin-top: 112px; }
 }
-@media (max-width: 520px) { .gnav { flex-wrap: wrap; justify-content: center; overflow: visible; row-gap: 2px; } }
-@media (max-width: 400px) {
+@media (max-width: 520px) { .gnav { flex-wrap: wrap; justify-content: center; overflow: visible; row-gap: 2px; } .gnav a.gnav-lab { margin-left: 0; } }   @media (max-width: 400px) {
   .gnav-lab svg { display: none; }
   .hd .brand span { font-size: 15px; }
   .gnav a { justify-content: center; height: 32px; }

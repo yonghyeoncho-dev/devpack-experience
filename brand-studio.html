@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>DevPack Brand Studio — 기업 브랜드 미리보기</title>
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <script>
   // 이 페이지와 체험 화면은 Experience 의 일반 설정(localStorage dp-*)을 쓰지 않는다 — 미리보기가 사용자의 스타일 · 테마 선택을 덮어쓰지 않게.
   // 브랜드 설정은 「이 브라우저에 저장」을 누를 때만 따로(dpbs-v1) 저장한다.
@@ -95,13 +96,54 @@
   h3.st { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; font-size: 14px; }
   h3.st i { width: 20px; height: 20px; border-radius: 50%; display: inline-grid; place-items: center; font-style: normal; font-size: 11px; font-weight: 800; background: var(--panel-t); color: var(--bg); }
   .sl { display: block; margin: 10px 0 6px; font-size: 12.5px; font-weight: 700; color: var(--panel-2); }
-  .lpv { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 8px; }
-  .lpv:empty { display: block; height: 52px; border: 1px dashed var(--line); border-radius: var(--r); }
-  .lpv:empty::before { content: attr(data-empty); display: grid; place-items: center; height: 100%; font-size: 12px; color: var(--panel-3); }
-  .lpv div { height: 56px; display: grid; place-items: center; padding: 8px; border-radius: var(--r); position: relative; }
+  /* 로고 미리보기 (2026-12-10 보정): 밝은 · 어두운 칸을 같은 크기로 고정하고, 이미지는 칸 안에서만 비율 그대로 줄인다 (가로형 · 정사각형 · 세로형 모두) */
+  .lpv { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .lpv div { height: 72px; min-width: 0; display: flex; align-items: center; justify-content: center; padding: 10px 10px 16px; border-radius: var(--r); position: relative; overflow: hidden; box-sizing: border-box; }
   .lpv div.l { background: #ffffff; box-shadow: inset 0 0 0 1px #dcdfe3; } .lpv div.d { background: #1e2124; }
-  .lpv img { max-width: 100%; max-height: 100%; object-fit: contain; }
+  .lpv img { display: block; max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; }
   .lpv small { position: absolute; left: 6px; bottom: 3px; font-size: 10px; color: #8a949e; }
+  /* 로고 등록: 없으면 등록 칸(끌어다 놓기 · 누르기), 있으면 미리보기 + 파일 정보 + 변경 · 편집 · 삭제 */
+  .ldz { display: grid; justify-items: center; gap: 4px; padding: 14px 12px 12px; border: 1.5px dashed var(--line); border-radius: var(--r); background: var(--field); text-align: center; cursor: pointer; transition: border-color .15s, background .15s; }
+  .ldz:hover, .ldz.over { border-color: var(--acc); }
+  .ldz.over { background: var(--hover); }
+  .ldz:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
+  .ldz svg { width: 26px; height: 26px; color: var(--panel-3); }
+  .ldz b { font-size: 14px; color: var(--panel-t); }
+  .ldz > span { font-size: 12px; color: var(--panel-3); }
+  .ldz input { display: none; }
+  .ldz[hidden], .lreg[hidden] { display: none; }
+  .spec { display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; margin: 8px 0 0; padding: 8px 10px 0; border-top: 1px solid var(--line); font-size: 11.5px; text-align: left; width: 100%; box-sizing: border-box; }
+  .spec dt { color: var(--panel-3); } .spec dd { margin: 0; color: var(--panel-2); font-weight: 600; font-variant-numeric: tabular-nums; }
+  .spec + small { display: block; margin-top: 4px; font-size: 11px; color: var(--panel-3); }
+  .lreg { display: grid; gap: 8px; }
+  .lreg.over .lpv { outline: 2px dashed var(--acc); outline-offset: 3px; border-radius: var(--r); }
+  .lmeta { margin: 0; font-size: 12px; color: var(--panel-2); line-height: 1.45; word-break: break-all; }
+  .lmeta b { font-weight: 700; color: var(--panel-t); }
+  /* 로고 편집 · 자르기 팝업 — 브라우저 안에서만 처리 (서버 전송 없음) */
+  .ce { position: fixed; inset: 0; z-index: 400; display: grid; place-items: center; background: rgba(8, 10, 14, .56); }
+  .ce[hidden] { display: none; }
+  .ce-box { width: min(640px, calc(100vw - 32px)); background: var(--on); color: var(--panel-t); border-radius: 12px; box-shadow: 0 24px 64px rgba(0, 0, 0, .35); display: grid; gap: 12px; padding: 16px; box-sizing: border-box; }
+  .ce-h b { font-size: 16px; } .ce-h small { display: block; margin-top: 2px; font-size: 12px; color: var(--panel-3); }
+  .ce-st { position: relative; height: 340px; border-radius: 8px; overflow: hidden; touch-action: none; cursor: grab;
+    background: repeating-conic-gradient(#e9ebee 0% 25%, #ffffff 0% 50%) 0 0 / 16px 16px; }
+  .ce-st.drag { cursor: grabbing; }
+  .ce-st canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .ce-crop { position: absolute; box-shadow: 0 0 0 9999px rgba(10, 12, 16, .55); outline: 1.5px solid #fff; cursor: grab; }
+  .ce-crop::before, .ce-crop::after { content: ''; position: absolute; inset: 33.3% 0; border-top: 1px solid rgba(255, 255, 255, .5); border-bottom: 1px solid rgba(255, 255, 255, .5); pointer-events: none; }
+  .ce-crop::after { inset: 0 33.3%; border: 0; border-left: 1px solid rgba(255, 255, 255, .5); border-right: 1px solid rgba(255, 255, 255, .5); }
+  .ce-crop i { position: absolute; width: 14px; height: 14px; background: #fff; border-radius: 2px; box-shadow: 0 0 0 1px rgba(0, 0, 0, .35); }
+  .ce-crop i[data-h="nw"] { left: -7px; top: -7px; cursor: nwse-resize; } .ce-crop i[data-h="ne"] { right: -7px; top: -7px; cursor: nesw-resize; }
+  .ce-crop i[data-h="sw"] { left: -7px; bottom: -7px; cursor: nesw-resize; } .ce-crop i[data-h="se"] { right: -7px; bottom: -7px; cursor: nwse-resize; }
+  .ce-crop i[data-h="n"] { left: calc(50% - 7px); top: -7px; cursor: ns-resize; } .ce-crop i[data-h="s"] { left: calc(50% - 7px); bottom: -7px; cursor: ns-resize; }
+  .ce-crop i[data-h="w"] { top: calc(50% - 7px); left: -7px; cursor: ew-resize; } .ce-crop i[data-h="e"] { top: calc(50% - 7px); right: -7px; cursor: ew-resize; }
+  .ce-tools { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .ce-tools .pick { margin: 0; }
+  .ce-zoom { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 600; color: var(--panel-2); }
+  .ce-zoom input { width: 140px; accent-color: var(--acc); }
+  .ce-info { margin-left: auto; font-size: 12px; color: var(--panel-3); font-variant-numeric: tabular-nums; }
+  .ce-f { display: flex; align-items: center; gap: 8px; }
+  .ce-f .sp { flex: 1; }
+  .ce-f .sbtn { min-height: 36px; padding: 0 14px; }
   .state button { margin-left: 6px; border: 0; background: none; padding: 0; color: var(--acc-t); font: inherit; font-weight: 700; text-decoration: underline; cursor: pointer; }
   .sbtn:disabled { opacity: .45; cursor: default; }
   .sec { padding: 14px 0; border-bottom: 1px solid var(--line); }
@@ -205,12 +247,19 @@
       <label for="inName" class="sl" style="margin-top:0">기업명</label>
       <input class="in" id="inName" maxlength="30" placeholder="예: 가상기업 (비우면 DevPack)" autocomplete="off">
       <span class="sl">로고</span>
-      <div class="row">
-        <span class="file"><input type="file" id="inLogo" accept="image/png,image/jpeg,image/webp,image/svg+xml" aria-label="로고 파일 고르기"><span class="sbtn" style="display:inline-flex;align-items:center">파일 고르기</span></span>
-        <button type="button" class="sbtn" id="logoDel">로고 지우기</button>
+      <input type="file" id="inLogo" accept="image/png,image/jpeg,image/webp,image/svg+xml" hidden aria-label="로고 파일 고르기">
+      <div class="ldz" id="logoDz" role="button" tabindex="0" aria-label="로고 등록 — 파일을 끌어다 놓거나 눌러서 고르기">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4m0 0-4 4m4-4 4 4M5 15v3a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <b>로고 등록</b><span>여기에 끌어다 놓거나 눌러서 파일 고르기</span>
+        <dl class="spec" aria-label="권장 이미지 규격"><dt>가로형 로고</dt><dd>600 × 200px</dd><dt>정사각형 심볼</dt><dd>512 × 512px</dd><dt>형식</dt><dd>투명 배경 PNG · 안전한 SVG</dd><dt>용량</dt><dd>2MB 이하</dd></dl>
+        <small>권장값입니다 (강제 아님) · 받는 한도 10MB · 8192px</small>
       </div>
-      <div class="lpv" id="logoPv" data-empty="로고 없음 — 기업명 첫 글자를 마크로 씁니다"></div>
-      <p class="tx" id="logoTx">PNG · JPG · WebP · SVG · 10MB · 8192px 이하. 이 브라우저 안에서만 읽고 줄입니다 (서버 전송 없음).</p>
+      <div class="lreg" id="logoReg" hidden>
+        <div class="lpv" id="logoPv"></div>
+        <p class="lmeta" id="logoMeta"></p>
+        <div class="row"><button type="button" class="sbtn" id="logoChg">로고 변경</button><button type="button" class="sbtn" id="logoEdit">편집 · 자르기</button><button type="button" class="sbtn" id="logoDel">로고 삭제</button></div>
+      </div>
+      <p class="tx" id="logoTx">로고가 없으면 기업명 첫 글자를 마크로 씁니다. 이 브라우저 안에서만 읽고 줄입니다 (서버 전송 없음).</p>
     </div>
 
     <div class="sec">
@@ -276,6 +325,18 @@
     </div>
   </aside>
 </div>
+<div class="ce" id="ce" hidden role="dialog" aria-modal="true" aria-labelledby="ceT">
+  <div class="ce-box">
+    <div class="ce-h"><b id="ceT">로고 편집 · 자르기</b><small>원본은 그대로 두고 잘라낸 결과만 적용합니다 · 이미지를 끌어 옮기고, 흰 모서리로 자르기 영역을 조절합니다</small></div>
+    <div class="ce-st" id="ceSt"><canvas id="ceCv"></canvas><div class="ce-crop" id="ceCrop"><i data-h="nw"></i><i data-h="n"></i><i data-h="ne"></i><i data-h="e"></i><i data-h="se"></i><i data-h="s"></i><i data-h="sw"></i><i data-h="w"></i></div></div>
+    <div class="ce-tools">
+      <div class="pick sm" id="ceRatio" role="group" aria-label="자르기 비율"><button type="button" data-r="free">자유</button><button type="button" data-r="3">가로형 3:1</button><button type="button" data-r="1">정사각형 1:1</button><button type="button" data-r="orig">원본 비율</button></div>
+      <label class="ce-zoom">확대 · 축소<input type="range" id="ceZoom" min="0" max="100" step="1" aria-label="확대 · 축소"></label>
+      <span class="ce-info" id="ceInfo"></span>
+    </div>
+    <div class="ce-f"><button type="button" class="sbtn" id="ceReset">편집 초기화</button><span class="sp"></span><button type="button" class="sbtn" id="ceCancel">취소</button><button type="button" class="sbtn pri" id="ceApply">적용</button></div>
+  </div>
+</div>
 <script>
 (() => {
   const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];
@@ -287,7 +348,8 @@
   const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
   /* ---------- 상태 (이 페이지 안에서만. Experience 설정과 별개) ---------- */
-  const DEF = { name: '', logo: '', ar: 1, lum: undefined, ex: [], color: '', bg: '', fit: 'contain', d: 'a', t: 'white' };
+  // 로고: logo = 화면에 쓰는 결과(잘라낸 뒤 · 투명 여백 제거 · 긴 변 480px PNG), src = 다시 편집할 원본(긴 변 1600px 이하), crop = 원본 위 자르기 영역(원본 픽셀), file · srcW · srcH = 등록한 파일 이름 · 해상도
+  const DEF = { name: '', logo: '', ar: 1, lum: undefined, ex: [], color: '', bg: '', fit: 'contain', d: 'a', t: 'white', src: '', srcW: 0, srcH: 0, crop: null, file: '' };
   const S = { ...DEF, d: P.get('d') === 'b' ? 'b' : 'a', t: P.get('t') === 'black' ? 'black' : 'white' };
   const devQ = P.get('device');
   const V = { dev: ['pc-mdi', 'pc-sdi', 'mobile', 'tablet'].includes(devQ) ? devQ : 'pc-mdi', zoom: 'fit',
@@ -415,8 +477,13 @@
         + `<li><span class="chip" style="background:${sf};color:${lk};box-shadow:inset 0 0 0 1px rgba(127,127,127,.35)">강조</span>${S.t === 'black' ? '어두운' : '흰'} 면 위 강조 글자${lk !== c ? ' (보정)' : ''}${ok(r2, 4.5)}</li>`;
     }
   }
+  const shapeOf = (ar) => (ar >= 1.8 ? '가로형' : ar <= 0.75 ? '세로형' : '정사각형에 가까움');
   function paintLogo() {
+    $('#logoDz').hidden = !!S.logo; $('#logoReg').hidden = !S.logo;
     $('#logoPv').innerHTML = S.logo ? `<div class="l"><img src="${S.logo}" alt="밝은 바탕 위 로고 미리보기"><small>밝은 바탕</small></div><div class="d"><img src="${S.logo}" alt="어두운 바탕 위 로고 미리보기"><small>어두운 바탕</small></div>` : '';
+    const c = S.crop;
+    $('#logoMeta').innerHTML = S.logo ? `<b>${esc(S.file || '등록한 로고')}</b> · ${S.srcW && S.srcH ? `${S.srcW} × ${S.srcH}px` : '해상도 정보 없음'}${c ? ` → 잘라냄 ${Math.round(c.w * S.srcW / S.srcCw)} × ${Math.round(c.h * S.srcH / S.srcCh)}px` : ''} · ${shapeOf(S.ar)}` : '';
+    $('#logoEdit').disabled = !S.src;
     $('#exSw').innerHTML = S.ex.map((c) => `<button type="button" data-c="${c}" style="--c:${c}" aria-label="${c}" title="${c}"></button>`).join('');
   }
   function paintBg() {
@@ -499,7 +566,7 @@
   }
   // 로고: 투명 여백을 잘라 내고 긴 변 480px 이하 PNG 로. 가로/세로 비(ar)와 평균 밝기(lum)를 잰다
   function prepLogo(img) {
-    const w0 = img.naturalWidth || 240, h0 = img.naturalHeight || 240, sc = Math.min(1, 960 / Math.max(w0, h0));
+    const w0 = img.naturalWidth || img.width || 240, h0 = img.naturalHeight || img.height || 240, sc = Math.min(1, 960 / Math.max(w0, h0));
     const a = document.createElement('canvas'); a.width = Math.max(1, Math.round(w0 * sc)); a.height = Math.max(1, Math.round(h0 * sc));
     const g = a.getContext('2d', { willReadFrequently: true }); g.drawImage(img, 0, 0, a.width, a.height);
     const d = g.getImageData(0, 0, a.width, a.height).data;
@@ -539,26 +606,154 @@
   }
   const tooBig = (d) => !!d && (d[0] > MAXSIDE || d[1] > MAXSIDE || d[0] * d[1] > MAXPX);
   const bigMsg = (d) => `이미지가 너무 큽니다 (${d[0]} × ${d[1]}px). 가로 · 세로 ${MAXSIDE}px · ${MAXPX / 1e6 | 0}백만 화소 이하로 줄여 주세요.`;
-  async function takeLogo(dataUrl, label) {
+  // 원본 보관: 긴 변 1600px 이하로 줄여(비율 유지 · 투명 유지) 다시 편집할 때 쓴다. SVG 도 여기서 PNG 로 바뀐다
+  function keepSrc(img) {
+    const w0 = img.naturalWidth || 240, h0 = img.naturalHeight || 240, k = Math.min(1, 1600 / Math.max(w0, h0));
+    const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w0 * k)); c.height = Math.max(1, Math.round(h0 * k));
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    return { url: c.toDataURL('image/png'), w: w0, h: h0, cw: c.width, ch: c.height };
+  }
+  // 원본(src) 에서 자르기 영역만 같은 비율로 떼어 낸 캔버스 (늘리거나 찌그러뜨리지 않는다)
+  async function cropCanvas() {
+    const img = await imgOf(S.src), c = S.crop || { x: 0, y: 0, w: img.naturalWidth, h: img.naturalHeight };
+    const cv = document.createElement('canvas'); cv.width = Math.max(1, Math.round(c.w)); cv.height = Math.max(1, Math.round(c.h));
+    cv.getContext('2d').drawImage(img, c.x, c.y, c.w, c.h, 0, 0, cv.width, cv.height);
+    return cv;
+  }
+  // 화면에 쓰는 로고 만들기. pick: 새 로고면 로고에서 찾은 첫 색을 브랜드 컬러로 (다시 자를 때는 고른 색을 그대로 둔다)
+  async function renderLogo(label, pick) {
+    const cv = await cropCanvas(), L = prepLogo(cv);
+    if (!L) { $('#logoTx').textContent = `${label} · 보이는 픽셀이 없는 영역입니다. 자르기 영역을 다시 잡아 주세요.`; return false; }
+    Object.assign(S, { logo: L.url, ar: L.ar, lum: L.lum, ex: extract(cv) });
+    $('#logoTx').textContent = `${label} · ${shapeOf(L.ar)} (${L.ar >= 1.8 ? '마크와 이름 자리에 표시' : '마크 자리에 표시'}) · ${S.ex.length ? `색 ${S.ex.length}개 찾음${pick ? ' → 첫 색을 브랜드 컬러로' : ''}` : '유채색을 찾지 못함 — 견본이나 HEX 로 고르세요'}`;
+    if (pick && S.ex.length) S.color = S.ex[0];
+    paintColor(); paintDetail(); setBrand(); post({ dp: 'th', th: th(), pr: S.color });
+    return true;
+  }
+  async function takeLogo(dataUrl, label, file, edit) {
     try {
-      const img = await imgOf(dataUrl), L = prepLogo(img);
-      if (!L) { $('#logoTx').textContent = `${label} · 보이는 픽셀이 없는 이미지입니다.`; return; }
-      Object.assign(S, { logo: L.url, ar: L.ar, lum: L.lum, ex: extract(img) });
-      $('#logoTx').textContent = `${label} · 가로/세로 ${L.ar} (${L.ar >= 1.8 ? '가로형 — 마크와 이름 자리에 표시' : '정사각형에 가까움 — 마크 자리에 표시'}) · ${S.ex.length ? `색 ${S.ex.length}개 찾음 → 첫 색을 브랜드 컬러로` : '유채색을 찾지 못함 — 견본이나 HEX 로 고르세요'}`;
-      if (S.ex.length) S.color = S.ex[0];
-      paintColor(); paintDetail(); setBrand(); post({ dp: 'th', th: th(), pr: S.color });
+      const img = await imgOf(dataUrl), K = keepSrc(img);
+      Object.assign(S, { src: K.url, srcW: K.w, srcH: K.h, srcCw: K.cw, srcCh: K.ch, crop: null, file: file || label });
+      if (await renderLogo(label, true) && edit) openEditor();
     } catch (e) { $('#logoTx').textContent = `${label} · 이미지를 읽지 못했습니다.`; }
   }
+  // SVG 안전 검사: 스크립트 · 이벤트 속성 · 외부 주소 · 외부 문서 · 엔터티가 있으면 받지 않는다 (그 뒤에도 <img> 로만 읽어 PNG 로 바꾸므로 실행 · 요청되지 않는다)
+  const svgBad = (t) => /<script|<foreignObject|<iframe|<embed|<object|\son[a-z]+\s*=|javascript:|<!ENTITY|<!DOCTYPE|@import|<use[^>]+href\s*=\s*["'](?!#)|(?:href|src)\s*=\s*["']\s*(?!#|data:image\/(?:png|jpeg|webp|gif);)|url\(\s*["']?\s*(?!#|data:image\/(?:png|jpeg|webp|gif);)/i.test(t);
+  const REC_MAX = 2 * 1024 * 1024;
+  async function logoFile(file) {
+    if (!file) return;
+    if (!OKTYPE.test(file.type) || file.size > MAXF) { $('#logoTx').textContent = 'PNG · JPG · WebP · SVG 이미지(10MB 이하)만 등록할 수 있습니다.'; return; }
+    const dm = await headDims(file).catch(() => null); if (tooBig(dm)) { $('#logoTx').textContent = bigMsg(dm); return; }
+    if (/svg/.test(file.type) && svgBad(await file.text())) { $('#logoTx').textContent = `${file.name} · 스크립트나 외부 리소스가 들어 있는 SVG 는 안전을 위해 등록하지 않습니다. 투명 배경 PNG 로 저장해 올려 주세요.`; return; }
+    await takeLogo(await readFile(file), file.name, file.name, true);
+    if (file.size > REC_MAX) $('#logoTx').textContent += ` · 권장 용량(2MB)보다 큽니다 (${(file.size / 1048576).toFixed(1)}MB) — 등록은 됩니다`;
+  }
+
+  /* ---------- 로고 편집 · 자르기 팝업 ----------
+     원본(src) 위에 자르기 상자를 둔다. 이미지는 끌어서 옮기고, 휠 · 슬라이더로 확대 · 축소, 흰 모서리로 상자 크기를 바꾼다.
+     비율: 자유 · 가로형 3:1 · 정사각형 1:1 · 원본 비율. 적용하면 원본 픽셀 기준 영역(S.crop)만 저장하고 원본은 그대로 둔다 */
+  const E = { img: null, z: 1, z0: 1, ox: 0, oy: 0, box: null, r: 'free', W: 0, H: 0, back: null };
+  const zOf = (v) => E.z0 * Math.pow(2, (v - 25) / 25);   // 슬라이더 0~100 → 기본 배율의 1/2 ~ 8배
+  const vOf = (z) => Math.max(0, Math.min(100, 25 + 25 * Math.log2(z / E.z0)));
+  const ratioOf = () => (E.r === '3' ? 3 : E.r === '1' ? 1 : E.r === 'orig' ? E.img.naturalWidth / E.img.naturalHeight : 0);
+  function eDraw() {
+    const cv = $('#ceCv'), dpr = window.devicePixelRatio || 1;
+    cv.width = Math.round(E.W * dpr); cv.height = Math.round(E.H * dpr);
+    const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, E.W, E.H);
+    g.imageSmoothingQuality = 'high'; g.drawImage(E.img, E.ox, E.oy, E.img.naturalWidth * E.z, E.img.naturalHeight * E.z);
+    const b = E.box, el = $('#ceCrop'); Object.assign(el.style, { left: `${b.x}px`, top: `${b.y}px`, width: `${b.w}px`, height: `${b.h}px` });
+    const c = eCrop(); $('#ceInfo').textContent = c ? `자른 크기 ${Math.round(c.w * S.srcW / S.srcCw)} × ${Math.round(c.h * S.srcH / S.srcCh)}px · ${Math.round(E.z / E.z0 * 100)}%` : '자르기 영역이 이미지 밖에 있습니다';
+    $('#ceZoom').value = vOf(E.z);
+    $$('#ceRatio button').forEach((x) => x.setAttribute('aria-pressed', x.dataset.r === E.r));
+  }
+  // 자르기 상자 → 원본 픽셀 영역 (이미지와 겹치는 부분만)
+  function eCrop() {
+    const iw = E.img.naturalWidth, ih = E.img.naturalHeight, b = E.box;
+    const x0 = Math.max(0, (b.x - E.ox) / E.z), y0 = Math.max(0, (b.y - E.oy) / E.z), x1 = Math.min(iw, (b.x + b.w - E.ox) / E.z), y1 = Math.min(ih, (b.y + b.h - E.oy) / E.z);
+    return x1 - x0 >= 1 && y1 - y0 >= 1 ? { x: x0, y: y0, w: x1 - x0, h: y1 - y0 } : null;
+  }
+  // 비율에 맞춰 상자를 지금 상자 안쪽 가운데로 다시 잡는다
+  function eFitBox(r) {
+    const b = E.box, cx = b.x + b.w / 2, cy = b.y + b.h / 2; if (!r) return;
+    let w = b.w, h = w / r; if (h > b.h) { h = b.h; w = h * r; }
+    if (w < 24) { w = 24; h = w / r; } if (h < 24) { h = 24; w = h * r; }
+    E.box = { x: cx - w / 2, y: cy - h / 2, w, h };
+  }
+  function eReset() {
+    const iw = E.img.naturalWidth, ih = E.img.naturalHeight;
+    E.z0 = E.z = Math.min((E.W - 48) / iw, (E.H - 48) / ih); E.ox = (E.W - iw * E.z) / 2; E.oy = (E.H - ih * E.z) / 2;
+    E.box = { x: E.ox, y: E.oy, w: iw * E.z, h: ih * E.z }; E.r = 'free';
+  }
+  async function openEditor() {
+    if (!S.src) return;
+    E.back = document.activeElement; $('#ce').hidden = false;
+    const st = $('#ceSt'); E.W = st.clientWidth; E.H = st.clientHeight; E.img = await imgOf(S.src);
+    eReset();
+    if (S.crop) { const c = S.crop; E.box = { x: E.ox + c.x * E.z, y: E.oy + c.y * E.z, w: c.w * E.z, h: c.h * E.z }; }
+    eDraw(); $('#ceApply').focus();
+  }
+  function closeEditor() { $('#ce').hidden = true; if (E.back && E.back.focus) E.back.focus(); }
+  function eZoom(z, px, py) {   // (px, py) 를 고정점으로 확대 · 축소
+    z = Math.max(E.z0 / 2, Math.min(E.z0 * 8, z)); const k = z / E.z;
+    E.ox = px - (px - E.ox) * k; E.oy = py - (py - E.oy) * k; E.z = z; eDraw();
+  }
+  (() => {
+    const st = $('#ceSt'); let drag = null;
+    st.addEventListener('pointerdown', (e) => {
+      const h = e.target.dataset && e.target.dataset.h; e.preventDefault(); st.setPointerCapture(e.pointerId);
+      drag = { h, x: e.clientX, y: e.clientY, box: { ...E.box }, ox: E.ox, oy: E.oy }; st.classList.toggle('drag', !h);
+    });
+    st.addEventListener('pointermove', (e) => {
+      if (!drag) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+      if (!drag.h) { E.ox = drag.ox + dx; E.oy = drag.oy + dy; eDraw(); return; }
+      const b0 = drag.box, h = drag.h, r = ratioOf(); let { x, y, w, h: hh } = b0;
+      if (h.includes('e')) w = b0.w + dx; if (h.includes('w')) { w = b0.w - dx; x = b0.x + dx; }
+      if (h.includes('s')) hh = b0.h + dy; if (h.includes('n')) { hh = b0.h - dy; y = b0.y + dy; }
+      w = Math.max(24, w); hh = Math.max(24, hh);
+      if (r) { if (h === 'n' || h === 's') w = hh * r; else hh = w / r; if (h.includes('n')) y = b0.y + b0.h - hh; if (h.includes('w')) x = b0.x + b0.w - w; if (h === 'n' || h === 's') x = b0.x + (b0.w - w) / 2; if (h === 'e' || h === 'w') y = b0.y + (b0.h - hh) / 2; }
+      if (h.includes('w') && !r) x = Math.min(x, b0.x + b0.w - 24); if (h.includes('n') && !r) y = Math.min(y, b0.y + b0.h - 24);
+      E.box = { x, y, w, h: hh }; eDraw();
+    });
+    const up = () => { drag = null; st.classList.remove('drag'); };
+    st.addEventListener('pointerup', up); st.addEventListener('pointercancel', up);
+    st.addEventListener('wheel', (e) => { e.preventDefault(); const r = st.getBoundingClientRect(); eZoom(E.z * (e.deltaY < 0 ? 1.1 : 1 / 1.1), e.clientX - r.left, e.clientY - r.top); }, { passive: false });
+    $('#ceZoom').addEventListener('input', (e) => eZoom(zOf(+e.target.value), E.box.x + E.box.w / 2, E.box.y + E.box.h / 2));
+    $('#ceRatio').addEventListener('click', (e) => { const b = e.target.closest('[data-r]'); if (!b) return; E.r = b.dataset.r; eFitBox(ratioOf()); eDraw(); });
+    $('#ceReset').addEventListener('click', () => { eReset(); eDraw(); });
+    $('#ceCancel').addEventListener('click', closeEditor);
+    $('#ceApply').addEventListener('click', async () => {
+      const c = eCrop(); if (!c) { $('#ceInfo').textContent = '자르기 영역을 이미지 위로 옮겨 주세요'; return; }
+      const full = c.x < 0.5 && c.y < 0.5 && Math.abs(c.w - E.img.naturalWidth) < 1 && Math.abs(c.h - E.img.naturalHeight) < 1;
+      const prev = S.crop; S.crop = full ? null : c;
+      if (await renderLogo(`${S.file || '로고'} · ${full ? '원본 전체' : '잘라낸 로고'} 적용`, false)) { closeEditor(); paintLogo(); } else S.crop = prev;
+    });
+    $('#ce').addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') { e.preventDefault(); closeEditor(); }
+      if (e.key === 'Tab') { const f = [...$('#ce').querySelectorAll('button, input')].filter((x) => !x.disabled); const i = f.indexOf(document.activeElement); if (e.shiftKey && i <= 0) { e.preventDefault(); f[f.length - 1].focus(); } else if (!e.shiftKey && i === f.length - 1) { e.preventDefault(); f[0].focus(); } }
+    });
+    window.addEventListener('resize', () => { if ($('#ce').hidden) return; const c = eCrop(); E.W = st.clientWidth; E.H = st.clientHeight; eReset(); if (c) E.box = { x: E.ox + c.x * E.z, y: E.oy + c.y * E.z, w: c.w * E.z, h: c.h * E.z }; eDraw(); });
+  })();
   async function takeBg(dataUrl, label) { try { const img = await imgOf(dataUrl); S.bg = prepBg(img); $('#bgTx').textContent = `${label} · ${img.naturalWidth || '?'} × ${img.naturalHeight || '?'} (원본 비율 유지)`; setBrand(); } catch (e) { $('#bgTx').textContent = `${label} · 이미지를 읽지 못했습니다. 지금 배경은 그대로 둡니다.`; } }
-  $('#inLogo').addEventListener('change', async (e) => { const file = e.target.files[0]; e.target.value = ''; if (!file) return; if (!OKTYPE.test(file.type) || file.size > MAXF) { $('#logoTx').textContent = 'PNG · JPG · WebP · SVG 이미지(10MB 이하)만 고를 수 있습니다.'; return; } const dm = await headDims(file).catch(() => null); if (tooBig(dm)) { $('#logoTx').textContent = bigMsg(dm); return; } takeLogo(await readFile(file), file.name); });
+  $('#inLogo').addEventListener('change', async (e) => { const file = e.target.files[0]; e.target.value = ''; logoFile(file); });
+  const pickLogo = () => $('#inLogo').click();
+  $('#logoDz').addEventListener('click', pickLogo);
+  $('#logoDz').addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pickLogo(); } });
+  $('#logoChg').addEventListener('click', pickLogo);
+  $('#logoEdit').addEventListener('click', openEditor);
+  ['#logoDz', '#logoReg'].forEach((sel) => {
+    const el = $(sel);
+    el.addEventListener('dragover', (e) => { if ([...(e.dataTransfer.types || [])].includes('Files')) { e.preventDefault(); el.classList.add('over'); } });
+    el.addEventListener('dragleave', () => el.classList.remove('over'));
+    el.addEventListener('drop', (e) => { e.preventDefault(); el.classList.remove('over'); logoFile(e.dataTransfer.files[0]); });
+  });
   $('#inBg').addEventListener('change', async (e) => { const file = e.target.files[0]; e.target.value = ''; if (!file) return; if (!OKTYPE.test(file.type) || file.size > MAXF) { $('#bgTx').textContent = 'PNG · JPG · WebP · SVG 이미지(10MB 이하)만 고를 수 있습니다.'; return; } const dm = await headDims(file).catch(() => null); if (tooBig(dm)) { $('#bgTx').textContent = bigMsg(dm); return; } takeBg(await readFile(file), file.name); });
-  $('#logoDel').addEventListener('click', () => { Object.assign(S, { logo: '', ar: 1, lum: undefined, ex: [] }); $('#logoTx').textContent = '로고를 지웠습니다. 브랜드 컬러는 그대로 둡니다.'; paintColor(); setBrand(); });
+  $('#logoDel').addEventListener('click', () => { Object.assign(S, { logo: '', ar: 1, lum: undefined, ex: [], src: '', srcW: 0, srcH: 0, crop: null, file: '' }); $('#logoTx').textContent = '로고를 삭제했습니다. 기업명 첫 글자를 마크로 씁니다. 브랜드 컬러는 그대로 둡니다.'; paintColor(); setBrand(); $('#logoDz').focus(); });
   $('#bgDel').addEventListener('click', () => { S.bg = ''; $('#bgTx').textContent = ''; setBrand(); });
   const SAMPLES = { aurora: ['오로라물산', 'assets/brand-samples/mark-teal.svg'], vellora: ['VELLORA', 'assets/brand-samples/wordmark-blue.svg'], haeon: ['해온푸드', 'assets/brand-samples/mark-yellow.svg'] };
   $('#samples').addEventListener('click', async (e) => {
     const b = e.target.closest('[data-sample]'); if (!b) return;
     const [n, u] = SAMPLES[b.dataset.sample]; S.name = n; $('#inName').value = n;
-    takeLogo(await fetchData(u), `가상 예시 ${n}`);
+    takeLogo(await fetchData(u), `가상 예시 ${n}`, u.split('/').pop(), false);
   });
   document.addEventListener('click', async (e) => { const b = e.target.closest('[data-bgs]'); if (b) takeBg(await fetchData(`assets/brand-samples/bg-${b.dataset.bgs}.svg`), b.textContent); });
 
@@ -572,15 +767,20 @@
   }
   $('#btnSave').addEventListener('click', () => {
     const at = new Date().toLocaleString('ko-KR', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' });
-    const data = { v: 1, at, name: S.name, logo: S.logo, ar: S.ar, lum: S.lum, ex: S.ex, color: S.color, bg: S.bg, fit: S.fit, d: S.d, t: S.t };
+    const data = { v: 1, at, name: S.name, logo: S.logo, ar: S.ar, lum: S.lum, ex: S.ex, color: S.color, bg: S.bg, fit: S.fit, d: S.d, t: S.t, src: S.src, srcW: S.srcW, srcH: S.srcH, srcCw: S.srcCw, srcCh: S.srcCh, crop: S.crop, file: S.file };
     try { localStorage.setItem(KEY, JSON.stringify(data)); say(`저장함 · ${at}`); }
-    catch (err) { try { localStorage.setItem(KEY, JSON.stringify({ ...data, bg: '' })); say(`저장함 · ${at} (배경 이미지는 저장 공간이 모자라 빼고 저장)`); } catch (er2) { say('저장하지 못했습니다 (브라우저 저장 공간).'); } }
+    catch (err) {
+      try { localStorage.setItem(KEY, JSON.stringify({ ...data, bg: '' })); say(`저장함 · ${at} (배경 이미지는 저장 공간이 모자라 빼고 저장)`); }
+      catch (er2) { try { localStorage.setItem(KEY, JSON.stringify({ ...data, bg: '', src: '', crop: null })); say(`저장함 · ${at} (저장 공간이 모자라 배경 · 편집용 원본은 빼고 저장 — 로고는 그대로)`); } catch (er3) { say('저장하지 못했습니다 (브라우저 저장 공간).'); } }
+    }
     paintSaved();
   });
   function restore(d) {
     Object.assign(S, { ...DEF, name: String(d.name || '').slice(0, 30), logo: /^data:image\//.test(d.logo || '') ? d.logo : '', ar: +d.ar || 1, lum: d.lum === undefined ? undefined : +d.lum,
       ex: Array.isArray(d.ex) ? d.ex.map(okHex).filter(Boolean) : [], color: okHex(d.color), bg: /^data:image\//.test(d.bg || '') ? d.bg : '', fit: d.fit === 'cover' ? 'cover' : 'contain',
-      d: d.d === 'b' ? 'b' : 'a', t: d.t === 'black' ? 'black' : 'white' });
+      d: d.d === 'b' ? 'b' : 'a', t: d.t === 'black' ? 'black' : 'white',
+      src: /^data:image\//.test(d.src || '') ? d.src : '', srcW: +d.srcW || 0, srcH: +d.srcH || 0, srcCw: +d.srcCw || 0, srcCh: +d.srcCh || 0, file: String(d.file || '').slice(0, 120),
+      crop: d.crop && ['x', 'y', 'w', 'h'].every((k) => Number.isFinite(+d.crop[k])) && +d.crop.w > 0 && +d.crop.h > 0 ? { x: +d.crop.x, y: +d.crop.y, w: +d.crop.w, h: +d.crop.h } : null });
   }
   const applyAll = () => { paintAll(); sendStyle(); sendTheme(); sendBrand(); };
   $('#btnLoad').addEventListener('click', () => {
@@ -591,7 +791,7 @@
   let undo = null;
   $('#btnReset').addEventListener('click', () => {
     undo = JSON.parse(JSON.stringify(S));
-    Object.assign(S, { ...DEF, d: 'a', t: 'white' }); $('#logoTx').textContent = 'PNG · JPG · WebP · SVG · 10MB · 8192px 이하. 이 브라우저 안에서만 읽고 줄입니다 (서버 전송 없음).';
+    Object.assign(S, { ...DEF, d: 'a', t: 'white' }); $('#logoTx').textContent = '로고가 없으면 기업명 첫 글자를 마크로 씁니다. 이 브라우저 안에서만 읽고 줄입니다 (서버 전송 없음).';
     applyAll();
     $('#saveTx').innerHTML = '기본값으로 되돌렸습니다 (저장한 설정은 그대로)<button type="button" id="undoReset">되돌리기 취소</button>';
   });

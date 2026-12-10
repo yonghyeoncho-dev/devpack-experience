@@ -12,7 +12,7 @@
 
   
   const BR = {
-    cafe: { n: '빅컵커피', en: 'BIGCUP COFFEE', tag: '큰 컵에 가득, 매일 마시는 커피', kind: '커피 전문점 · 가상 프랜차이즈', art: 'flat', tok: true,
+    cafe: { n: '빅컵커피', en: 'BIGCUP COFFEE', tag: '큰 컵에 가득, 매일 마시는 커피', kind: '커피 전문점 · 가상 프랜차이즈', art: 'studio', tok: true,
       pr: [['#256ef4', 'DevPack 기본']], hero: ['ice', 'smoothie', 'hot'], ac: ['#c2410c', '#ffa94d'] },
     food: { n: '플레임 야드', en: 'FLAME YARD', tag: '직화로 굽는 수제 버거', kind: '버거 · 패스트푸드', art: 'bold',
       pr: [['#e8590c', '플레임 오렌지'], ['#c92a2a', '칠리 레드'], ['#2b8a3e', '피클 그린'], ['#1c7ed6', '쿨 블루']], hero: ['fries', 'burger', 'soda'],
@@ -154,7 +154,17 @@
       ${S.where && S.scr !== 'attract' ? `<span class="wh">${I(S.where === 'in' ? 'home' : 'upload')}${S.where === 'in' ? '매장 식사' : '포장'}</span>` : ''}<span class="sp"></span>
       <button class="hb" data-a="a11y" aria-haspopup="dialog">${I('eye')}<span>접근성</span></button><button class="hb" data-a="home">${I('home')}<span>처음으로</span></button></header>`;
   }
+  function attractCafe() {
+    const hero = byId('c6'), row = ['c1', 'c10', 'c14'].map(byId);
+    return `<div class="attract cafe-ad" data-a="start" role="button" tabindex="0" aria-label="주문 시작">
+      <div class="ad-top"><span class="att-logo">${A.logo(BIZ)}</span><div class="att-tx"><h1>${B.n}</h1><p class="en">${B.en}</p></div><p class="ad-tag">${B.tag}</p></div>
+      <div class="ad-hero"><div class="ad-copy"><small>SIGNATURE · 시그니처</small><h2>${esc(hero.n)}</h2><p>${esc(hero.d)}</p><b class="ad-price">${won(hero.p)}</b><span class="ad-note">대용량 32oz 로 바꿔도 +${won(CG.size[1][1][1])}</span></div><div class="ad-shot">${art(hero)}</div></div>
+      <div class="ad-row">${row.map((it) => `<div class="ad-it"><div class="ad-ia">${art(it)}</div><div><b>${esc(it.n)}</b><span>${won(it.p)}</span></div></div>`).join('')}</div>
+      <div class="cta">화면을 터치해 주문하세요 ${I('right')}</div>
+      <div class="att-f"><button data-a="a11y">${I('eye')}큰 글씨 · 고대비 · 낮은 화면</button><span>${B.kind} · 가상 브랜드</span></div></div>`;
+  }
   function attract() {
+    if (BIZ === 'cafe') return attractCafe();
     const h = B.hero.map((n, i) => `<div class="ha h${i}">${A.draw(n, B.art)}</div>`).join('');
     return `<div class="attract" data-a="start" role="button" tabindex="0" aria-label="주문 시작"><div class="att-art">${h}</div>
       <div class="att-tx"><div class="att-logo">${A.logo(BIZ)}</div><h1>${B.n}</h1><p class="en">${B.en}</p><p>${B.tag}</p></div>
@@ -167,7 +177,7 @@
       <div class="wg">${opt('in', BIZ === 'cafe' ? 'hot' : 'burger', '매장에서 먹고 가요', BIZ === 'cafe' ? '머그 · 유리잔에 담아 드려요' : '트레이에 담아 드려요')}${opt('out', 'bag', '포장해 갈게요', BIZ === 'cafe' ? '일회용 컵 · 캐리어 제공' : '포장 봉투에 담아 드려요')}</div>
       ${next ? '<button class="ghost" data-a="go" data-v="menu">이전으로</button>' : ''}</div>`;
   }
-  const card = (it) => `<button class="pc" data-a="pick" data-v="${it.id}"><div class="pa">${art(it)}${badge(it.badge)}</div><b>${esc(it.n)}</b>${BIZ === 'food' && it.o === 'burger' ? `<span class="pp">${won(it.p)}<small>세트 ${won(it.p + SET[1][1])}</small></span>` : `<span class="pp">${won(it.p)}</span>`}</button>`;
+  const card = (it) => `<button class="pc" data-a="pick" data-v="${it.id}"><div class="pa">${art(it)}${badge(it.badge)}</div><b>${esc(it.n)}</b>${BIZ === 'cafe' && it.d ? `<small class="pd">${esc(it.d)}</small>` : ''}${BIZ === 'food' && it.o === 'burger' ? `<span class="pp">${won(it.p)}<small>세트 ${won(it.p + SET[1][1])}</small></span>` : `<span class="pp">${won(it.p)}</span>`}</button>`;
   function promoBanner() {
     if (S.cat !== 'best') return '';
     const it = byId(BIZ === 'cafe' ? 'c13' : 'f2');
@@ -214,7 +224,7 @@
         <hr>${o.cp ? `<div class="rl dc"><span>쿠폰</span><b>-${won(o.cp)}</b></div>` : ''}${o.bag ? `<div class="rl"><span>재사용 봉투</span><b>${won(100)}</b></div>` : ''}<div class="rl tt"><span>결제 금액</span><b>${won(o.pay)}</b></div><small>${o.method} · 승인번호 ${o.no} (모의)</small></div>
         <div class="dn-r"><div class="ok">${I('check')}</div><h2>결제가 끝났습니다</h2><p>상품과 영수증을 챙겨 주세요.<br>이용해 주셔서 감사합니다.</p><div class="bt2"><button class="ghost" data-a="rcpt">영수증 출력</button><button class="cb-go" data-a="home">처음으로 (${S.cd})</button></div></div></div>`;
     }
-    return `<div class="done"><div class="ok">${I('check')}</div><p class="lb">주문번호</p><div class="no">${o.no}</div>
+    return `<div class="done"><div class="ok">${I('check')}</div>${BIZ === 'cafe' ? `<div class="dn-no"><p class="lb">대기번호</p><div class="no">${o.no}</div><small>픽업대 화면에 이 번호가 뜨면 받아 가세요</small></div>` : `<p class="lb">주문번호</p><div class="no">${o.no}</div>`}
       <h2>${BIZ === 'cafe' ? '주문이 접수되었습니다' : '주문 완료!'}</h2><p>${BIZ === 'cafe' ? '음료가 준비되면 픽업대 화면에 번호가 표시됩니다.' : `예상 대기 약 ${o.wait}분 · 번호가 호출되면 픽업대에서 받아 가세요.`}</p>
       <ul class="dl">${o.lines.map(([n, q, d]) => `<li><b>${esc(n)} × ${q}</b>${d ? `<small>${esc(d)}</small>` : ''}</li>`).join('')}</ul><div class="tsum"><span>${o.where} · ${o.method}</span><b>${won(o.pay)}</b></div>
       <div class="bt2"><button class="ghost" data-a="rcpt">영수증 출력</button><button class="cb-go" data-a="home">처음으로 (${S.cd})</button></div></div>`;

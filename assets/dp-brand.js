@@ -15,8 +15,9 @@
   const CSS = `
 .dpb-name { display: inline-block; max-width: 13em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: bottom; }
 .dpb-sr { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-.dpb-mk { background: #fff !important; padding: 2px; overflow: hidden; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .08); }
-.dpb-mk img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.dpb-mk { background: #fff !important; padding: 2px; overflow: hidden; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .08); display: flex !important; align-items: center; justify-content: center; }
+.dpb-mk img { display: block; min-width: 0; max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; }
+.dpb-bl { flex: none; width: 0; visibility: hidden; white-space: nowrap; }
 .dpb-mk.dk { background: #1e2124 !important; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .14); }
 .dpb-wm { display: inline-flex; align-items: center; height: 1.75em; flex: none; }
 .dpb-wm img { height: 100%; width: auto; max-width: 168px; object-fit: contain; display: block; }
@@ -61,7 +62,7 @@
           const hl = bgLum(el), chip = B.lum !== undefined && Math.abs(hl - B.lum) < 0.35;
           const w = document.createElement('span'); w.className = `dpb-wm${chip ? ' dpb-chip' + (hl > 0.5 ? ' dk' : '') : ''}`; w.innerHTML = `<img src="${B.logo}" alt="">`;
           mark.replaceWith(w);
-        } else if (B.logo) { mark.classList.add('dpb-mk'); if (B.lum > 0.65) mark.classList.add('dk'); mark.innerHTML = `<img src="${B.logo}" alt="">`; }   // 밝은 로고(흰색 계열)는 어두운 바탕 칸에 else mark.textContent = [...name.trim()][0] || 'D';
+        } else if (B.logo) { mark.classList.add('dpb-mk'); if (B.lum > 0.65) mark.classList.add('dk'); mark.innerHTML = `<span class="dpb-bl" aria-hidden="true">${esc([...name.trim()][0] || 'D')}</span><img src="${B.logo}" alt="">`; }   // 2026-12-10: 칸(flex) 안에서 비율대로 줄임 · 보이지 않는 첫 글자로 원래 기준선 유지(로그인 머리 높이 그대로)   // 밝은 로고(흰색 계열)는 어두운 바탕 칸에 else mark.textContent = [...name.trim()][0] || 'D';
       }
     }
     el.innerHTML = t.innerHTML;

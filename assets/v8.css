@@ -43,3 +43,8 @@ html[data-d="b"][data-t="black"] { --toast-bg: #3a3a3c; --toast-fg: #ffffff; --t
 [data-d="b"] .sw-txt b { font-weight: 600; font-size: var(--fs-body); }
 [data-d="b"] .sw-txt span { font-size: var(--fs-sub); color: var(--text-2); }
 [data-d] #toast { transition: opacity .2s, transform .2s; }
+
+.app:not(.no-side) .side:not(.side-rail) { overflow: hidden; }
+.side-bd { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow-x: hidden; overflow-y: auto; scrollbar-gutter: stable; }
+[data-d="b"] .side-bd { gap: 2px; }
+@media (min-width: 720px) and (min-height: 560px) { .is-tab .side-bd { scrollbar-width: thin; } }
