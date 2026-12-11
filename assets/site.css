@@ -8,8 +8,7 @@ body.site { font: 15px/1.55 Pretendard, 'PretendardLocal', 'Malgun Gothic', sans
 .hd { position: sticky; top: 0; z-index: 20; background: rgba(243, 244, 246, .9); backdrop-filter: saturate(1.4) blur(10px); border-bottom: 1px solid rgba(15, 23, 42, .07); }
 .hd-in { display: flex; align-items: center; gap: 28px; height: 60px; }
 .brand { display: inline-flex; align-items: center; gap: 10px; font-weight: 800; font-size: 17px; letter-spacing: -.01em; white-space: nowrap; }
-.brand i { width: 28px; height: 28px; display: inline-grid; place-items: center; background: #1e2124; color: #fff; font-style: normal; font-size: 15px; border-radius: 6px; }
-.gnav { display: flex; align-items: center; gap: 4px; flex: 1; min-width: 0; }   .gnav a { height: 36px; display: inline-flex; align-items: center; padding: 0 12px; border-radius: 8px; font-size: 14.5px; font-weight: 600; color: #5a626b; white-space: nowrap; }
+.brand i { width: 28px; height: 28px; display: inline-grid; place-items: center; background: #1e2124; color: #fff; font-style: normal; font-size: 15px; line-height: 1; text-box: trim-both cap alphabetic; border-radius: 6px; }   .gnav { display: flex; align-items: center; gap: 4px; flex: 1; min-width: 0; }   .gnav a { height: 36px; display: inline-flex; align-items: center; padding: 0 12px; border-radius: 8px; font-size: 14.5px; font-weight: 600; color: #5a626b; white-space: nowrap; }
 .gnav a:hover { color: #16181b; background: rgba(15, 23, 42, .05); }
 .gnav a[aria-current="page"] { color: #16181b; background: #fff; box-shadow: 0 0 0 1px rgba(15, 23, 42, .08); }
 .gnav-ddb { height: 36px; display: inline-flex; align-items: center; gap: 4px; padding: 0 8px 0 12px; border-radius: 8px; font: inherit; font-size: 14.5px; font-weight: 600; color: #5a626b; white-space: nowrap; background: none; border: 0; cursor: pointer; }
@@ -17,7 +16,7 @@ body.site { font: 15px/1.55 Pretendard, 'PretendardLocal', 'Malgun Gothic', sans
 .gnav-ddb:hover { color: #16181b; background: rgba(15, 23, 42, .05); }
 .gnav-ddb.cur { color: #16181b; background: #fff; box-shadow: 0 0 0 1px rgba(15, 23, 42, .08); }
 .gnav-ddb[aria-expanded="true"] svg { transform: rotate(180deg); }
-.gnav-ddb:focus-visible, .gnav-ddm a:focus-visible { outline: 2px solid #256ef4; outline-offset: 2px; }
+.gnav-ddb:focus-visible, .gnav-ddm a:focus-visible, .gnav a:focus-visible, .brand:focus-visible { outline: 2px solid var(--dp-acc, #256ef4); outline-offset: 2px; }
 .gnb-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .gnav-ddm { position: fixed; z-index: 300; width: 260px; padding: 6px; background: #fff; border-radius: 10px; box-shadow: 0 0 0 1px rgba(15, 23, 42, .08), 0 16px 36px rgba(16, 24, 40, .14); display: grid; gap: 2px; }
 .gnav-ddm[hidden] { display: none; }
@@ -43,10 +42,14 @@ body.site { font: 15px/1.55 Pretendard, 'PretendardLocal', 'Malgun Gothic', sans
 .set-st button:hover { color: #16181b; }
 .set-st button[aria-pressed="true"] { background: #fff; color: #16181b; box-shadow: 0 1px 2px rgba(16, 24, 40, .12), 0 0 0 1px rgba(15, 23, 42, .06); }
 
-.foot { margin-top: 56px; padding: 22px 0 40px; border-top: 1px solid rgba(15, 23, 42, .08); font-size: 13.5px; color: #6b737c; }
-.foot .w { display: flex; flex-wrap: wrap; gap: 8px 24px; align-items: center; }
-.foot nav { margin-left: auto; display: flex; gap: 16px; font-weight: 600; }
+.foot { margin-top: 56px; padding: 24px 0 40px; border-top: 1px solid rgba(15, 23, 42, .08); font-size: 14px; line-height: 1.6; color: #4d545c; }
+.foot .w { display: flex; flex-wrap: wrap; gap: 10px 32px; align-items: center; }
+.foot-c { flex: 1 1 420px; min-width: 0; margin: 0; }
+.foot-c b { color: #16181b; font-weight: 700; }
+.foot nav { margin-left: auto; display: flex; gap: 20px; font-weight: 600; color: #2b3036; }
 .foot a:hover { color: #16181b; text-decoration: underline; }
+.foot a[aria-current="page"] { color: #16181b; text-decoration: underline; text-underline-offset: 3px; }
+.foot a:focus-visible { outline: 2px solid var(--dp-acc, #256ef4); outline-offset: 2px; border-radius: 2px; }
 
 .sec { padding-top: 48px; scroll-margin-top: 72px; }
 .sec > h2 { font-size: 26px; letter-spacing: -.03em; }

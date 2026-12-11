@@ -105,6 +105,9 @@
         if (s && s.gtop === s.pri) v['--gtop'] = p;
       }
       if (st.se) v['--ch2'] = st.se;   // 보조 색: 차트 두 번째 계열
+      const top = s ? s.top : getComputedStyle(root).getPropertyValue('--top').trim();
+      if ((st.pr || s) && okHex(top)) v['--top-acc'] = safe(st.pr || s.pri, top);
+      if (st.se) Object.assign(v, seVars(st.se, sf, dark));
     } else if (MAP === 'app') {
       if (s) {
         Object.assign(v, { '--shell': s.top, '--shell-fg': s.topTx, '--shell-sub': alpha(s.topTx, 0.72), '--shell-accent': s.topSel, '--shell-press': mix(s.top, s.topTx, 0.12),
@@ -123,14 +126,29 @@
         if (!dark) { v['--hero-bg'] = p; v['--hero-fg'] = onOf(p); }
       }
       if (st.se) v['--c2'] = st.se;   // 보조 색: 차트 두 번째 계열
+      const shellBg = s ? s.top : getComputedStyle(root).getPropertyValue('--shell').trim();
+      if (st.pr && okHex(shellBg)) v['--shell-accent'] = safe(st.pr, shellBg);
+      if (st.pr || s) { const p = st.pr || s.pri; v['--tone-pri'] = p; v['--tone-pri-tx'] = safe(p, sf); }
+      if (st.se) Object.assign(v, seVars(st.se, sf, dark));
     }
     return v;
   }
+  const seVars = (c, sf, dark) => { const bg = okHex(sf) || (dark ? '#1b1c1e' : '#ffffff'); return { '--se': c, '--se-tx': safe(c, bg), '--se-s': mix(c, bg, dark ? 0.8 : 0.9) }; };
+  const HOST_KEYS = ['--dp-acc', '--dp-acc-t', '--dp-acc-on', '--dp-acc-s'];
+  function paintHost() {
+    HOST_KEYS.forEach((k) => root.style.removeProperty(k));
+    const T = THEMES[st.th], p = st.pr || (T.c && T.c.pri); if (!p) return;
+    const dark = root.dataset.t === 'black', bg = dark ? '#0d0e10' : '#eceef1';
+    const v = { '--dp-acc': p, '--dp-acc-t': safe(p, bg), '--dp-acc-on': onOf(p), '--dp-acc-s': mix(p, dark ? '#1d1f22' : '#ffffff', dark ? 0.8 : 0.9) };
+    HOST_KEYS.forEach((k) => root.style.setProperty(k, v[k]));
+  }
+  if (MAP === 'host') new MutationObserver(paintHost).observe(root, { attributes: true, attributeFilter: ['data-t'] });   // 체험 틀 배경 밝기를 바꾸면 글자 대비 다시
   function paint() {
-    if (MAP === 'host') return;
+    if (MAP === 'host') { paintHost(); return; }
     const T = THEMES[st.th];
     root.dataset.t = T.t; if (shell()) shell().st.t = T.t;
     if (T.c) root.dataset.th = st.th; else delete root.dataset.th;
+    if (st.se) root.dataset.se = '1'; else delete root.dataset.se;   // 사용자 보조 색 → 보조 버튼 (pc.css · theme-a/b.css)
     root.dataset.thk = st.th;   // 모든 테마 (White · Dark 포함) — 제품 CSS 가 테마별로 손볼 때
     setKeys.forEach((k) => root.style.removeProperty(k));
     const v = vars(); setKeys = Object.keys(v);
@@ -204,7 +222,7 @@
       </section>
       <section><h4>Secondary <span>보조 색상</span><small>${st.se ? '사용자 지정' : '테마 기본'}</small></h4>
         ${field('se', st.se || seBase(), 'Secondary 보조 색상')}
-        <p class="dpc-note">차트 두 번째 계열${prod === 'kiosk' ? ' · Kiosk 배지 · 강조' : ''}에만 씁니다</p>
+        <p class="dpc-note">${prod === 'kiosk' ? 'Kiosk 배지 · 강조' : '보조 버튼 · 차트 두 번째 계열'}에만 씁니다</p>
       </section>
       <details class="dpc-more"><summary>자동으로 만드는 색</summary><ul class="dpc-tok">${tok}</ul><p class="dpc-note">Hover · Selected · Focus 같은 상태 색은 주요 색에서 자동으로 만들고, 밝은 색 · 어두운 색이어도 글자 대비를 맞춥니다. 성공 · 경고 · 오류 색은 바뀌지 않습니다.</p></details>
       <button type="button" class="dpc-btn wide" data-dpc-a="prReset"${st.pr || st.se ? '' : ' disabled'}>기본 색으로 되돌리기 <small>테마는 그대로</small></button>

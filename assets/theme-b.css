@@ -78,7 +78,7 @@ html[data-d="b"][data-t="black"] {
 [data-d="b"] .kpi-ic { color: var(--text-3); margin-bottom: 6px; }
 [data-d="b"] .kpi-ic .ic { width: 20px; height: 20px; }
 [data-d="b"] .kpi.tone-warn .kpi-ic { color: var(--warn); }
-[data-d="b"] .kpi.tone-primary .kpi-ic { color: var(--indigo); }
+[data-d="b"] .kpi.tone-primary .kpi-ic { color: var(--tone-pri-tx, var(--indigo)); }
 [data-d="b"] .kpi.tone-danger .kpi-ic { color: var(--danger); }
 [data-d="b"] .kpi.tone-success .kpi-ic { color: var(--success); }
 [data-d="b"] .kpi-label { font-size: var(--fs-sub); color: var(--text-2); font-weight: 600; }
@@ -123,8 +123,7 @@ html[data-d="b"][data-t="black"] {
 [data-d="b"] .av:first-child { margin-left: 0; }
 
 [data-d="b"] .badge { border-radius: var(--r-pill); font-weight: 600; height: 22px; padding: 0 8px; }
-[data-d="b"] .tone-primary.badge { color: var(--indigo); background: color-mix(in srgb, var(--indigo) 14%, transparent); }
-[data-d="b"] .tone-success.badge { color: var(--success-text); background: var(--success-50); }
+[data-d="b"] .tone-primary.badge { color: var(--tone-pri-tx, var(--indigo)); background: color-mix(in srgb, var(--tone-pri-tx, var(--indigo)) 14%, transparent); }   [data-d="b"] .tone-success.badge { color: var(--success-text); background: var(--success-50); }
 [data-d="b"] .tone-warn.badge { color: var(--warn-text); background: var(--warn-50); }
 [data-d="b"] .tone-danger.badge { color: var(--danger-text); background: var(--danger-50); }
 [data-d="b"] .tone-neutral.badge { color: var(--neutral-text); background: var(--neutral-50); }
@@ -133,7 +132,7 @@ html[data-d="b"][data-t="black"] {
 [data-d="b"] .btn-primary { background: var(--primary-fill); color: var(--on-primary); font-weight: 600; }
 [data-d="b"] .btn-primary:active { background: var(--primary-fill-press); }
 [data-d="b"] .btn-secondary { background: var(--fill); color: var(--text); }
-[data-d="b"] .btn-ghost { color: var(--primary-text); font-weight: 500; }
+html[data-se][data-d="b"] .btn-secondary { color: var(--se-tx); background: var(--se-s); }   [data-d="b"] .btn-ghost { color: var(--primary-text); font-weight: 500; }
 [data-d="b"] .btn-danger { background: var(--fill); color: var(--danger-text); }
 [data-d="b"] .btn-danger-fill { background: var(--danger); color: #fff; }
 [data-d="b"] .actionbar { margin: 0 16px 14px; padding: 6px; gap: 6px; border-radius: var(--r-pill); }

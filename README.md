@@ -3,13 +3,13 @@
 One System. Six Experiences. — 하나의 디자인 토큰 · 컴포넌트로 만든 멀티 디바이스 업무 화면 쇼케이스입니다.
 3개 사용 환경 · 6개 제품 유형 · 2개 디자인 스타일 · 7개 컬러 테마를 브라우저에서 직접 조작해 볼 수 있습니다.
 
-> 기존 엔터프라이즈 디자인 시스템 설계 경험을 바탕으로 만든 **개인 포트폴리오용 인터랙티브 쇼케이스**입니다.
-> 회사 공식 서비스가 아닙니다. 모든 업무 데이터는 가상이며, 실제 서버 · DB · 하드웨어와 연동하지 않습니다.
+> DevPack Experience는 **디자인 시스템 및 업무 UI 예시를 위한 인터랙티브 쇼케이스**입니다.
+> 모든 데이터는 예시이며 실제 운영 데이터가 아닙니다. 실제 서버 · DB · 하드웨어와 연동하지 않습니다.
 > Kiosk · PDA · Template Lab · Brand Studio는 신규 설계 · 연구 프로토타입이며 납품 실적이 아닙니다.
 
 체험: https://yonghyeoncho-dev.github.io/devpack-experience/
 
-메뉴: **Experience**(디바이스 체험 6종) · **Design System ▼**(Overview · Components · Themes) · **Template Lab** · **Brand Studio** · **About**
+메뉴: **Experience**(디바이스 체험 6종) · **Brand Studio** · **Design System ▼**(Overview · Components · Themes) · 오른쪽 끝 **Template Lab** — **About** 은 꼬리글 링크
 
 | 사용 환경 | 제품 | 바로 가기 |
 |---|---|---|

@@ -1,6 +1,6 @@
 
 (() => {
-  const M = [['exp', 'Experience', 'index.html'], ['ds', 'Design System', 'design-system.html'], ['bs', 'Brand Studio', 'brand-studio.html'], ['about', 'About', 'about.html'], ['lab', 'Template Lab', 'template-lab.html']];
+  const M = [['exp', 'Experience', 'index.html'], ['bs', 'Brand Studio', 'brand-studio.html'], ['ds', 'Design System', 'design-system.html'], ['lab', 'Template Lab', 'template-lab.html']];   // About 은 꼬리글(footer) 링크
   const flask = '<svg class="gnb-fl" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6M10 3v6.4l-5.3 9A1.7 1.7 0 0 0 6.2 21h11.6a1.7 1.7 0 0 0 1.5-2.6L14 9.4V3M7.3 15.5h9.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   const arrow = '<svg class="gnb-ar" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 16 16 8M10 8h6v6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   const CH = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
