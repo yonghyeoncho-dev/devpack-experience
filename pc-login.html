@@ -41,7 +41,7 @@
   .chk { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; color: var(--tx2); cursor: pointer; }
   .chk input { width: 18px; height: 18px; margin: 0; accent-color: var(--brb); }
   .pri { height: 48px; margin-top: 6px; border: 1px solid var(--brb); border-radius: var(--r-c); background: var(--brb); color: var(--on-br); font: inherit; font-size: 15px; font-weight: 700; cursor: pointer; }
-  .pri:hover { background: var(--brb-h); border-color: var(--brb-h); }
+  .pri:is(:hover, :active):not(:disabled) { background: var(--brb-h); border-color: var(--brb-h); color: var(--on-br-h, var(--on-br)); }
   .pri:focus-visible, .lk:focus-visible, .chk input:focus-visible { outline: 2px solid var(--br); outline-offset: 2px; }
   .links { display: flex; justify-content: space-between; font-size: 13px; }
   .lk { border: 0; background: none; padding: 0; color: var(--tx2); font: inherit; cursor: pointer; }
@@ -52,6 +52,11 @@
   [data-d="b"] .logo { flex-direction: column; align-items: flex-start; gap: 12px; }
   [data-d="b"] .logo .mk { width: 52px; height: 52px; border-radius: 14px; font-size: 26px; }
   [data-d="b"] .logo small { margin-left: 0; }
+  html[data-dpb-login="compact"] .pcl { position:relative; grid-template:1fr / 1fr; }
+  html[data-dpb-login="compact"] .pcl-art { position:absolute; inset:0; }
+  html[data-dpb-login="compact"] .pcl-art-tx { display:none; }
+  html[data-dpb-login="compact"] .pcl-side { position:relative; background:transparent; }
+  html[data-dpb-login="compact"] .pcl-card { background:var(--sf); padding:28px; border:1px solid var(--ln); }
   @media (max-width: 900px) { .pcl { grid-template-columns: 1fr; grid-template-rows: 220px auto; } .pcl-art { padding: 28px; } }
 </style>
 </head>
@@ -86,7 +91,7 @@
     document.getElementById('f').addEventListener('submit', function (e) {
       e.preventDefault();
       var q = new URLSearchParams();
-      ['m', 'bs', 'emb', 'sc'].forEach(function (k) { if (P.has(k)) q.set(k, P.get(k)); });
+      ['m', 'bs', 'emb', 'sc', 'mt', 'bl'].forEach(function (k) { if (P.has(k)) q.set(k, P.get(k)); });
       if (!q.has('m')) q.set('m', 'mdi');
       q.set('d', root.dataset.d); q.set('t', root.dataset.t); q.set('s', 'home');
       location.href = 'pc.html?' + q.toString() + (window.DPTheme ? DPTheme.q() : '');

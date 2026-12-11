@@ -50,6 +50,7 @@ html[data-t="black"] body { background: #05060a; }
 .pab { flex: none; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 8px; padding: 8px 12px 10px; background: var(--sf); border-top: 1px solid var(--ln); }
 .pab button { height: 56px; border-radius: var(--r-c); background: var(--sf3); font-weight: 800; font-size: 15px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
 .pab button.p { background: var(--brb); color: var(--on-br); }
+:is(.pab button.p, button.resume, .mi button, .sheet .bt button.p):active:not(:disabled) { background: var(--brb-h); color: var(--on-br-h, var(--on-br)); }
 .pab button.scan { background: #f59e0b; color: #1a1300; }
 .pab button:disabled { opacity: .45; }
 .pab button.w2 { grid-column: span 2; }
@@ -128,7 +129,7 @@ html[data-t="black"] body { background: #05060a; }
 .sheet .msg { font-size: 13px; font-weight: 700; color: var(--bad); display: flex; gap: 6px; align-items: center; }
 
 .fin { display: grid; justify-items: center; text-align: center; gap: 10px; padding: 24px 8px; }
-.fin .ok { width: 72px; height: 72px; border-radius: 50%; background: var(--ok); color: var(--on-br); display: grid; place-items: center; }
+.fin .ok { width: 72px; height: 72px; border-radius: 50%; background: var(--ok); color: var(--on-ok, #ffffff); display: grid; place-items: center; }
 .fin .ok .ic { width: 40px !important; height: 40px !important; }
 .fin b { font-size: 20px; }
 .fin p { color: var(--tx2); font-size: 13.5px; }

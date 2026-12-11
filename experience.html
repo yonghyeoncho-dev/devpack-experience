@@ -53,6 +53,16 @@
   .pick a:hover { color: var(--panel-t); }
   .pick.sm button { min-height: 30px; padding: 0 12px; font-size: 13px; }   /* 바깥 3px 포함 36px — 툴바 컨트롤 높이 통일 (2026-12-11) */
   .right { justify-self: end; }
+  /* 1,100px 미만 (태블릿 가로 · 좁은 노트북 창 · 150% 확대): 상단 바를 두 줄로 나눈다 — 1줄 사이트 메뉴 · 디자인 A/B, 2줄 제품 선택(기기 · 다른 제품 · 설명).
+     제품 선택은 숨기지 않고, A/B · 제품 선택 · 툴바가 같은 가운데 축에 놓인다. 체험 영역 높이는 body flex 로 실제 바 높이를 따른다 (2026-12-11) */
+  @media (max-width: 1099px) {
+    .bar { height: auto; grid-template-rows: 56px 52px; grid-template-areas: "gnb design ." "dev dev dev"; row-gap: 0;
+      background: linear-gradient(var(--line), var(--line)) 0 56px / 100% 1px no-repeat; }
+    .gnb-slot { grid-area: gnb; }
+    #pickD { grid-area: design; }
+    #pickDev { grid-area: dev; justify-self: center; }
+  }
+  @media (max-width: 959px) { .tools .lbl { display: none; } }   /* 해상도 선택 상자 앞 글자 (선택 상자 자체에 이름이 있음) — 820px 에서도 툴바가 한 줄에 들어가게 */
 
   /* 2줄: 해상도 · 회전 · 크기 · Fit/100% · 사용자 지정 · 설명 패널 */
   .tools { height: 52px; display: flex; align-items: center; justify-content: safe center; flex-wrap: nowrap; gap: 10px; padding: 0 20px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
@@ -68,7 +78,9 @@
   .custom input { width: 64px; min-height: 36px; padding: 0 8px; border: 1px solid var(--line); background: var(--field); border-radius: var(--r); font-size: 13px; font-variant-numeric: tabular-nums; }
   .sep { width: 1px; height: 24px; background: var(--line); }
 
-  .wrap { height: calc(100% - 108px); display: grid; grid-template-columns: 280px minmax(0, 1fr) 300px; gap: 0 28px; padding: 0 20px; }
+  body { display: flex; flex-direction: column; }   /* 위 두 바(높이 가변) 아래 남은 높이 전체 = 체험 영역 */
+  .bar, .tools { flex: none; }
+  .wrap { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: 280px minmax(0, 1fr) 300px; gap: 0 28px; padding: 0 20px; }
   html.nopanel .wrap { grid-template-columns: minmax(0, 1fr); }
   html.nopanel .side { display: none; }
   /* 오른쪽 브랜드 컬러 칸만 접기 (경계선 핸들): 칸이 오른쪽으로 접히고 무대가 넓어진다 */

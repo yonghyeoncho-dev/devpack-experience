@@ -18,6 +18,7 @@ html[data-d="b"][data-t="white"] {
   --grid: #e5e5ea; --axis: #c7c7cc; --skel: #e5e5ea; --dot-ring: #f2f2f7;
   --glass: rgba(255, 255, 255, .72); --glass-line: rgba(0, 0, 0, .06); --glass-hi: rgba(255, 255, 255, .7);
   --shadow: 0 8px 24px rgba(0, 0, 0, .10), 0 1px 3px rgba(0, 0, 0, .06);
+  --chart-series-1: var(--c1); --chart-series-2: var(--c2);
   --c1: #0088ff; --c2: #c7c7cc;
 }
 html[data-d="b"][data-t="black"] {
@@ -130,9 +131,9 @@ html[data-d="b"][data-t="black"] {
 
 [data-d="b"] .btn { border-radius: var(--r-pill); padding: 0 20px; font-weight: 600; }
 [data-d="b"] .btn-primary { background: var(--primary-fill); color: var(--on-primary); font-weight: 600; }
-[data-d="b"] .btn-primary:active { background: var(--primary-fill-press); }
+[data-d="b"] .btn-primary:active:not(:disabled) { background: var(--primary-fill-press); color: var(--on-primary-fill-press, var(--on-primary)); }
 [data-d="b"] .btn-secondary { background: var(--fill); color: var(--text); }
-html[data-se][data-d="b"] .btn-secondary { color: var(--se-tx); background: var(--se-s); }   [data-d="b"] .btn-ghost { color: var(--primary-text); font-weight: 500; }
+html[data-se][data-d="b"] .btn-secondary { color: var(--se-on-s, var(--se-tx)); background: var(--se-s); }   [data-d="b"] .btn-ghost { color: var(--primary-text); font-weight: 500; }
 [data-d="b"] .btn-danger { background: var(--fill); color: var(--danger-text); }
 [data-d="b"] .btn-danger-fill { background: var(--danger); color: #fff; }
 [data-d="b"] .actionbar { margin: 0 16px 14px; padding: 6px; gap: 6px; border-radius: var(--r-pill); }

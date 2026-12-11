@@ -68,6 +68,8 @@
   const preview = (P.get('sc') === '0' && !P.has('emb')) || P.has('still'), emb = P.has('emb');
   const tTo = (t) => (t === 'black' ? 'dark' : t === 'white' ? 'white' : '');
   const thIn = norm(P.get('th')) || (P.has('t') ? tTo(P.get('t')) : '') || (preview ? tTo(root.dataset.t) : norm(load('th')) || tTo(load('t'))) || 'white';
+  const headerMode = v => ['white','black','brand'].includes(v) ? v : '';
+  let brandHeader = P.has('bs') ? headerMode(P.get('bh')) : '';
   const st = { th: thIn, pr: okHex(P.has('pr') ? P.get('pr') : preview ? '' : load('pr')), se: okHex(P.has('se') ? P.get('se') : preview ? '' : load('se')) };   // se: 보조 색 (차트 두 번째 계열 · Kiosk 강조) — 비우면 테마 기본
   if (!preview && !emb) {
     if (P.has('th') || P.has('t')) { save('th', st.th); save('t', THEMES[st.th].t); }
@@ -102,6 +104,7 @@
         const p = st.pr, on = mix(p, sf, dark ? 0.8 : 0.88);
         Object.assign(v, { '--brb': p, '--brb-h': mix(p, '#000000', 0.16), '--on-br': onOf(p), '--br': safe(p, sf), '--br-s': on, '--br-s2': alpha(p, 0.2),
           '--sel': on, '--tree-on': on, '--tree-on-tx': safe(p, on), '--focus': safe(p, sf), '--ch1': p, '--tab-bar': p, '--top-dot': p });
+        if (s) v['--top-sel'] = safe(p, s.top);
         if (s && s.gtop === s.pri) v['--gtop'] = p;
       }
       if (st.se) v['--ch2'] = st.se;   // 보조 색: 차트 두 번째 계열
@@ -131,9 +134,18 @@
       if (st.pr || s) { const p = st.pr || s.pri; v['--tone-pri'] = p; v['--tone-pri-tx'] = safe(p, sf); }
       if (st.se) Object.assign(v, seVars(st.se, sf, dark));
     }
+    if (brandHeader && MAP !== 'host') {
+      const p=brandHeader==='white' ? '#ffffff' : brandHeader==='black' ? '#1b1c1e' : st.pr || (s && s.pri) || getComputedStyle(root).getPropertyValue(MAP==='app'?'--primary':'--brb').trim() || '#256ef4';
+      const fg=onOf(p);
+      if (MAP==='pc') Object.assign(v,{'--top':p,'--top2':p,'--top-tx':fg,'--top-tx2':fg,'--top-on':fg,'--top-on-tx':p,'--top-dot':fg,'--top-sel':fg,'--top-acc':fg,'--top-ln':alpha(fg,.22),'--top-fill':alpha(fg,.12),'--top-fill2':alpha(fg,.2)});
+      if (MAP==='app') Object.assign(v,{'--shell':p,'--shell-fg':fg,'--shell-sub':fg,'--shell-accent':fg,'--shell-press':mix(p,fg,.12)});
+    }
     return v;
   }
-  const seVars = (c, sf, dark) => { const bg = okHex(sf) || (dark ? '#1b1c1e' : '#ffffff'); return { '--se': c, '--se-tx': safe(c, bg), '--se-s': mix(c, bg, dark ? 0.8 : 0.9) }; };
+  const seVars = (c, sf, dark) => {
+    const bg = okHex(sf) || (dark ? '#1b1c1e' : '#ffffff'), tint = mix(c, bg, dark ? 0.8 : 0.9);
+    return { '--se': c, '--se-tx': safe(c, bg), '--se-s': tint, '--se-on-s': safe(c, tint) };
+  };
   const HOST_KEYS = ['--dp-acc', '--dp-acc-t', '--dp-acc-on', '--dp-acc-s'];
   function paintHost() {
     HOST_KEYS.forEach((k) => root.style.removeProperty(k));
@@ -145,13 +157,23 @@
   if (MAP === 'host') new MutationObserver(paintHost).observe(root, { attributes: true, attributeFilter: ['data-t'] });   // 체험 틀 배경 밝기를 바꾸면 글자 대비 다시
   function paint() {
     if (MAP === 'host') { paintHost(); return; }
+    if (brandHeader) root.dataset.dpProposalHeader = brandHeader;
+    else delete root.dataset.dpProposalHeader;
     const T = THEMES[st.th];
     root.dataset.t = T.t; if (shell()) shell().st.t = T.t;
     if (T.c) root.dataset.th = st.th; else delete root.dataset.th;
     if (st.se) root.dataset.se = '1'; else delete root.dataset.se;   // 사용자 보조 색 → 보조 버튼 (pc.css · theme-a/b.css)
     root.dataset.thk = st.th;   // 모든 테마 (White · Dark 포함) — 제품 CSS 가 테마별로 손볼 때
     setKeys.forEach((k) => root.style.removeProperty(k));
-    const v = vars(); setKeys = Object.keys(v);
+    const v = vars(), base = getComputedStyle(root);
+    const foregrounds = MAP === 'app'
+      ? { '--on-primary-press': '--primary-press', '--on-primary-fill-press': '--primary-fill-press' }
+      : { '--on-br-h': '--brb-h', '--on-ok': '--ok' };
+    Object.entries(foregrounds).forEach(([fg, bg]) => {
+      const color = okHex(v[bg] || base.getPropertyValue(bg));
+      if (color) v[fg] = onOf(color);
+    });
+    setKeys = Object.keys(v);
     setKeys.forEach((k) => root.style.setProperty(k, v[k]));
   }
 
@@ -174,10 +196,12 @@
   }
   window.addEventListener('message', (e) => {
     const m = e.data; if (!m || !m.dp) return;
+    if (m.dp === 'th' && e.origin===location.origin && e.source===window.parent && P.has('bs') && 'bh' in m) brandHeader=headerMode(m.bh);
     if (m.dp === 'th') set({ th: m.th, pr: m.pr, ...('se' in m ? { se: m.se } : {}) }, { save: false });   // se 를 보내지 않는 쪽(Brand Studio)은 보조 색을 건드리지 않는다
     if (m.dp === 'thUp' && MAP === 'host') { st.th = norm(m.th) || st.th; save('th', st.th); save('t', THEMES[st.th].t); subs.forEach((fn) => fn(st)); repaint(); }   // 앱 안에서 밝게/어둡게를 직접 바꿈
   });
-  const q = () => `&th=${st.th}${st.pr ? `&pr=${st.pr.slice(1)}` : ''}${st.se ? `&se=${st.se.slice(1)}` : ''}`;
+  const themeQuery = () => `&th=${st.th}${st.pr ? `&pr=${st.pr.slice(1)}` : ''}${st.se ? `&se=${st.se.slice(1)}` : ''}`;
+  const q = () => themeQuery() + (brandHeader ? '&bh='+brandHeader : '');
   let ctx = { d: () => (shell() ? shell().st.d : root.dataset.d), setD: (v) => shell() && shell().choose('d', v), prod: '' };
   const mounts = [];
   const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));

@@ -17,6 +17,7 @@ html[data-d="a"][data-t="white"] {
   --grid: #eef0f2; --axis: #cdd1d5; --skel: #eef0f2; --sb-bg: #ffffff; --dot-ring: #ffffff;
   --cond-bg: #ffffff; --rail: #f4f5f6; --link-quiet: #5a626b;
   --hero-bg: #256ef4; --hero-fg: #ffffff; --hero-sub: rgba(255, 255, 255, .84); --hero-track: rgba(255, 255, 255, .28); --hero-bar: #ffffff;
+  --chart-series-1: var(--c1); --chart-series-2: var(--c2);
   --c1: #256ef4; --c2: #b1b8be;
   --shell: #1e2124; --shell-fg: #ffffff; --shell-sub: rgba(255, 255, 255, .66); --shell-accent: #8fb3f7; --shell-press: #33373b;
 }
@@ -123,7 +124,7 @@ html[data-d="a"][data-t="black"] {
 
 [data-d="a"] .btn { border-radius: var(--r-s); }
 [data-d="a"] .btn-primary { background: var(--primary); color: var(--on-primary); }
-[data-d="a"] .btn-primary:active { background: var(--primary-press); }
+[data-d="a"] .btn-primary:active:not(:disabled) { background: var(--primary-press); color: var(--on-primary-press, var(--on-primary)); }
 [data-d="a"] .btn-secondary { background: var(--surface); color: var(--text); border: 1px solid var(--line-input); }
 html[data-se][data-d="a"] .btn-secondary { color: var(--se-tx); border-color: var(--se); }   [data-d="a"] .btn-ghost { color: var(--primary-text); padding: 0 8px; }
 [data-d="a"] .btn-danger { background: var(--surface); color: var(--danger-text); border: 1px solid var(--line-input); }

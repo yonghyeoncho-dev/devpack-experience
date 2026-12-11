@@ -118,6 +118,7 @@ html[data-t="black"] #kd.hc { --tx: #ffffff; --tx2: #e3e6eb; --tx3: #c2c7d0; --l
 .kf button { height: 2.6em; border-radius: calc(var(--u) * var(--r-c) * 1.6); font-size: .78em; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; gap: .35em; background: var(--sf3); color: var(--tx); }
 .kf button .ic { width: 1.3em; height: 1.3em; }
 .kf .next { background: var(--brb); color: var(--on-br); }
+:is(.kf .next, .kmd .bt .p):active:not(:disabled) { background: var(--brb-h); color: var(--on-br-h, var(--on-br)); }
 .kf .next[disabled] { opacity: .4; }
 .kf .cancel { color: var(--bad); }
 

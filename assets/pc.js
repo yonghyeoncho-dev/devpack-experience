@@ -174,7 +174,7 @@
     const k = DP.kpi, hero = k.find((x) => x.id === 'sales'), small = k.filter((x) => x.id !== 'sales');
     const kp = `<div class="kpis"><div class="pn kpi k-hero"><div class="k-l">${I('sales')}${hero.label}</div><div class="k-v">${hero.value}<small>${hero.unit}</small></div><div class="k-n">${hero.note} · 12월 8일 기준</div><div class="bar"><i style="width:${hero.value}%"></i></div></div>
       ${small.map((x) => `<button type="button" class="pn kpi" data-a="kgo" data-v="${x.id}" style="text-align:left">${x.alert ? '<span class="k-dot" aria-hidden="true"></span>' : ''}<div class="k-l">${I(x.icon)}${x.label}</div><div class="k-v">${x.value}<small>${x.unit}</small></div><div class="k-n">${x.note}</div></button>`).join('')}</div>`;
-    const chart = `<section class="pn"><div class="pn-h"><h3>판매 상황</h3><span class="cnt">최근 6개월 · 억 원</span><div class="tools ch lg" style="padding:0"><span><i style="background:var(--ch1)"></i>매출액</span><span><i style="background:var(--ch2)"></i>매입액</span></div></div>
+    const chart = `<section class="pn"><div class="pn-h"><h3>판매 상황</h3><span class="cnt">최근 6개월 · 억 원</span><div class="tools ch lg" style="padding:0"><span><i style="background:var(--chart-series-1, var(--ch1))"></i>매출액</span><span><i style="background:var(--chart-series-2, var(--ch2))"></i>매입액</span></div></div>
       <div class="ch">${chartSvg()}<div class="tip" id="tip"></div><div class="muted" style="font-size:12px">* 12월은 8일까지 집계</div></div></section>`;
     const appr = `<section class="pn"><div class="pn-h"><h3>결재 현황</h3><span class="cnt"><b>${DP.approvals.length}</b>건</span><div class="tools"><button class="btn btn-q" data-a="go" data-v="emp">전체 ${I('right')}</button></div></div>
       <ul class="lst">${DP.approvals.map((a) => `<li><div class="t"><b>${esc(a.title)}</b><span>${a.type} · ${a.who} · ${a.date}</span></div>${chip(a.status)}</li>`).join('')}</ul></section>`;
@@ -493,7 +493,7 @@
   function bindChart() {
     const ch = app.querySelector('.ch svg'), tip = app.querySelector('#tip'); if (!ch || !tip) return;
     ch.addEventListener('mousemove', (e) => { const h = e.target.closest('.hit'); if (!h) { tip.classList.remove('on'); return; } const i = +h.dataset.i, c = DP.chart, b = ch.parentElement.getBoundingClientRect();
-      tip.innerHTML = `<b>2026년 ${c.months[i]}${i === c.months.length - 1 ? ' (8일까지)' : ''}</b><div><span><i style="background:var(--ch1)"></i>매출액</span><span>${c.sales[i].toFixed(1)}억</span></div><div><span><i style="background:var(--ch2)"></i>매입액</span><span>${c.purchase[i].toFixed(1)}억</span></div>`;
+      tip.innerHTML = `<b>2026년 ${c.months[i]}${i === c.months.length - 1 ? ' (8일까지)' : ''}</b><div><span><i style="background:var(--chart-series-1, var(--ch1))"></i>매출액</span><span>${c.sales[i].toFixed(1)}억</span></div><div><span><i style="background:var(--chart-series-2, var(--ch2))"></i>매입액</span><span>${c.purchase[i].toFixed(1)}억</span></div>`;
       tip.style.left = `${Math.min(e.clientX - b.left + 14, b.width - 170)}px`; tip.style.top = `${e.clientY - b.top - 20}px`; tip.classList.add('on'); });
     ch.addEventListener('mouseleave', () => tip.classList.remove('on'));
   }

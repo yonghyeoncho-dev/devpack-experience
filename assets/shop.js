@@ -118,8 +118,9 @@
     while (S.hc && TH.cr(pr, base.sf) < 4.5 && n++ < 20) { pr = TH.mix(pr, dark ? '#ffffff' : '#000000', 0.08); S.fixed = true; }
     const ac = (TH && TH.st.se) || base.ac;
     if (TH && TH.ctx && acBase !== base.ac) { acBase = base.ac; TH.ctx({ seBase: () => acBase }); }   // 브랜드 컬러 패널의 Secondary 기본값 = 이 업종의 강조색
-    const v = { ...base, hero: B.tok ? TH.mix(pr, base.sf, dark ? 0.84 : 0.9) : base.hero, ac, 'on-ac': TH.onOf(ac),
-      pr, 'pr-h': TH.mix(pr, dark ? '#ffffff' : '#000000', 0.12), 'pr-s': TH.mix(pr, base.sf, dark ? 0.8 : 0.88), 'on-pr': TH.onOf(pr), 'pr-tx': TH.safe(pr, base.sf) };
+    const pressed = TH.mix(pr, dark ? '#ffffff' : '#000000', 0.12);
+    const v = { ...base, hero: B.tok ? TH.mix(pr, base.sf, dark ? 0.84 : 0.9) : base.hero, ac, 'on-ac': TH.onOf(ac), 'ac-on-promo': TH.st.se ? TH.safe(ac, '#1d1a17') : ac,
+      pr, 'pr-h': pressed, 'on-pr-h': TH.onOf(pressed), 'pr-focus': TH.safe(pr, base.sf), 'pr-s': TH.mix(pr, base.sf, dark ? 0.8 : 0.88), 'on-pr': TH.onOf(pr), 'pr-tx': TH.safe(pr, base.sf) };
     Object.entries(v).forEach(([k, x]) => kd.style.setProperty(`--${k}`, x));
   }
 

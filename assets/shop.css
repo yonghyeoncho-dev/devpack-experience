@@ -10,8 +10,9 @@ html[data-t="black"] #kd.shop { --sd: 0 0 0 1px rgba(255, 255, 255, .06); }
 :where(#kd.shop) .lg { display: block; width: 1.8em; height: 1.8em; flex: none; }
 .sb { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; position: relative; }
 
-#kd.shop .cb-go { display: inline-flex; align-items: center; justify-content: center; gap: .4em; min-height: 3.2em; padding: 0 1.4em; border-radius: var(--r2); background: var(--pr); color: var(--on-pr); font-size: .76em; font-weight: 800; white-space: nowrap; transition: background .15s; }
-#kd.shop .cb-go:not(:disabled):active { background: var(--pr-h); }
+#kd.shop .cb-go { display: inline-flex; align-items: center; justify-content: center; gap: .4em; min-height: 3.2em; padding: 0 1.4em; border-radius: var(--r2); background: var(--pr); color: var(--on-pr); font-size: .76em; font-weight: 800; white-space: nowrap; }
+#kd.shop .cb-go:focus-visible { outline-color: var(--pr-focus); }
+#kd.shop :is(.cb-go, .attract .cta):active:not(:disabled) { background: var(--pr-h); color: var(--on-pr-h); transition: none; }
 #kd.shop .cb-go:disabled { opacity: .35; }
 #kd.shop .ghost { display: inline-flex; align-items: center; justify-content: center; gap: .4em; min-height: 3.2em; padding: 0 1.2em; border-radius: var(--r2); background: var(--sf); color: var(--tx); border: var(--bw) solid var(--ln); font-size: .72em; font-weight: 700; white-space: nowrap; }
 #kd.shop .ghost .ic, #kd.shop .cb-go .ic { width: 1.2em; height: 1.2em; }
@@ -383,7 +384,7 @@ html[data-d="b"] .biz-cafe .pc .pa { border-radius: var(--r2); }
 .biz-food .pc b { font-weight: 800; }
 .biz-food .pc .pa { background: radial-gradient(circle at 50% 60%, var(--hero), var(--sf2)); }
 .biz-food .promo { background: #1d1a17; color: #fff4e6; border-left: .4em solid var(--pr); }
-.biz-food .promo em { color: var(--ac); }
+.biz-food .promo em { color: var(--ac-on-promo, var(--ac)); }
 html[data-t="black"] .biz-food .promo { background: #2a2520; }
 
 .biz-retail .sh-h { background: var(--pr); color: var(--on-pr); border-bottom: 0; }

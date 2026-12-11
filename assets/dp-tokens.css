@@ -14,6 +14,7 @@ html[data-t="white"], .dp-scope[data-t="white"] {
   --bg: #f4f5f6; --sf: #ffffff; --sf2: #f7f8f9; --sf3: #eceef0;
   --ln: #e6e8ea; --ln2: #d6dade; --lnin: #cdd1d5;
   --tx: #1e2124; --tx2: #5a626b; --tx3: #8a949e;
+  --chart-series-1: var(--ch1); --chart-series-2: var(--ch2);
   --br: #0b50d0; --brb: #256ef4; --brb-h: #0b50d0; --br-s: #f1f5fe; --br-s2: rgba(37, 110, 244, .18); --on-br: #ffffff;
   --top: #1e2124; --top2: #26292d; --top-tx: #ffffff; --top-tx2: rgba(255, 255, 255, .66); --top-ln: rgba(255, 255, 255, .08);
   --top-fill: rgba(255, 255, 255, .07); --top-fill2: rgba(255, 255, 255, .12); --top-on: #ffffff; --top-on-tx: #1e2124; --top-dot: #ffffff;

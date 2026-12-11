@@ -31,14 +31,22 @@
 .dpb-bgl img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
 .dpb-bgl.cover img { object-fit: cover; }
 .dpb-banner { position: relative; flex: none; height: clamp(132px, 26vh, 220px); overflow: hidden; background: var(--surface-2, #f2f3f5); }
+html[data-dp-proposal-header] :is(.hd, .side-hd),
+html[data-dp-proposal-header] .app:not(.scr-login) .sb { background: var(--shell); color: var(--shell-fg); }
+html[data-dp-proposal-header] :is(.hd, .side-hd) :is(.logo, .logo-txt, .logo small, .hd-back, .b-back .ic, .hd-user, .ibtn:not(.fav-on)) { color: var(--shell-fg); }
+html[data-dp-proposal-header] .hd .ibtn:active { background: var(--shell-press); }
+html[data-dp-proposal-header] .hd .ibtn.fav-on { background: #22262c; color: #ffcc4d; border-radius: 50%; }
+html[data-dp-proposal-header] :is(.hd,.side-hd,.tp,.sh) :focus-visible { outline-color: var(--shell-fg, var(--top-tx)); }
+html[data-dp-proposal-header] :is(.tp-nav, .gnb) button.on::after { background: var(--top-sel); }
 [data-d="a"] .dpb-banner { margin: -48px -20px 4px; }
 [data-d="b"] .dpb-banner { margin: -40px 16px 4px; border-radius: 16px; }
+html[data-dpb-login="compact"] .dpb-banner { height:88px; margin:0 0 6px; }
 @media (min-width: 720px) { [data-d="a"] .dpb-banner { margin: 0 0 4px; border-radius: 4px; } [data-d="b"] .dpb-banner { margin: 0 0 4px; } }
 `;
   const st = document.createElement('style'); st.id = 'dpb-css'; st.textContent = CSS;
   (document.head || root).appendChild(st);
 
-  let B = null;
+  let B = null, logoRevision = 0, bgRevision = 0;
   const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const lumOf = (c) => { const m = String(c).match(/[\d.]+/g); if (!m || (m.length > 3 && +m[3] === 0)) return null; const [r, g, b] = m.map(Number); return (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255; };
   const bgLum = (el) => { for (let e = el; e && e.nodeType === 1; e = e.parentElement) { const l = lumOf(getComputedStyle(e).backgroundColor); if (l !== null) return l; } return 1; };
@@ -47,7 +55,7 @@
   function logo(el) {
     if (!el.dataset.dpbOrig) el.dataset.dpbOrig = el.innerHTML;
     if (!el.dataset.dpbAria && el.hasAttribute('aria-label')) el.dataset.dpbAria = el.getAttribute('aria-label');
-    const key = B ? [B.name, B.logo.length, B.ar, B.lum, root.dataset.d, root.dataset.t].join('|') : '';
+    const key = B ? [B.name, logoRevision, B.ar, B.lum, root.dataset.d, root.dataset.t].join('|') : '';
     if ((el.dataset.dpbKey || '') === key) return;
     el.dataset.dpbKey = key;
     if (el.dataset.dpbAria) el.setAttribute('aria-label', B && B.name ? el.dataset.dpbAria.replace('DevPack', B.name) : el.dataset.dpbAria);
@@ -70,7 +78,7 @@
 
   
   function bgLayer(host) {
-    const key = B && B.bg ? `${B.bg.length}|${B.fit}` : '';
+    const key = B && B.bg ? `${bgRevision}|${B.fit}` : '';
     if ((host.dataset.dpbKey || '') === key) return;
     host.dataset.dpbKey = key;
     const old = host.querySelector(':scope > .dpb-bgl'); if (old) old.remove();
@@ -101,9 +109,12 @@
   new MutationObserver(later).observe(root, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-d', 'data-t'] });
 
   window.addEventListener('message', (e) => {
-    if (e.origin !== location.origin) return;
+    if (e.origin !== location.origin || e.source !== window.parent) return;
     const m = e.data; if (!m || m.dp !== 'brand') return;
     const b = m.b || {};
+    if ((B?.logo || '') !== (b.logo || '')) logoRevision++;
+    if ((B?.bg || '') !== (b.bg || '')) bgRevision++;
+    root.dataset.dpbLogin=b.login==='compact'?'compact':'feature';
     B = b.name || b.logo || b.bg ? { name: String(b.name || '').slice(0, 30), logo: b.logo || '', ar: +b.ar || 1, lum: b.lum === undefined ? undefined : +b.lum, bg: b.bg || '', fit: b.fit === 'cover' ? 'cover' : 'contain' } : null;
     apply();
     try { e.source.postMessage({ dp: 'brandOk', n: m.n }, e.origin); } catch (er) {  }

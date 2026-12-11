@@ -204,6 +204,8 @@
     .side-r { overflow: visible; }
   }
 </style>
+<link rel="stylesheet" href="assets/dp-proposal.css">
+<script src="assets/dp-proposal.js"></script>
 </head>
 <body>
 <header class="bar">
@@ -228,13 +230,65 @@
   <aside class="side side-l" aria-label="화면 바로가기">
     <p class="nav-h">화면 바로가기</p>
     <div id="scr"></div>
+    <div class="proposal-nav"><p class="nav-h">고객 제안</p><ul class="scr">
+      <li><button type="button" data-proposal-mode="manage">시안 관리</button></li>
+      <li><button type="button" data-proposal-mode="compare">시안 비교</button></li>
+      <li><button type="button" data-proposal-mode="final">최종 시안</button></li>
+    </ul></div>
     <p class="help"><b>바로 반영</b> — 다시 로그인하지 않고, 보던 화면 · 열린 탭 · 입력 내용이 그대로 남습니다.</p>
   </aside>
   <div class="stage" id="stage">
     <div class="devbox" id="devbox"><div class="dev" id="dev"><iframe id="fr" title="브랜드를 입힌 체험 화면"></iframe></div></div>
   </div>
+  <section id="proposalEditor" class="proposal-edit" aria-labelledby="proposalHeading" hidden>
+    <button type="button" id="proposalBack">편집 화면으로</button>
+    <h2 id="proposalHeading" tabindex="-1">고객 디자인 제안</h2>
+    <div class="proposal-controls">
+      <label>고객사 <select id="proposalCustomer"></select></label>
+      <form id="proposalCreate" class="proposal-controls">
+        <label>새 고객사명 <input id="proposalCustomerName" maxlength="30" required></label><button type="submit">고객사 추가</button>
+      </form>
+    </div>
+    <p id="proposalStatus" class="proposal-status" role="status"></p>
+    <div data-proposal-panel="manage" hidden>
+      <h3>시안 관리</h3>
+      <form id="variantCreate" class="proposal-controls"><label>새 시안명 <input id="variantTitle" maxlength="60" required></label><button id="variantSave" class="proposal-main" disabled>현재 설정을 시안으로 저장</button></form>
+      <div class="proposal-controls">
+        <label>저장 시안 <select id="proposalVariant"></select></label>
+        <button type="button" id="variantLoad" disabled>편집으로 불러오기</button>
+        <button type="button" id="variantClone" disabled>시안 복제</button>
+        <label>새 이름 <input id="variantRenameTitle" maxlength="60"></label>
+        <button type="button" id="variantRename" disabled>이름 변경</button><button type="button" id="variantDelete" disabled>시안 삭제</button>
+      </div>
+    </div>
+    <div data-proposal-panel="compare" hidden>
+      <h3>시안 비교</h3>
+      <div class="proposal-controls">
+        <label>왼쪽 시안 <select id="compareLeft"></select></label><label>오른쪽 시안 <select id="compareRight"></select></label>
+        <label>업무 환경 <select id="compareDevice"></select></label><label>비교 화면 <select id="compareScreen"></select></label>
+        <button type="button" class="proposal-main" id="compareRender" disabled>나란히 보기</button>
+      </div>
+      <div class="proposal-grid" id="proposalComparison"></div>
+    </div>
+    <div data-proposal-panel="final" hidden>
+      <h3>최종 시안</h3>
+      <fieldset><legend>제안 시안</legend><div id="proposalChoices"></div></fieldset>
+      <fieldset><legend>제안 업무 환경</legend><div id="proposalDevices"></div></fieldset>
+      <div class="proposal-controls"><button type="button" class="proposal-main" id="proposalFreeze" disabled>제안본 확정 및 열기</button><a href="proposal.html">전달받은 제안 파일 열기</a></div>
+      <h3>확정한 제안본</h3><ul id="proposalHistory"></ul>
+    </div>
+  </section>
   <aside class="side side-r" aria-label="브랜드 설정">
     <div class="bs-h"><b>브랜드 설정</b><small>미리보기 · 저장은 선택</small></div>
+    <div class="proposal-props"><h3 class="st">제안 화면 설정</h3>
+      <div class="proposal-controls">
+        <label>업무 테마 <select id="studioTheme"></select></label>
+        <label>Secondary <input id="studioSecondary" type="text" maxlength="7" placeholder="#RRGGBB"></label>
+        <label>상단 헤더 <select id="studioHeader"><option value="theme">테마 기본</option><option value="white">White Top</option><option value="black">Black Top</option><option value="brand">브랜드 색상</option></select></label>
+        <label>로그인 유형 <select id="studioLogin"><option value="feature">소개 영역형</option><option value="compact">중앙 카드형</option></select></label>
+        <label>PC MDI 메뉴 <select id="studioMenu"><option value="">기본</option><option>A</option><option>B</option><option>C</option><option>D</option><option>E</option><option>F</option></select></label>
+      </div>
+    </div>
     <p class="bs-lead">로고 · 기업명 · 로그인 배경 · 색을 한 번에 입혀 봅니다. 색만 바꿀 때는 각 체험 화면의 「브랜드 컬러」 패널을 쓰세요.</p>
     <div class="quick"><span>빠른 시작 · 가상 예시 (직접 그린 로고 · 실제 기업 아님)</span>
       <div class="row" id="samples">
@@ -343,7 +397,7 @@
 (() => {
   const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];
   const P = new URLSearchParams(location.search), html = document.documentElement, f = $('#fr'), T = window.DPTheme;
-  const ORIGIN = location.origin, KEY = 'dpbs-v1';
+  const ORIGIN = location.origin, KEY = 'dpbs-v1', DRAFT = 'dpbs-draft-v1';
   const okHex = (v) => { v = String(v || '').trim().replace(/^#/, ''); return /^[0-9a-f]{6}$/i.test(v) ? '#' + v.toLowerCase() : ''; };
   const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
   const hex = (a) => '#' + a.map((v) => Math.round(Math.max(0, Math.min(255, v))).toString(16).padStart(2, '0')).join('');
@@ -351,7 +405,7 @@
 
   /* ---------- 상태 (이 페이지 안에서만. Experience 설정과 별개) ---------- */
   // 로고: logo = 화면에 쓰는 결과(잘라낸 뒤 · 투명 여백 제거 · 긴 변 480px PNG), src = 다시 편집할 원본(긴 변 1600px 이하), crop = 원본 위 자르기 영역(원본 픽셀), file · srcW · srcH = 등록한 파일 이름 · 해상도
-  const DEF = { name: '', logo: '', ar: 1, lum: undefined, ex: [], color: '', bg: '', fit: 'contain', d: 'a', t: 'white', src: '', srcW: 0, srcH: 0, crop: null, file: '' };
+  const DEF = { theme:'', secondary:'', header:'theme', login:'feature', menu:'', name: '', logo: '', ar: 1, lum: undefined, ex: [], color: '', bg: '', fit: 'contain', d: 'a', t: 'white', src: '', srcW: 0, srcH: 0, crop: null, file: '' };
   const S = { ...DEF, d: P.get('d') === 'b' ? 'b' : 'a', t: P.get('t') === 'black' ? 'black' : 'white' };
   const devQ = P.get('device');
   const V = { dev: ['pc-mdi', 'pc-sdi', 'mobile', 'tablet'].includes(devQ) ? devQ : 'pc-mdi', zoom: 'fit',
@@ -369,8 +423,8 @@
   };
 
   /* ---------- 체험 화면 주소 · 메시지 ---------- */
-  const th = () => (S.t === 'black' ? 'dark' : 'white');
-  const thQ = () => `&t=${S.t}&th=${th()}${S.color ? '&pr=' + S.color.slice(1) : ''}`;
+  const th = () => S.theme || (S.t === 'black' ? 'dark' : 'white');
+  const thQ = () => '&'+new URLSearchParams({t:S.t,th:th(),pr:S.color.slice(1),se:S.secondary.slice(1),bh:S.header,bl:S.login,mt:S.menu});
   function srcOf() {
     const base = `d=${S.d}${thQ()}&bs=1&emb=1&sc=0`;
     if (isPc()) {
@@ -381,9 +435,9 @@
     return `app.html?${base}&s=${V.scr.app}`;
   }
   const post = (m) => { try { f.contentWindow.postMessage(m, ORIGIN); } catch (e) { /* 불러오는 중 */ } };
-  const brandMsg = () => ({ dp: 'brand', b: { name: S.name, logo: S.logo, ar: S.ar, lum: S.lum, bg: S.bg, fit: S.fit } });
+  const brandMsg = () => ({ dp: 'brand', b: { name: S.name, logo: S.logo, ar: S.ar, lum: S.lum, bg: S.bg, fit: S.fit, login:S.login } });
   const sendBrand = () => post(brandMsg());
-  const sendTheme = () => { if (isPc()) post({ dp: 'set', k: 't', v: S.t }); else post({ dpTheme: S.t }); post({ dp: 'th', th: th(), pr: S.color }); };
+  const sendTheme = () => { if (isPc()) post({ dp: 'set', k: 't', v: S.t }); else post({ dpTheme: S.t }); post({ dp: 'th', th: th(), pr: S.color, se:S.secondary, bh:S.header }); };
   const sendStyle = () => { if (isPc()) post({ dp: 'set', k: 'd', v: S.d }); else post({ dpSet: { d: S.d } }); };
   function load(force) {
     const src = srcOf();
@@ -395,7 +449,7 @@
     if (e.origin !== ORIGIN || e.source !== f.contentWindow) return;
     const m = e.data || {};
     if (m.dp === 'brandReady') {
-      sendBrand();
+      sendBrand(); sendTheme();
       // 화면 안에서 로그인 → 대시보드로 넘어간 경우: 지금 화면 표시를 따라간다
       if (isPc()) { const p = m.href || ''; V.scr.pc = /pc-login/.test(p) ? 'login' : (new URLSearchParams(p.split('?')[1] || '').get('s') || V.scr.pc); V.src = p.split('/').pop(); paintScr(); }
     }
@@ -518,12 +572,12 @@
     $('#mapBody').innerHTML = MAPROWS.map(([n, k, d]) => `<tr><td>${n}</td><td><span class="tag k${k}">${CAT[k]}</span></td><td>${d}</td></tr>`).join('');
     $('#cmd').textContent = `powershell -ExecutionPolicy Bypass -File build_all.ps1 -Primary "${c}"\n(대상 테마: ent_${S.d}_${S.t})`;
   }
-  function paintAll() { $('#inName').value = S.name; paintColor(); paintLogo(); paintBg(); paintStyle(); paintDetail(); }
+  function paintAll() { paintProposalOptions(); $('#inName').value = S.name; paintColor(); paintLogo(); paintBg(); paintStyle(); paintDetail(); }
 
   /* 바꾸기: 지금 화면에 곧바로 (다시 불러오지 않음) */
-  const setColor = (c) => { S.color = c ? okHex(c) : ''; paintColor(); paintDetail(); post({ dp: 'th', th: th(), pr: S.color }); };
-  const setBrand = () => { paintLogo(); paintBg(); sendBrand(); };
-  $('#inName').addEventListener('input', (e) => { S.name = e.target.value.trim(); sendBrand(); });
+  const setColor = (c) => { S.color = c ? okHex(c) : ''; paintColor(); paintDetail(); paintSaved(); post({ dp: 'th', th: th(), pr: S.color, se:S.secondary, bh:S.header }); };
+  const setBrand = () => { paintLogo(); paintBg(); sendBrand(); paintSaved(); };
+  $('#inName').addEventListener('input', (e) => { S.name = e.target.value.trim(); sendBrand(); paintSaved(); });
   $('#inHex').addEventListener('input', (e) => { const c = okHex(e.target.value); e.target.setAttribute('aria-invalid', String(!c)); if (c) setColor(c); });
   $('#inHex').addEventListener('blur', () => paintColor());
   ['#inR', '#inG', '#inB'].forEach((id) => $(id).addEventListener('input', () => {
@@ -538,8 +592,8 @@
     window.DPPicker.open({ key: 'bs', anchor: () => $('#btnPick'), value: priNow(), title: '브랜드 컬러', resetLabel: '디자인 기본색',
       onInput: (c) => setColor(c), onChange: (c) => setColor(c), onReset: () => { setColor(''); return priBase(); } });
   });
-  $('#pickD').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b || b.dataset.d === S.d) return; S.d = b.dataset.d; paintStyle(); paintColor(); paintDetail(); sendStyle(); history.replaceState(null, '', `?d=${S.d}&t=${S.t}&device=${V.dev}`); });
-  $('#pickT').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b || b.dataset.t === S.t) return; S.t = b.dataset.t; paintStyle(); paintColor(); paintDetail(); sendTheme(); history.replaceState(null, '', `?d=${S.d}&t=${S.t}&device=${V.dev}`); });
+  $('#pickD').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b || b.dataset.d === S.d) return; S.d = b.dataset.d; paintStyle(); paintColor(); paintDetail(); sendStyle(); paintSaved(); history.replaceState(null, '', `?d=${S.d}&t=${S.t}&device=${V.dev}`); });
+  $('#pickT').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b || b.dataset.t === S.t) return; S.t = b.dataset.t; S.theme = ''; paintProposalOptions(); paintStyle(); paintColor(); paintDetail(); sendTheme(); paintSaved(); history.replaceState(null, '', `?d=${S.d}&t=${S.t}&device=${V.dev}`); });
   $('#pickFit').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; S.fit = b.dataset.fit; setBrand(); });
 
   /* ---------- 이미지: 이 브라우저 안에서만 읽고 줄인다 ---------- */
@@ -629,7 +683,7 @@
     Object.assign(S, { logo: L.url, ar: L.ar, lum: L.lum, ex: extract(cv) });
     $('#logoTx').textContent = `${label} · ${shapeOf(L.ar)} (${L.ar >= 1.8 ? '마크와 이름 자리에 표시' : '마크 자리에 표시'}) · ${S.ex.length ? `색 ${S.ex.length}개 찾음${pick ? ' → 첫 색을 브랜드 컬러로' : ''}` : '유채색을 찾지 못함 — 견본이나 HEX 로 고르세요'}`;
     if (pick && S.ex.length) S.color = S.ex[0];
-    paintColor(); paintDetail(); setBrand(); post({ dp: 'th', th: th(), pr: S.color });
+    paintColor(); paintDetail(); setBrand(); post({ dp: 'th', th: th(), pr: S.color, se:S.secondary, bh:S.header });
     return true;
   }
   async function takeLogo(dataUrl, label, file, edit) {
@@ -761,15 +815,26 @@
 
   /* ---------- 보관: 이 브라우저(localStorage dpbs-v1)에만 ---------- */
   const say = (t) => { $('#saveTx').textContent = t; };
-  const savedNow = () => { try { return JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (err) { return null; } };
+  const sameSettings = (a, b) => Object.keys(S).every((k) => {
+    const x = a[k] ?? DEF[k] ?? 0, y = b[k] ?? DEF[k] ?? 0;
+    return typeof x === 'object' ? JSON.stringify(x) === JSON.stringify(y) : x === y;
+  });
+  const savedNow = () => {
+    try {
+      const value=JSON.parse(localStorage.getItem(KEY) || 'null');
+      return value && typeof value==='object' && !Array.isArray(value) ? value : null;
+    } catch (err) { return null; }
+  };
   // 저장 상태 표시: 저장한 설정이 있으면 이름 · 시각, 없으면 불러오기 단추를 끈다
   function paintSaved() {
     const d = savedNow(); $('#btnLoad').disabled = !d;
-    $('#savedTx').textContent = d ? `이 브라우저에 저장한 설정: ${d.name || 'DevPack'}${d.at ? ` · ${d.at}` : ''} (서버 저장 없음)` : '저장한 설정 없음 — 저장하지 않으면 창을 닫을 때 사라집니다 (서버 저장 없음)';
+    const current = sameSettings(S, d || DEF) ? '' : ' · 저장하지 않은 변경 있음';
+    const saved = d ? "저장한 설정: " + (d.name || 'DevPack') + (d.at ? " · " + d.at : '') : '저장한 설정 없음';
+    $('#savedTx').textContent = saved + current + ' · 작업 중인 설정은 이 탭에서 새로고침해도 유지됩니다.';
   }
   $('#btnSave').addEventListener('click', () => {
     const at = new Date().toLocaleString('ko-KR', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' });
-    const data = { v: 1, at, name: S.name, logo: S.logo, ar: S.ar, lum: S.lum, ex: S.ex, color: S.color, bg: S.bg, fit: S.fit, d: S.d, t: S.t, src: S.src, srcW: S.srcW, srcH: S.srcH, srcCw: S.srcCw, srcCh: S.srcCh, crop: S.crop, file: S.file };
+    const data = { v: 1, at, ...S };
     try { localStorage.setItem(KEY, JSON.stringify(data)); say(`저장함 · ${at}`); }
     catch (err) {
       try { localStorage.setItem(KEY, JSON.stringify({ ...data, bg: '' })); say(`저장함 · ${at} (배경 이미지는 저장 공간이 모자라 빼고 저장)`); }
@@ -778,13 +843,15 @@
     paintSaved();
   });
   function restore(d) {
-    Object.assign(S, { ...DEF, name: String(d.name || '').slice(0, 30), logo: /^data:image\//.test(d.logo || '') ? d.logo : '', ar: +d.ar || 1, lum: d.lum === undefined ? undefined : +d.lum,
+    const proposal=DPProposal.settings(d);
+    Object.assign(S, { ...DEF, theme:d.theme ? proposal.theme : '', secondary:proposal.secondary, header:proposal.header, login:proposal.login, menu:proposal.menu,
+      name: String(d.name || '').slice(0, 30), logo: /^data:image\//.test(d.logo || '') ? d.logo : '', ar: +d.ar || 1, lum: d.lum === undefined ? undefined : +d.lum,
       ex: Array.isArray(d.ex) ? d.ex.map(okHex).filter(Boolean) : [], color: okHex(d.color), bg: /^data:image\//.test(d.bg || '') ? d.bg : '', fit: d.fit === 'cover' ? 'cover' : 'contain',
       d: d.d === 'b' ? 'b' : 'a', t: d.t === 'black' ? 'black' : 'white',
       src: /^data:image\//.test(d.src || '') ? d.src : '', srcW: +d.srcW || 0, srcH: +d.srcH || 0, srcCw: +d.srcCw || 0, srcCh: +d.srcCh || 0, file: String(d.file || '').slice(0, 120),
       crop: d.crop && ['x', 'y', 'w', 'h'].every((k) => Number.isFinite(+d.crop[k])) && +d.crop.w > 0 && +d.crop.h > 0 ? { x: +d.crop.x, y: +d.crop.y, w: +d.crop.w, h: +d.crop.h } : null });
   }
-  const applyAll = () => { paintAll(); sendStyle(); sendTheme(); sendBrand(); };
+  const applyAll = () => { paintAll(); sendStyle(); sendTheme(); sendBrand(); paintSaved(); };
   $('#btnLoad').addEventListener('click', () => {
     const d = savedNow(); if (!d) { say('저장한 설정이 없습니다.'); paintSaved(); return; }
     restore(d); applyAll(); say(`불러옴 · ${d.at || ''}`);
@@ -801,8 +868,60 @@
 
   /* ---------- 시작 ---------- */
   if (T) $('#preSw').innerHTML = (T.REC || T.PRESETS.slice(0, 2)).map(([c, n]) => `<button type="button" data-c="${c}" style="--c:${c}" aria-label="${n} ${c}" title="${n} ${c}"></button>`).join('');
+  $('#studioTheme').replaceChildren(...Object.entries(DPProposal.THEMES).map(([id,name])=>new Option(name,id)));
+  function paintProposalOptions() {
+    $('#studioTheme').value=th();$('#studioSecondary').value=S.secondary;$('#studioHeader').value=S.header;
+    $('#studioLogin').value=S.login;$('#studioMenu').value=S.menu;
+  }
+  $('#studioTheme').addEventListener('change',e=>{
+    S.theme=e.target.value;S.t=DPProposal.dark(S.theme)?'black':'white';paintAll();sendTheme();paintSaved();
+  });
+  $('#studioSecondary').addEventListener('input',e=>{
+    const value=e.target.value.trim(), valid=!value || !!okHex(value);
+    e.target.setAttribute('aria-invalid',String(!valid));
+    if(valid){S.secondary=okHex(value);sendTheme();paintSaved();}
+  });
+  $('#studioHeader').addEventListener('change',e=>{S.header=e.target.value;sendTheme();paintSaved();});
+  $('#studioLogin').addEventListener('change',e=>{S.login=e.target.value;sendBrand();paintSaved();});
+  $('#studioMenu').addEventListener('change',e=>{S.menu=e.target.value;if(isPc() && V.scr.pc!=='login')load(true);paintSaved();});
+  function editorSettings(){
+    return {...structuredClone(S),activeDevice:V.dev,devices:{
+      'pc-mdi':{size:V.size.pc,screen:V.scr.pc},'pc-sdi':{size:V.size.pc,screen:V.scr.pc},
+      mobile:{size:V.size.mobile,screen:V.scr.app},tablet:{size:V.size.tablet,screen:V.scr.app}
+    }};
+  }
+  function restoreScreens(devices){
+    if(!devices)return;
+    const clean=DPProposal.settings({devices}).devices;
+    V.size.pc=clean['pc-mdi'].size;V.size.mobile=clean.mobile.size;V.size.tablet=clean.tablet.size;
+    V.scr.pc=clean['pc-mdi'].screen;V.scr.app=clean.mobile.screen;
+  }
+  window.DPStudioEditor={
+    read:editorSettings,
+    apply(data){restore(data);restoreScreens(data.devices);if (Object.hasOwn(DPProposal.DEVICES,data.activeDevice)) V.dev=data.activeDevice;paintAll();paintDevice();paintSaved();load(true);},
+    resize:fit,saveDraft
+  };
+  function saveDraft() {
+    try {
+      sessionStorage.setItem(DRAFT, JSON.stringify(editorSettings()));
+    } catch (error) {
+      try {
+        sessionStorage.setItem(DRAFT, JSON.stringify({ ...editorSettings(), src: '' }));
+      } catch (error) {
+        try { sessionStorage.removeItem(DRAFT); } catch (error) { }
+      }
+    }
+  }
+  try {
+    const draft = JSON.parse(sessionStorage.getItem(DRAFT) || 'null');
+    const navigation = performance.getEntriesByType('navigation')[0];
+    if (draft && typeof draft === 'object' && (navigation?.type === 'reload' || P.has('resume'))) { restore(draft);restoreScreens(draft.devices);if (Object.hasOwn(DPProposal.DEVICES,draft.activeDevice)) V.dev=draft.activeDevice; }
+  } catch (error) { }
+  window.addEventListener('pagehide', saveDraft);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) saveDraft(); });
   paintAll(); paintSaved(); paintDevice(); load(true);
 })();
 </script>
+<script src="assets/dp-proposal-studio.js"></script>
 </body>
 </html>

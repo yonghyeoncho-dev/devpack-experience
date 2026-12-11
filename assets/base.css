@@ -63,8 +63,8 @@ mark { background: var(--primary-50); color: var(--primary-text); padding: 0 1px
 .legend { display: flex; gap: 14px; font-size: var(--fs-sub); color: var(--text-2); }
 .legend > span { display: inline-flex; align-items: center; gap: 6px; }
 .sw { display: inline-block; width: 10px; height: 10px; border-radius: 3px; }
-.sw.s1, .bar.s1 { background: var(--c1); }
-.sw.s2, .bar.s2 { background: var(--c2); }
+.sw.s1, .bar.s1 { background: var(--chart-series-1, var(--c1)); }
+.sw.s2, .bar.s2 { background: var(--chart-series-2, var(--c2)); }
 .chart { position: relative; display: grid; grid-template-columns: 28px 1fr; height: 168px; margin-top: 8px; }
 .grid-y { display: flex; flex-direction: column; justify-content: space-between; padding-bottom: 28px; font-size: var(--fs-cap); color: var(--text-3, var(--text-2)); }
 .grid-y span { line-height: 0; }

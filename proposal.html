@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>고객 디자인 제안 · DevPack Experience</title>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/dp-proposal.css">
+<script defer src="assets/dp-proposal.js"></script>
+<script defer src="assets/dp-proposal-view.js"></script>
+</head>
+<body class="proposal-view">
+  <main class="proposal-shell">
+    <header class="proposal-mast">
+      <a href="index.html">DevPack Experience</a>
+      <a href="brand-studio.html?resume=1">편집으로 돌아가기</a>
+    </header>
+    <section id="proposalIntro" class="proposal-intro">
+      <p class="proposal-kicker">고객 디자인 제안</p>
+      <div id="proposalIdentity" class="proposal-identity"></div>
+      <h1 id="proposalTitle">디자인 제안 열기</h1>
+      <p id="proposalLead">전달받은 제안 파일을 열어 제안된 업무 화면을 체험할 수 있습니다.</p>
+    </section>
+    <p id="viewerStatus" class="proposal-status" role="status" aria-live="polite"></p>
+    <section id="viewerImport" class="proposal-controls" aria-label="제안 파일 열기">
+      <label for="viewerFile">DevPack 제안 파일</label>
+      <input id="viewerFile" type="file" accept=".json,application/json">
+    </section>
+    <div id="viewerContent" hidden>
+      <div class="proposal-controls">
+        <label>제안 시안 <select id="viewerVariant"></select></label>
+        <label>업무 환경 <select id="viewerDevice"></select></label>
+        <label>체험 화면 <select id="viewerScreen"></select></label>
+        <button type="button" id="viewerCompare" aria-pressed="false">시안 비교</button>
+        <label id="viewerOtherWrap" hidden>비교 시안 <select id="viewerOther"></select></label>
+      </div>
+      <div id="viewerFrames" class="proposal-grid"></div>
+      <div class="proposal-controls proposal-footer">
+        <button type="button" id="viewerExport">제안 파일 저장</button>
+        <span>업무 화면은 가상 데이터를 사용합니다.</span>
+      </div>
+    </div>
+  </main>
+</body>
+</html>
