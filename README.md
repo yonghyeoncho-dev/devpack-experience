@@ -7,7 +7,7 @@ One System. Six Experiences. — 하나의 디자인 토큰 · 컴포넌트로 �
 > 모든 데이터는 예시이며 실제 운영 데이터가 아닙니다. 실제 서버 · DB · 하드웨어와 연동하지 않습니다.
 > Kiosk · PDA · Template Lab · Brand Studio는 신규 설계 · 연구 프로토타입이며 납품 실적이 아닙니다.
 
-체험: 이 저장소의 GitHub Pages 주소 (첫 화면 `index.html`)
+체험: https://yonghyeoncho-dev.github.io/devpack-experience/
 
 메뉴: **Experience**(디바이스 체험 6종) · **Brand Studio** · **Design System ▼**(Overview · Components · Themes) · 오른쪽 끝 **Template Lab** — **About** 은 꼬리글 링크
 
